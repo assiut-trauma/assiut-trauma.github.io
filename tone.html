@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alert tone · Assiut Trauma Hospital</title>
+<meta name="theme-color" content="#0f6e74">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f3f6f7;color:#12202a;line-height:1.6}
+header{background:#0f6e74;color:#fff;padding:16px;display:flex;gap:12px;align-items:center}
+header img{width:44px;height:44px;border-radius:10px}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #e2e8eb;border-radius:16px;padding:16px;margin-bottom:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:#0f6e74;color:#fff;font:700 17px inherit;text-decoration:none;margin-top:10px}
+.btn.ghost{background:#fff;color:#0f6e74;border:2px solid #0f6e74}
+ol{padding-inline-start:22px;margin:8px 0}
+li{margin:8px 0}
+.en{direction:ltr;text-align:left;color:#374651;font-size:14px;border-top:1px dashed #d5dee2;margin-top:12px;padding-top:10px}
+.note{background:#fff4db;border:1px solid #f3dca4;border-radius:12px;padding:10px 12px;color:#7c2d12;font-size:14px}
+b.k{background:#eef2f4;border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt=""><div><b style="font-size:18px">نغمة تنبيهات التطبيق</b><div style="font-size:13px;opacity:.9">Assiut Trauma Hospital · alert tone</div></div></header>
+<main>
+  <div class="card">
+    <b>1) نزّل النغمة</b>
+    <button class="btn ghost" type="button" onclick="document.getElementById('a').play()">▶ اسمعها · Play</button>
+    <a class="btn" href="alert.wav" download="Assiut Trauma alert.wav">⬇ نزّل النغمة · Download</a>
+    <audio id="a" src="alert.wav" preload="auto"></audio>
+    <div class="en">Download the tone first. It is saved in your <b>Downloads</b> folder.</div>
+  </div>
+
+  <div class="card">
+    <b>2) خليها صوت التنبيهات (أندرويد — مرة واحدة)</b>
+    <ol>
+      <li>من التطبيق: <b class="k">حسابي ← ابعتلي تجربة</b>.</li>
+      <li>لما التنبيه يوصل: <b>اضغط عليه ضغطة طويلة</b> ← اختار <b class="k">⚙️ الإعدادات</b>.</li>
+      <li>اختار <b class="k">الصوت</b> (Sound).</li>
+      <li>دوس <b class="k">+</b> أو <b class="k">إضافة</b> أو <b class="k">من الجهاز</b> ← اختار <b>Assiut Trauma alert</b>.</li>
+      <li>ابعت تجربة تاني — هتسمع نغمة التطبيق.</li>
+    </ol>
+    <div class="note">لو النغمة مش ظاهرة في القائمة: افتح تطبيق <b>الملفات</b> ← <b>التنزيلات</b> ← انقل الملف لفولدر <b>Notifications</b> (أو <b>Ringtones</b>) وجرّب تاني.</div>
+    <div class="en"><b>Android, one time:</b> in the app tap <b>My account → Send me a test</b>. When the alert arrives, <b>long-press it → ⚙️ Settings → Sound → + / Add / From phone</b> and choose <b>Assiut Trauma alert</b>. Send another test. If the tone is not in the list, use the <b>Files</b> app to move it from Downloads into the <b>Notifications</b> folder.</div>
+  </div>
+
+  <div class="card">
+    <b>آيفون</b>
+    <div>الآيفون مش بيسمح لأي تطبيق ويب يغيّر صوت التنبيه، فهيفضل صوت الآيفون العادي. لما التطبيق يكون مفتوح هتسمع نغمة التطبيق.</div>
+    <div class="en"><b>iPhone</b> does not let web apps choose their alert sound, so alerts use the normal iPhone sound. While the app is open on screen you hear the app tone.</div>
+  </div>
+</main>
+</body>
+</html>
