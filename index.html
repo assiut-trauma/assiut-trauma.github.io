@@ -8,6 +8,14 @@
 <meta name="theme-color" content="#0f6e74">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-startup-image" href="splash-1290x2796.jpg" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1179x2556.jpg" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1284x2778.jpg" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1170x2532.jpg" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1125x2436.jpg" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1242x2688.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-828x1792.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-750x1334.jpg" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Assiut Trauma">
@@ -42,7 +50,12 @@ button.sm{padding:7px 12px;font-size:14px;border-radius:9px}
 #bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff8e6;border-bottom:1px solid #f0d79a;font-size:15px}
 #bar span{flex:1}
 #f{flex:1;width:100%;border:0;display:block}
-#load{position:absolute;inset:0;display:grid;place-items:center;background:#fff;color:var(--mu)}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;color:var(--mu);padding:20px;z-index:2;transition:opacity .35s}
+#load.gone{opacity:0;pointer-events:none}
+#load img{width:min(92vw,560px);border-radius:16px}
+#load b{color:var(--ac);font-size:21px}
+#load .sp{width:28px;height:28px;border:3px solid var(--acl);border-top-color:var(--ac);border-radius:50%;animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .hero{display:block;width:100%;border-radius:14px;margin-bottom:14px}
 .top b{font-size:18px}
 .foot2{display:flex;gap:12px;align-items:center;margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mu)}
@@ -72,8 +85,8 @@ button.sm{padding:7px 12px;font-size:14px;border-radius:9px}
 <div id="app" hidden>
   <div id="bar" hidden><span id="barTx"></span><button class="sm" id="barBtn"></button></div>
   <div style="position:relative;flex:1;display:flex">
-    <iframe id="f" title="Trauma ER" allow="clipboard-write; camera"></iframe>
-    <div id="load" data-t="loading"></div>
+    <iframe id="f" credentialless title="Assiut Trauma Hospital" allow="clipboard-write; camera"></iframe>
+    <div id="load"><img src="hero.jpg" alt=""><b>Assiut Trauma Hospital</b><span class="sp"></span><small data-t="loading"></small></div>
   </div>
 </div>
 
@@ -180,16 +193,19 @@ $('#langBtn').onclick = function(){ L = L === 'ar' ? 'en' : 'ar'; ls('lang', L);
 
 /* ---------- the app inside ---------- */
 var appWin = null, appOrig = '*', pushCfg = null, signedIn = false, tokenSent = '', fbReady = null;
+function hideLoad(){ var l = $('#load'); if (!l || l.classList.contains('gone')) return; l.classList.add('gone'); setTimeout(function(){ l.hidden = true; }, 400); }
+function appStore(m){ try { if (m === undefined) return JSON.parse(localStorage.getItem('tdy.app') || '{}') || {}; localStorage.setItem('tdy.app', JSON.stringify(m)); } catch(e){ return {}; } }
 function appOrigin(){ try { return new URL(TDY.APP_URL).origin; } catch(e){ return ''; } }
 function openApp(){
-  $('#guide').hidden = true; $('#app').hidden = false;
-  if (!window.TDY || !(/^https:\/\/script\.google\.com\//.test(TDY.APP_URL || '') || TDY.TEST)) { $('#load').textContent = t('no_url'); return; }
+  $('#guide').hidden = true; $('#app').hidden = false; $('#load small').textContent = t('loading');
+  if (!window.TDY || !(/^https:\/\/script\.google\.com\//.test(TDY.APP_URL || '') || TDY.TEST)) { $('#load small').textContent = t('no_url'); return; }
   var q = new URLSearchParams(location.search), extra = '';
   if (q.get('p')) extra += '&p=' + encodeURIComponent(q.get('p'));
   if (q.get('page')) extra += '&page=' + encodeURIComponent(q.get('page'));
   if (q.get('j')) extra += '&page=join&j=' + encodeURIComponent(q.get('j'));
   var f = $('#f');
-  f.onload = function(){ $('#load').hidden = true; };
+  f.setAttribute('credentialless', '');
+  f.onload = function(){ setTimeout(hideLoad, 6000); };   // fallback
   f.src = TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' : '?') + 'shell=1' + extra;
   if (q.toString()) history.replaceState(null, '', location.pathname);
 }
@@ -203,15 +219,26 @@ function toApp(o){ if (appWin) try { appWin.postMessage(o, appOrig); } catch(e){
 window.addEventListener('message', function(e){
   if (!e.data || typeof e.data !== 'object' || !fromApp(e.source)) return;
   var d = e.data;
+  if (d.t === 'tdy-store') {                 // the app saved something (sign-in, language…) → keep a copy here
+    if (/^[\w.-]{1,40}$/.test(String(d.k))) { var m = appStore(); if (d.v === null) delete m[d.k]; else m[d.k] = d.v; appStore(m); }
+    return;
+  }
+  if (d.t === 'tdy-tone') { playTone(); return; }
+  if (d.t === 'tdy-askPerm') { appWin = e.source; appOrig = e.origin; askPerm(); return; }
   if (d.t === 'tdy-hello') {
+    if (!appWin || appWin !== e.source) { appWin = e.source; appOrig = e.origin; toApp({ t:'tdy-restore', data: appStore() }); }
+    hideLoad();
     appWin = e.source; appOrig = e.origin; pushCfg = d.push || null; signedIn = !!d.signedIn;
     if (d.lang && T[d.lang]) L = d.lang;
     updateBar();
   }
 });
 /* the service worker says: an alert was tapped → open that patient */
+var tone = null;
+function playTone(){ try { if (!tone) tone = new Audio('alert.wav'); tone.currentTime = 0; tone.play().catch(function(){}); if (navigator.vibrate) navigator.vibrate([200,100,200]); } catch(e){} }
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e){
   var d = e.data || {};
+  if (d.t === 'pushed') { if (document.visibilityState === 'visible') playTone(); toApp({ t:'tdy-pushed', tag: d.tag || '' }); }
   if (d.t === 'open') toApp({ t:'tdy-open', url: d.url || '', action: d.action || '' });
 });
 
@@ -232,15 +259,24 @@ function updateBar(){
   toApp({ t:'tdy-perm', perm: p });
   if (p === 'granted') { bar(''); getToken(false); }
   else if (p === 'denied') bar(t('bar_denied'), t('bar_x'), function(){ bar(''); });
-  else bar(t('bar_on'), t('bar_btn'), function(){
-    bar(t('bar_wait'));
-    Notification.requestPermission().then(function(r){ toApp({ t:'tdy-perm', perm: r }); if (r === 'granted') getToken(true); else updateBar(); });
-  });
+  else bar(t('bar_on'), t('bar_btn'), askPerm);
+}
+function askPerm(){
+  var p = permNow();
+  if (p === 'unsupported') { updateBar(); return; }
+  if (p === 'granted') { getToken(true); return; }
+  bar(t('bar_wait'));
+  try {
+    var pr = Notification.requestPermission(function(r){ done(r); });   // old Safari uses the callback
+    if (pr && pr.then) pr.then(done);
+  } catch(e){ updateBar(); }
+  var fired = false;
+  function done(r){ if (fired) return; fired = true; toApp({ t:'tdy-perm', perm: r }); if (r === 'granted') getToken(true); else updateBar(); }
 }
 function loadJs(src){ return new Promise(function(ok, no){ var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function(){ no(new Error('no internet to Google (firebase)')); }; document.head.appendChild(s); }); }
 function firebaseNow(){
   if (fbReady) return fbReady;
-  var V = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  var V = 'https://www.gstatic.com/firebasejs/10.14.1/';   // Firebase web SDK
   fbReady = loadJs(V + 'firebase-app-compat.js').then(function(){ return loadJs(V + 'firebase-messaging-compat.js'); })
     .then(function(){ if (!firebase.apps.length) firebase.initializeApp(pushCfg.cfg); return firebase.messaging(); });
   return fbReady;
