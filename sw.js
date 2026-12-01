@@ -1,5 +1,5 @@
 /* Trauma ER — service worker: shows the alerts (even when the app is closed) and keeps the app shell offline-ready */
-const V = 'tdy-shell-5';
+const V = 'tdy-shell-7';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'badge-72.png', 'hero.jpg', 'designer.jpg', 'alert.wav'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -24,10 +24,11 @@ self.addEventListener('push', e => {
     body: d.body || '', icon: 'icon-192.png', badge: 'badge-72.png', lang: 'ar', dir: 'auto',
     tag: d.tag || undefined, renotify: !!d.tag, requireInteraction: urgent,
     vibrate: urgent ? [400, 150, 400, 150, 800] : [200, 100, 200],
-    data: { url: d.url || '' }, actions: actions.map(a => ({ action: String(a.action), title: String(a.title) }))
+    data: { url: d.url || '', ack: d.ack || '' }, actions: actions.map(a => ({ action: String(a.action), title: String(a.title) }))
   };
   e.waitUntil((async () => {
     await self.registration.showNotification(d.title || 'Assiut Trauma Hospital', opt);
+    if (d.ack) { try { await fetch(d.ack, { mode: 'no-cors' }); } catch (_) {} }   // ✓ the alert reached this phone (calls)
     for (const c of await clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage({ t: 'pushed', tag: d.tag || '' });
   })());
 });
@@ -35,8 +36,9 @@ self.addEventListener('push', e => {
 /* tap on the alert (or on one of its buttons) → open the app at that patient */
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || '';
+  const url = (e.notification.data && e.notification.data.url) || '', ack = (e.notification.data && e.notification.data.ack) || '';
   e.waitUntil((async () => {
+    if (ack) { try { await fetch(ack + '&seen=1' + (e.action === 'coming' ? '&coming=1' : ''), { mode: 'no-cors' }); } catch (_) {} }   // 👁 seen / 🏃 coming
     for (const c of await clients.matchAll({ type: 'window', includeUncontrolled: true })) {
       if (new URL(c.url).origin === location.origin) { c.postMessage({ t: 'open', url, action: e.action || '' }); return c.focus(); }
     }
