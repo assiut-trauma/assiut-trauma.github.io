@@ -85,7 +85,7 @@ button.sm{padding:7px 12px;font-size:14px;border-radius:9px}
 <div id="app" hidden>
   <div id="bar" hidden><span id="barTx"></span><button class="sm" id="barBtn"></button></div>
   <div style="position:relative;flex:1;display:flex">
-    <iframe id="f" credentialless title="Assiut Trauma Hospital" allow="clipboard-write; camera"></iframe>
+    <iframe id="f" credentialless title="Assiut Trauma Hospital" allow="clipboard-write; camera; geolocation"></iframe>
     <div id="load"><img src="hero.jpg" alt=""><b>Assiut Trauma Hospital</b><span class="sp"></span><small data-t="loading"></small></div>
   </div>
 </div>
@@ -200,9 +200,14 @@ function openApp(){
   $('#guide').hidden = true; $('#app').hidden = false; $('#load small').textContent = t('loading');
   if (!window.TDY || !(/^https:\/\/script\.google\.com\//.test(TDY.APP_URL || '') || TDY.TEST)) { $('#load small').textContent = t('no_url'); return; }
   var q = new URLSearchParams(location.search), extra = '';
+  // a link opened before installing: the installed app opens it now (Android shares this storage; iPhone: open the link again)
+  if (!q.toString()) { try { var pd = JSON.parse(localStorage.getItem('tdy.pending') || 'null'); if (pd && Date.now() - pd.at < 48 * 3600e3) q = new URLSearchParams(pd.q); localStorage.removeItem('tdy.pending'); } catch(e){} }
+  if (q.get('pass')) extra += '&page=pass&p=' + encodeURIComponent(q.get('pass'));
+  else if (q.has('join')) extra += '&page=pass&p=JOIN';                       // the wall poster: always works
   if (q.get('p')) extra += '&p=' + encodeURIComponent(q.get('p'));
   if (q.get('page')) extra += '&page=' + encodeURIComponent(q.get('page'));
   if (q.get('j')) extra += '&page=join&j=' + encodeURIComponent(q.get('j'));
+  if (standalone) extra += '&sa=1';                                          // v4.0: the QR page knows if it was opened inside the installed app
   var f = $('#f');
   f.setAttribute('credentialless', '');
   f.onload = function(){ setTimeout(hideLoad, 6000); };   // fallback
@@ -295,7 +300,7 @@ function getToken(loud){
 
 /* ---------- start ---------- */
 var q0 = new URLSearchParams(location.search);
-if (mobile && !standalone) { $('#guide').hidden = false; drawGuide(); }
+if (mobile && !standalone && q0.get('page') !== 'qr') { if (location.search) { try { localStorage.setItem('tdy.pending', JSON.stringify({ q: location.search, at: Date.now() })); } catch(e){} } $('#guide').hidden = false; drawGuide(); }
 else openApp();
 window.TDY_DEBUG = { device: device, standalone: standalone, iosSafari: iosSafari, androidChrome: androidChrome };
 })();
