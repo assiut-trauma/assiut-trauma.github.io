@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '5.2';
+<script>var GH_V = '5.3';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -3797,7 +3797,7 @@ function renderUsers(){
   }).join('') : '<div class="empty">—</div>';
 }
 function nextCode(role, spec){
-  var pre = role==='Resident' ? spec : role==='ER Resident' ? 'ER' : role==='Nurse' ? 'NUR' : role==='ER Nurse' ? 'ERN' : role==='Staff' ? 'STF' : role==='Admin' ? 'ADM' : role==='Physio' ? 'PT' : role==='Pharmacist' ? 'PH' : '';
+  var pre = role==='Resident' ? spec : role==='ER Resident' ? 'ER' : role==='Nurse' ? 'NUR' : role==='ER Nurse' ? 'ERN' : role==='Staff' ? 'STF' : role==='Admin' ? 'ADM' : role==='Physio' ? 'PT' : role==='Pharmacist' ? 'PH' : role==='Blood Bank' ? 'BB' : '';
   if (!pre) return '';
   var max = 0, re = new RegExp('^'+pre+'-(\\d+)$');
   (S.adm.users||[]).forEach(function(u){ var m = re.exec(u.code); if (m) max = Math.max(max, +m[1]); });
@@ -3813,7 +3813,7 @@ function userModal(code){
 }
 function drawUserModal(){
   var d = S.adm, owner = d.me.role==='Owner';
-  var roles = ['ER Resident','Resident','Staff','ER Nurse','Nurse','Physio','Pharmacist'].concat(owner ? ['Leader','Admin'] : []);
+  var roles = ['ER Resident','Resident','Staff','ER Nurse','Nurse','Physio','Pharmacist','Blood Bank'].concat(owner ? ['Leader','Admin'] : []);
   var x = '<h3>'+esc(t(M.isNew?'ad_add':'ad_edit'))+'</h3>'+
     '<label class="l req">'+esc(t('ad_type'))+'</label><div class="seg" id="mRole">'+roles.map(function(r){ return '<button data-v="'+esc(r)+'" class="'+(M.role===r?'on':'')+'">'+esc(roleTxt(r))+'</button>'; }).join('')+'</div>'+
     '<label class="l req">'+esc(t('ad_name'))+'</label><input id="mName" value="'+esc(M.name)+'" autocomplete="off">'+
@@ -4105,7 +4105,7 @@ function inviteModal(){
 }
 function drawInvite(){
   modal('<h3>🔗 '+esc(t('jn_link'))+'</h3><div class="hint">'+esc(t('jn_linkSub'))+'</div>'+
-    '<label class="l req">'+esc(t('ad_type'))+'</label><div class="seg" id="ivType">'+['ER Resident','Resident','Staff','ER Nurse','Nurse','Physio','Pharmacist','Admin'].concat(S.auth && S.auth.role==='Owner' ? ['Leader'] : []).map(function(r){ return '<button data-v="'+r+'" class="'+(IV.type===r?'on':'')+'">'+esc(roleTxt(r))+'</button>'; }).join('')+'</div>'+
+    '<label class="l req">'+esc(t('ad_type'))+'</label><div class="seg" id="ivType">'+['ER Resident','Resident','Staff','ER Nurse','Nurse','Physio','Pharmacist','Blood Bank','Admin'].concat(S.auth && S.auth.role==='Owner' ? ['Leader'] : []).map(function(r){ return '<button data-v="'+r+'" class="'+(IV.type===r?'on':'')+'">'+esc(roleTxt(r))+'</button>'; }).join('')+'</div>'+
     '<label class="l">'+esc(t('ad_spec'))+'</label><select id="ivSpec"><option value="">'+esc(t(IV.type==='Resident'?'jn_letChoose':'ad_noSpec'))+'</option>'+
       (S.lk && S.lk.specialties || []).map(function(s){ return '<option value="'+esc(s.code)+'"'+(IV.spec===s.code?' selected':'')+'>'+esc(lkLabel(s))+'</option>'; }).join('')+'</select>'+
     '<label class="l">'+esc(t('jn_for'))+'</label><input id="ivNote" value="'+esc(IV.note)+'" maxlength="120">'+
@@ -6634,6 +6634,10 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
   ml_cName:'الاسم · السن', ml_cComorb:'الأمراض المزمنة', ml_cTodo:'المطلوب', ml_cLabs:'التحاليل', ml_cCodes:'الأشعة · رقم الطوارئ',
   ld_t:'المستشفى دلوقتي', ft_upd:'آخر تحديث', ld_stats:'الإحصائيات والرسوم', ld_sub:'ابحث عن أي مريض — الطوارئ والأدوار — من المربع تحت. عرض فقط.', ld_ward:'في الأدوار', ld_er:'سجلات الطوارئ',
   st_byHour:'الوصول حسب ساعة اليوم', st_resp:'سرعة كشف كل تخصص (متوسط الدقائق من النداء للكشف)', st_byMot:'طريقة الإصابة', r_Leader:'إدارة', lgAdm:'أدمن / إدارة' });
+
+
+
+
 
 
 
@@ -10378,6 +10382,249 @@ drawCpr = function(){
   var v = $('#v-cpr'); if (!v || $('#cdBtnCpr')) return;
   v.insertAdjacentHTML('afterbegin', '<button class="btn ghost" id="cdBtnCpr" data-act="hospCodes" style="margin-bottom:10px">'+esc(t('cd_t'))+'</button>');
 };
+
+/* =====================================================================================
+   v5.3 🩸 BLOOD ORDERS + THE BLOOD BANK (screens)
+     · patient file: the orders (status + timer) and "🩸 Order blood" — any doctor for his patient, WHY is a must
+     · the blood bank (clinical pathologists): their Home = the orders, emergencies first, with the full patient,
+       what is needed, a big timer, and 🧪 sample → ✓ ready → 🩸 issued (or new sample / can't)
+     · the Board (Ahwal desk): the open orders · the doctor's Home: "My blood orders"
+   ===================================================================================== */
+(function(){ var st = document.createElement('style'); st.textContent = [
+  '.bo8{border:1.5px solid var(--line2);border-radius:16px;padding:12px 14px;margin:0 0 10px;background:var(--surface)}',
+  '.bo8.E{border-color:var(--pa);border-width:2px;background:color-mix(in srgb,var(--pa) 6%,var(--surface))}.bo8.U{border-color:var(--un)}.bo8.done{opacity:.7}',
+  '.bo8 .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bo8 .pri{font-weight:800;font-size:13px;padding:3px 8px;border-radius:999px;background:var(--line)}',
+  '.bo8.E .pri{background:var(--pa);color:#fff}.bo8.U .pri{background:var(--un);color:#fff}.bo8 .tmr{margin-inline-start:auto;font:800 18px var(--mono,monospace)}.bo8.E .tmr{color:var(--pa)}',
+  '.bo8 .what{font-size:18px;font-weight:800;margin:6px 0 2px}.bo8 .ln{font-size:14px;margin-top:3px}.bo8 .mut{color:var(--mut);font-size:13px}',
+  '.bo8 .steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.bo8 .steps .btn{width:auto}',
+  '.bo8 .trk{display:flex;gap:4px;margin-top:8px;font-size:12px;flex-wrap:wrap}.bo8 .trk span{padding:2px 8px;border-radius:999px;background:var(--line)}.bo8 .trk span.on{background:var(--st);color:#fff}',
+  '.bf8 h4{margin:14px 0 6px;font-size:14px}.bf8 .cq{display:flex;flex-wrap:wrap;gap:6px}.bf8 .cq button{min-height:40px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surface);color:var(--txt);font:inherit;font-size:14px;cursor:pointer}',
+  '.bf8 .cq button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}.bf8 .cq.req button:not(.on){border-style:dashed}',
+  '.bbduty{display:flex;gap:10px;align-items:center}'
+].join('\n'); document.head.appendChild(st); })();
+
+Object.assign(I18N.en, {
+  r_Blood_Bank:'Blood bank (clinical pathologist)', k_bb:'Blood bank', k_bbSub:'Clinical pathologists',
+  bl_t:'🩸 Blood', bl_order:'🩸 Order blood', bl_mine:'🩸 My blood orders', bl_none:'No blood ordered.', bl_bank:'🩸 Blood bank', bl_bankSub:'Only the patients who need blood. Emergencies first.',
+  bl_onDuty:'I am on duty in the blood bank', bl_onDutySub:'The orders come to your phone.', bl_who:'On duty in the blood bank', bl_nobody:'Nobody on duty in the blood bank',
+  bl_what:'What is needed', bl_prbc:'Packed RBC', bl_ffp:'FFP / plasma', bl_plt:'Platelets', bl_cryo:'Cryo', bl_mtp:'Massive transfusion (MTP)',
+  bl_pri:'How urgent?', bl_E:'🔴 Emergency — now', bl_U:'🟠 Within 1 hour', bl_R:'🟢 Routine / before surgery', bl_needBy:'Needed by (e.g. OR tomorrow 9 am)',
+  bl_why:'Why? (a must)', bl_whyTxt:'More (a must for "Other")', bw_Bleeding:'Active bleeding', bw_Shock:'Shock', bw_LowHb:'Low Hb', bw_PreOp:'Before surgery', bw_Coag:'Coagulopathy', bw_LowPlt:'Low platelets', bw_Burns:'Burns', bw_Trauma:'Major trauma', bw_Other:'Other',
+  bl_hb:'Last Hb (g/dL)', bl_group:'Blood group (if known)', bl_xm:'Crossmatch sample sent?', bl_yes:'Yes', bl_no:'Not yet', bl_xmAt:'Sent at', bl_send:'Send to the blood bank',
+  bl_by:'Ordered by', bl_sample:'NO sample yet', bl_sampleAt:'sample sent {t}',
+  bs_requested:'Ordered', bs_sample:'🧪 Sample received', bs_ready:'✓ Ready', bs_issued:'🩸 Issued', bs_resample:'⚠ New sample needed', bs_cannot:'✕ Can’t', bs_cancelled:'Cancelled',
+  bb_sample:'🧪 Sample received', bb_ready:'✓ Ready (crossmatched)', bb_issued:'🩸 Issued', bb_resample:'⚠ New sample needed', bb_cannot:'✕ Can’t', bb_cancel:'Not needed any more',
+  bb_issuedQ:'What was issued? (e.g. 2 units O+)', bb_cannotQ:'Why? (e.g. no stock of this group)', bb_cancelQ:'Why is it not needed any more?', bb_resampleQ:'What is wrong with the sample?',
+  bl_done:'Done in the last 24 h', bl_open:'Open blood orders',
+  ERR_BLOOD_WHY:'Write WHY the blood is needed.', ERR_BLOOD_NONE:'Choose what is needed (units or MTP).', ERR_BLOOD_PRI:'Choose how urgent.', ERR_BLOOD_HB:'Hb must be between 1 and 25 g/dL.', ERR_BLOOD_NOTE:'Write the reason.'
+});
+Object.assign(I18N.ar, {
+  r_Blood_Bank:'بنك الدم (باثولوجيا إكلينيكية)', k_bb:'بنك الدم', k_bbSub:'أطباء الباثولوجيا الإكلينيكية',
+  bl_t:'🩸 الدم', bl_order:'🩸 اطلب دم', bl_mine:'🩸 طلبات الدم بتاعتي', bl_none:'مفيش دم مطلوب.', bl_bank:'🩸 بنك الدم', bl_bankSub:'المرضى اللي محتاجين دم بس. الطوارئ الأول.',
+  bl_onDuty:'أنا نوبتجي في بنك الدم', bl_onDutySub:'الطلبات بتوصل موبايلك.', bl_who:'نوبتجي بنك الدم', bl_nobody:'مفيش حد نوبتجي في بنك الدم',
+  bl_what:'المطلوب', bl_prbc:'كرات حمراء', bl_ffp:'بلازما', bl_plt:'صفائح', bl_cryo:'كرايو', bl_mtp:'نقل دم كبير (MTP)',
+  bl_pri:'مستعجل قد إيه؟', bl_E:'🔴 طوارئ — دلوقتي', bl_U:'🟠 خلال ساعة', bl_R:'🟢 عادي / قبل العملية', bl_needBy:'مطلوب إمتى (مثلاً العمليات بكرة ٩ الصبح)',
+  bl_why:'ليه؟ (لازم)', bl_whyTxt:'تفاصيل (لازم مع "سبب تاني")', bw_Bleeding:'نزيف شغّال', bw_Shock:'صدمة', bw_LowHb:'هيموجلوبين واطي', bw_PreOp:'قبل العملية', bw_Coag:'سيولة / اضطراب تجلط', bw_LowPlt:'صفائح واطية', bw_Burns:'حروق', bw_Trauma:'إصابة كبيرة', bw_Other:'سبب تاني',
+  bl_hb:'آخر هيموجلوبين (جم/دل)', bl_group:'فصيلة الدم (لو معروفة)', bl_xm:'عينة التوافق اتبعتت؟', bl_yes:'أيوه', bl_no:'لسه', bl_xmAt:'اتبعتت الساعة', bl_send:'ابعت لبنك الدم',
+  bl_by:'طلبه', bl_sample:'لسه مفيش عينة', bl_sampleAt:'العينة اتبعتت {t}',
+  bs_requested:'اتطلب', bs_sample:'🧪 العينة وصلت', bs_ready:'✓ جاهز', bs_issued:'🩸 اتصرف', bs_resample:'⚠ محتاجين عينة جديدة', bs_cannot:'✕ مش متاح', bs_cancelled:'اتلغى',
+  bb_sample:'🧪 العينة وصلت', bb_ready:'✓ جاهز (اتعمل التوافق)', bb_issued:'🩸 اتصرف', bb_resample:'⚠ عينة جديدة', bb_cannot:'✕ مش متاح', bb_cancel:'مبقاش محتاجه',
+  bb_issuedQ:'اتصرف إيه؟ (مثلاً ٢ كيس O+)', bb_cannotQ:'ليه؟ (مثلاً مفيش من الفصيلة دي)', bb_cancelQ:'ليه مبقاش محتاجه؟', bb_resampleQ:'إيه المشكلة في العينة؟',
+  bl_done:'خلص آخر ٢٤ ساعة', bl_open:'طلبات دم مفتوحة',
+  ERR_BLOOD_WHY:'اكتب الدم مطلوب ليه.', ERR_BLOOD_NONE:'اختار المطلوب (أكياس أو MTP).', ERR_BLOOD_PRI:'اختار مستعجل قد إيه.', ERR_BLOOD_HB:'الهيموجلوبين لازم بين ١ و ٢٥.', ERR_BLOOD_NOTE:'اكتب السبب.'
+});
+
+var BL_WHY = ['Bleeding','Shock','LowHb','PreOp','Coag','LowPlt','Burns','Trauma','Other'], BL_GRP = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+var BL_OPEN = ['requested','sample','ready','resample'];
+function blAgo(ms){ var m = Math.max(0, Math.floor((Date.now() - ms) / 60000)); return m >= 60 ? Math.floor(m/60)+'h '+(m%60)+'m' : m+' min'; }
+function isBBc(){ return !!S.auth && S.auth.role === 'Blood Bank'; }
+
+/* ---- one order (card) ---- */
+function bloodHTML(b, opts){
+  opts = opts || {};
+  var open = BL_OPEN.indexOf(b.st) >= 0, ar = S.lang === 'ar';
+  var why = b.why.map(function(w){ return t('bw_'+w); }).concat(b.whyText ? [b.whyText] : []).join(' · ');
+  var trk = ['requested','sample','ready','issued'].map(function(k, i){ var reached = { requested:0, sample:1, resample:1, ready:2, issued:3 }[b.st]; return '<span class="'+(reached != null && i <= reached ? 'on' : '')+'">'+esc(t('bs_'+k))+'</span>'; }).join('');
+  var steps = '';
+  if (opts.bank && open) steps = (b.st === 'requested' || b.st === 'resample' ? '<button class="btn sm" data-bls="'+esc(b.id)+'|sample">'+esc(t('bb_sample'))+'</button>' : '')+
+    (b.st !== 'ready' ? '<button class="btn sm" data-bls="'+esc(b.id)+'|ready">'+esc(t('bb_ready'))+'</button>' : '')+
+    '<button class="btn sm" data-bls="'+esc(b.id)+'|issued">'+esc(t('bb_issued'))+'</button>'+
+    '<button class="btn ghost sm" data-bls="'+esc(b.id)+'|resample">'+esc(t('bb_resample'))+'</button><button class="btn ghost sm" data-bls="'+esc(b.id)+'|cannot">'+esc(t('bb_cannot'))+'</button>';
+  if (opts.mine && open) steps += '<button class="btn ghost sm" data-bls="'+esc(b.id)+'|cancel">'+esc(t('bb_cancel'))+'</button>';
+  return '<div class="bo8 '+esc(b.pri)+(open?'':' done')+'"><div class="hd"><span class="pri">'+esc(t('bl_'+b.pri).replace(/ — .*/, ''))+'</span>'+
+    (opts.patient !== false ? '<a href="#" data-goPt="'+esc(b.pid)+'"><b><bdi>'+esc(b.name)+'</bdi></b></a><span class="mut">'+esc(b.sys)+'</span>' : '')+
+    '<span class="tmr"'+(open ? ' data-bsince="'+b.at+'"' : '')+'>'+(open ? '⏱ '+esc(blAgo(b.at)) : esc(t('bs_'+b.st)))+'</span></div>'+
+    '<div class="what">'+esc(b.summary || '—')+(b.mtp ? ' 🚨' : '')+'</div>'+
+    (opts.patient !== false ? '<div class="ln">'+esc([b.age, b.sex].filter(String).join(' · '))+' · 📍 '+esc(b.place)+(b.group ? ' · 🅾 '+esc(b.group) : '')+(b.hb ? ' · Hb '+esc(b.hb) : '')+'</div>' : (b.hb || b.group ? '<div class="ln">'+(b.group ? '🅾 '+esc(b.group)+' ' : '')+(b.hb ? 'Hb '+esc(b.hb) : '')+'</div>' : ''))+
+    '<div class="ln"><b>'+esc(t('bl_why').replace(/[?؟]?\s*\(.*$/, ''))+':</b> '+esc(why)+(b.needBy ? ' · ⏰ '+esc(b.needBy) : '')+'</div>'+
+    '<div class="ln">'+(b.xm === 'Sent' ? '🧪 '+esc(t('bl_sampleAt', { t: b.xmAt })) : '<b style="color:var(--err)">⚠ '+esc(t('bl_sample'))+'</b>')+'</div>'+
+    '<div class="ln mut">'+esc(t('bl_by'))+': '+esc(b.spec)+' — <bdi>'+esc(b.by)+'</bdi>'+(b.byPhone ? ' <a href="tel:'+esc(b.byPhone)+'">📞 '+esc(b.byPhone)+'</a>' : '')+' · '+esc(hm(new Date(b.at)))+'</div>'+
+    (b.note ? '<div class="ln">💬 '+esc(b.note)+'</div>' : '')+
+    (b.st === 'issued' ? '<div class="ln">🩸 '+esc(b.issuedNote || '')+' — '+esc(b.doneBy)+' '+esc(b.issuedAt ? hm(new Date(b.issuedAt)) : '')+'</div>' : '')+
+    ((b.st === 'cannot' || b.st === 'cancelled') ? '<div class="ln">'+esc(t('bs_'+b.st))+': '+esc(b.why2)+' — '+esc(b.doneBy)+'</div>' : '')+
+    '<div class="trk">'+trk+'</div>'+(steps ? '<div class="steps">'+steps+'</div>' : '')+'</div>';
+}
+setInterval(function(){ $$('[data-bsince]').forEach(function(el){ el.textContent = '⏱ ' + blAgo(+el.getAttribute('data-bsince')); }); }, 20000);
+
+/* ---- the order form (patient file) ---- */
+var BF = null;
+function bfBlank(){ return { prbc:0, ffp:0, plt:0, cryo:0, mtp:false, pri:'', why:[], whyText:'', hb:'', group:'', xm:'', xmAt:'', needBy:'' }; }
+function bfPaint(){
+  var f = BF, cq = function(list, key, pre, multi, req){ var v = f[key]; return '<div class="cq'+(req && !(multi ? v.length : v) ? ' req' : '')+'">'+list.map(function(x){ var on = multi ? v.indexOf(x) >= 0 : v === x;
+    return '<button type="button" data-bf="'+key+'|'+x+'|'+(multi?1:0)+'" class="'+(on?'on':'')+'">'+esc(pre ? t(pre+x) : x)+'</button>'; }).join('')+'</div>'; };
+  var stp = function(k, l){ return '<div><b>'+esc(t(l))+'</b><button type="button" data-bfs="'+k+'|-1">−</button><span>'+(f[k]||0)+'</span><button type="button" data-bfs="'+k+'|1">＋</button></div>'; };
+  $('#modalBox').innerHTML = '<div class="bf8"><div class="sh"><span>'+esc(t('bl_order'))+'</span><button class="x" onclick="closeModal()">✕</button></div>'+
+    '<div class="hint"><bdi>'+esc(S.P ? S.P.Name : '')+'</bdi> · '+esc(S.P ? S.P.SystemNumber : '')+'</div>'+
+    '<h4>'+esc(t('bl_what'))+' *</h4><div class="cst">'+stp('prbc','bl_prbc')+stp('ffp','bl_ffp')+stp('plt','bl_plt')+stp('cryo','bl_cryo')+'</div>'+
+    '<label class="tog" style="margin-top:8px"><input type="checkbox" id="bfMtp" '+(f.mtp?'checked':'')+'><span class="sw"></span><span><b>'+esc(t('bl_mtp'))+'</b></span></label>'+
+    '<h4>'+esc(t('bl_pri'))+' *</h4>'+cq(['E','U','R'], 'pri', 'bl_', false, true)+
+    (f.pri === 'R' ? '<input id="bfNeed" dir="auto" style="margin-top:8px" placeholder="'+esc(t('bl_needBy'))+'" value="'+esc(f.needBy)+'">' : '')+
+    '<h4>'+esc(t('bl_why'))+' *</h4>'+cq(BL_WHY, 'why', 'bw_', true, !f.whyText)+
+    '<input id="bfWhy" dir="auto" style="margin-top:8px" placeholder="'+esc(t('bl_whyTxt'))+'" value="'+esc(f.whyText)+'">'+
+    '<h4>'+esc(t('bl_hb'))+'</h4><input id="bfHb" type="number" step="0.1" min="1" max="25" inputmode="decimal" style="max-width:140px" value="'+esc(f.hb)+'">'+
+    '<h4>'+esc(t('bl_group'))+'</h4>'+cq(BL_GRP, 'group', '', false)+
+    '<h4>'+esc(t('bl_xm'))+' *</h4>'+cq(['yes','no'], 'xm', 'bl_', false, true)+
+    (f.xm === 'yes' ? '<div style="margin-top:8px;display:flex;gap:8px;align-items:center"><span>'+esc(t('bl_xmAt'))+'</span><input type="time" id="bfXmAt" value="'+esc(f.xmAt)+'" style="max-width:140px"></div>' : '')+
+    '<div class="alert red hide" id="bfErr" style="margin-top:10px"></div><div style="height:12px"></div><button class="btn" data-act="bfSend">'+esc(t('bl_send'))+'</button></div>';
+}
+function bfOpen(){ BF = bfBlank(); $('#modalBox').classList.remove('a4box'); $('#modal').classList.add('on'); bfPaint(); }
+function bfKeep(){ var g = function(id){ var e = $(id); return e ? e.value : null; };
+  if (g('#bfWhy') != null) BF.whyText = g('#bfWhy'); if (g('#bfHb') != null) BF.hb = g('#bfHb'); if (g('#bfXmAt') != null) BF.xmAt = g('#bfXmAt'); if (g('#bfNeed') != null) BF.needBy = g('#bfNeed'); }
+document.addEventListener('click', function(e){
+  if (!e.target.closest || !BF || !$('#modalBox .bf8')) return;
+  var q = e.target.closest('[data-bf]'), s = e.target.closest('[data-bfs]');
+  if (q) { bfKeep(); var a = q.getAttribute('data-bf').split('|');
+    if (a[2] === '1') { var arr = BF[a[0]], i = arr.indexOf(a[1]); if (i >= 0) arr.splice(i, 1); else arr.push(a[1]); }
+    else BF[a[0]] = BF[a[0]] === a[1] && a[0] === 'group' ? '' : a[1];
+    if (a[0] === 'xm' && a[1] === 'yes' && !BF.xmAt) BF.xmAt = hm(new Date());
+    return bfPaint(); }
+  if (s) { bfKeep(); var k = s.getAttribute('data-bfs').split('|'); BF[k[0]] = Math.max(0, Math.min(30, (+BF[k[0]] || 0) + (+k[1]))); return bfPaint(); }
+  var act = e.target.closest('[data-act="bfSend"]');
+  if (act) { bfKeep();
+    var err = function(c){ var el = $('#bfErr'); if (el) { el.textContent = t(c); el.classList.remove('hide'); } };
+    if (!(BF.prbc + BF.ffp + BF.plt + BF.cryo) && !BF.mtp) return err('ERR_BLOOD_NONE');
+    if (!BF.pri) return err('ERR_BLOOD_PRI');
+    if ((!BF.why.length && !BF.whyText.trim()) || (BF.why.indexOf('Other') >= 0 && !BF.whyText.trim())) return err('ERR_BLOOD_WHY');
+    if (!BF.xm) return err('ERR_BLOOD_XM');
+    act.disabled = true;
+    api('apiBloodOrder', A(), S.P.InternalID, BF).then(function(r){ act.disabled = false;
+      if (!r || !r.ok) return err((r && r.code) || 'ERR_NET');
+      BF = null; closeModal(); S.P.blood = r.blood; bloodPtPaint(); toast('🩸 ✓'); }).catch(function(){ act.disabled = false; });
+  }
+});
+document.addEventListener('change', function(e){ if (e.target.id === 'bfMtp' && BF) { bfKeep(); BF.mtp = !!e.target.checked; bfPaint(); } });
+
+/* ---- the patient file ---- */
+function bloodPtPaint(){
+  var p = S.P, box = $('#bloodPt'); if (!p || !box) return;
+  var list = p.blood || [], me = S.auth ? S.auth.r : '';
+  box.innerHTML = '<div class="card"><div class="sh"><span class="n">🩸</span><span>'+esc(t('bl_t').replace(/^🩸 /, ''))+'</span></div>'+
+    (list.length ? list.map(function(b){ return bloodHTML(b, { patient:false, mine: !!p.bloodCan, bank: isBBc() }); }).join('') : '<div class="hint">'+esc(t('bl_none'))+'</div>')+
+    (p.bloodCan ? '<button class="btn" data-act="bfOpen" style="margin-top:6px">'+esc(t('bl_order'))+'</button>' : '')+'</div>';
+}
+var _v53RenderPatient = renderPatient;
+renderPatient = function(p){
+  _v53RenderPatient(p);
+  if (!p || p.notFound || p.noAccess) return;
+  if (!(p.bloodCan || (p.blood || []).length)) return;
+  var body = $('#ptBody'); if (!body) return;
+  var box = $('#bloodPt'); if (!box) { box = document.createElement('div'); box.id = 'bloodPt'; var anchor = $('#tmPt') || body.querySelector('.card'); if (anchor) anchor.after(box); else body.prepend(box); }
+  bloodPtPaint();
+  if (isBBc()) box.scrollIntoView && setTimeout(function(){ try { box.scrollIntoView({ block:'start' }); } catch(e){} }, 50);
+};
+
+/* ---- steps (blood bank) and cancel (doctor) ---- */
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-bls]'); if (!b) return;
+  var a = b.getAttribute('data-bls').split('|'), note = '';
+  var ask = { issued:'bb_issuedQ', cannot:'bb_cannotQ', cancel:'bb_cancelQ', resample:'bb_resampleQ' }[a[1]];
+  if (ask) { note = prompt(t(ask)) || ''; if (!note.trim() && a[1] !== 'issued' && a[1] !== 'resample') return; }
+  b.disabled = true;
+  api('apiBloodSet', A(), a[0], a[1], note).then(function(r){ b.disabled = false;
+    if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err');
+    toast('✓');
+    if (r.list && r.list.length && S.home) { S.home.blood = r.list; bbPaint(); }
+    if (S.view === 'patient' && S.P) api('apiBloodFor', A(), S.P.InternalID).then(function(x){ if (x && x.ok) { S.P.blood = x.list; bloodPtPaint(); } });
+    if (S.view === 'home' && !isBBc()) loadHome();
+    if (S.view === 'board') drawBoard();
+  }).catch(function(){ b.disabled = false; });
+});
+document.addEventListener('click', function(e){ var a = e.target.closest && e.target.closest('[data-act="bfOpen"]'); if (a) bfOpen(); });
+
+/* ---- the blood bank's Home ---- */
+function bbPaint(){
+  var d = S.home, box = $('#bbHome'); if (!d || !box) return;
+  var list = d.blood || [], open = list.filter(function(b){ return BL_OPEN.indexOf(b.st) >= 0; }), done = list.filter(function(b){ return BL_OPEN.indexOf(b.st) < 0; });
+  var bank = d.bank || { on: [] };
+  box.innerHTML = '<div class="card"><div class="sh"><span class="n">🩸</span><span>'+esc(t('bl_bank').replace(/^🩸 /, ''))+'</span></div><div class="hint">'+esc(t('bl_bankSub'))+'</div>'+
+    '<label class="tog" style="margin-top:8px"><input type="checkbox" id="bbDutyChk" '+(d.bbMe?'checked':'')+'><span class="sw"></span><span><b>'+esc(t('bl_onDuty'))+'</b><small>'+esc(t('bl_onDutySub'))+'</small></span></label>'+
+    '<div class="hint" style="margin-top:6px">'+(bank.on.length ? esc(t('bl_who'))+': '+bank.on.map(function(x){ return '<b>'+esc(x.name)+'</b>'; }).join(' · ') : '⚠ '+esc(t('bl_nobody')))+'</div></div>'+
+    (open.length ? open.map(function(b){ return bloodHTML(b, { bank:true }); }).join('') : '<div class="card"><div class="hint">'+esc(t('bl_none'))+'</div></div>')+
+    (done.length ? '<details class="card"><summary class="hint" style="cursor:pointer">'+esc(t('bl_done'))+' ('+done.length+')</summary>'+done.map(function(b){ return bloodHTML(b, {}); }).join('')+'</details>' : '');
+}
+document.addEventListener('change', function(e){
+  if (e.target.id !== 'bbDutyChk') return;
+  var on = !!e.target.checked;
+  api('apiBloodDuty', A(), on).then(function(r){ if (!r || !r.ok) { e.target.checked = !on; return toast(t((r && r.code) || 'ERR_NET'), 'err'); } S.home.bbMe = on; S.home.bank = r.bank; bbPaint(); });
+});
+var _v53RenderHome = renderHome;
+renderHome = function(){
+  _v53RenderHome.apply(this, arguments);
+  var d = S.home; if (!d) return;
+  var hv = $('#v-home');
+  if (isBBc()) {
+    hv.classList.add('bbrole');
+    var box = $('#bbHome'); if (!box) { box = document.createElement('div'); box.id = 'bbHome'; var hb = $('#v-home .hero-btn'); if (hb) hb.before(box); else hv.prepend(box); }
+    bbPaint(); return;
+  }
+  var mine = (d.blood || []).filter(function(b){ return BL_OPEN.indexOf(b.st) >= 0 || b.st === 'issued'; });
+  var mb = $('#bloodMine');
+  if (!mine.length) { if (mb) mb.remove(); return; }
+  if (!mb) { mb = document.createElement('div'); mb.id = 'bloodMine'; var nb = $('#needBox'); if (nb) nb.before(mb); else hv.appendChild(mb); }
+  mb.innerHTML = '<div class="card"><div class="sh"><span class="n">🩸</span><span>'+esc(t('bl_mine').replace(/^🩸 /, ''))+'</span></div>'+mine.map(function(b){ return bloodHTML(b, { mine:true }); }).join('')+'</div>';
+};
+(function(){ var st = document.createElement('style'); st.textContent = '#v-home.bbrole .hero-btn,#v-home.bbrole #statusRow,#v-home.bbrole #cprCard,#v-home.bbrole #deskCard{display:none!important}'; document.head.appendChild(st); })();
+/* the blood bank's list refreshes itself every 30 s */
+setInterval(function(){ if (document.hidden || !isBBc() || S.view !== 'home' || !S.home) return;
+  apiQuiet('apiBloodBank', A()).then(function(r){ if (r && r.ok && S.home) { S.home.blood = r.list; S.home.bank = r.bank; S.home.bbMe = r.me; bbPaint(); } }); }, 30000);
+var _v53Tabbar = renderTabbar;
+renderTabbar = function(){
+  _v53Tabbar.apply(this, arguments);
+  if (!isBBc()) return;
+  $$('#tabbar [data-tab2]').forEach(function(a){ var v = a.getAttribute('data-tab2'); a.classList.toggle('hide', ['home','me'].indexOf(v) < 0); });
+};
+
+/* ---- the Board (Ahwal desk): open blood orders ---- */
+var _v53RenderBoard = renderBoard;
+renderBoard = function(){
+  _v53RenderBoard.apply(this, arguments);
+  var b = $('#bdBody'); if (!b || !S.bd) return;
+  var list = S.bd.blood || [];
+  var box = $('#bloodBoard');
+  if (!list.length) { if (box) box.remove(); return; }
+  if (!box) { box = document.createElement('div'); box.id = 'bloodBoard'; var tm = $('#tmBoard'); if (tm) tm.after(box); else b.prepend(box); }
+  var bank = S.bd.bank || { on: [] };
+  box.innerHTML = '<div class="card"><div class="sh"><span class="n">🩸</span><span>'+esc(t('bl_open').replace(/^🩸 /, ''))+' ('+list.length+')</span></div><div class="hint">'+
+    (bank.on.length ? esc(t('bl_who'))+': '+bank.on.map(function(x){ return '<b>'+esc(x.name)+'</b>'+(x.phone ? ' <a href="tel:'+esc(x.phone)+'">📞 '+esc(x.phone)+'</a>' : ''); }).join(' · ') : '⚠ '+esc(t('bl_nobody')))+'</div>'+
+    list.map(function(o){ return bloodHTML(o, {}); }).join('')+'</div>';
+};
+
+/* ---- sign-up: "Blood bank" as a kind of account (the owner accepts) ---- */
+var _v53RenderPass = typeof renderPass === 'function' ? renderPass : null;
+if (_v53RenderPass) renderPass = function(){
+  _v53RenderPass.apply(this, arguments);
+  var grid = document.querySelector('#v-pass [data-pskind]'); if (!grid) return;
+  grid = grid.parentNode; if (grid.querySelector('[data-pskind="bb"]')) return;
+  grid.insertAdjacentHTML('beforeend', '<button class="chip'+(S.psKind==='bb'?' on':'')+'" data-pskind="bb" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;min-height:64px;border-radius:14px;text-align:start"><b style="font-size:15px">🩸 '+esc(t('k_bb'))+'</b><small style="opacity:.75">'+esc(t('k_bbSub'))+'</small></button>');
+};
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('[data-act="psJoin"]'); if (!a || S.psKind !== 'bb') return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  a.disabled = true;
+  api('apiPassJoin', S.psTok, 'Blood Bank', '', '').then(function(r){ a.disabled = false;
+    if (!r.ok) { var er = $('#psErr'); if (er) { er.textContent = t(r.code); er.classList.remove('hide'); } return; }
+    go('join', r.join, {replace:true}); }).catch(function(){ a.disabled = false; });
+}, true);
 
 /* V4-END */
 /* =====================================================================
