@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '5.3';
+<script>var GH_V = '5.4';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -3518,7 +3518,7 @@ function renderPatient(p){
     '</dl></div>';
 
   // specialty board
-  var canAdd = S.auth && /^(ER Resident|Owner|Admin)$/.test(S.auth.role||'') && String(p.TransferStatus)!=='Accepted' && (!p.Disposition || p.Disposition==='Admit');
+  var canAdd = S.auth && /^(ER Resident|Resident|Owner|Admin|Nurse|ER Nurse)$/.test(S.auth.role||'') && String(p.TransferStatus)!=='Accepted' && (!p.Disposition || p.Disposition==='Admit');
   h += '<div class="card"><div class="sh"><span class="n">✚</span>'+esc(t('specBoard'))+(canAdd?'<button class="btn ghost sm" data-addspec="1" style="margin-inline-start:auto">＋ '+esc(t('as_add'))+'</button>':'')+'</div>'+
     (p.WardSpecs ? '<div class="hint" style="padding:6px 0 8px;border-bottom:1px dashed var(--line)">'+(String(p.TransferStatus)==='Accepted'?'🛏 '+esc(t('as_ward')):esc(t('as_specs')))+': '+wardSpecsTxt(p.WardSpecs)+'</div>' : '')+specs.map(function(code){
     var c = consultsBy[code], sent = new RegExp('(^|[;,])'+code+'(,|@)').test(tg), row = specRow(code);
@@ -6634,6 +6634,9 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
   ml_cName:'الاسم · السن', ml_cComorb:'الأمراض المزمنة', ml_cTodo:'المطلوب', ml_cLabs:'التحاليل', ml_cCodes:'الأشعة · رقم الطوارئ',
   ld_t:'المستشفى دلوقتي', ft_upd:'آخر تحديث', ld_stats:'الإحصائيات والرسوم', ld_sub:'ابحث عن أي مريض — الطوارئ والأدوار — من المربع تحت. عرض فقط.', ld_ward:'في الأدوار', ld_er:'سجلات الطوارئ',
   st_byHour:'الوصول حسب ساعة اليوم', st_resp:'سرعة كشف كل تخصص (متوسط الدقائق من النداء للكشف)', st_byMot:'طريقة الإصابة', r_Leader:'إدارة', lgAdm:'أدمن / إدارة' });
+
+
+
 
 
 
@@ -10624,6 +10627,127 @@ document.addEventListener('click', function(e){
   api('apiPassJoin', S.psTok, 'Blood Bank', '', '').then(function(r){ a.disabled = false;
     if (!r.ok) { var er = $('#psErr'); if (er) { er.textContent = t(r.code); er.classList.remove('hide'); } return; }
     go('join', r.join, {replace:true}); }).catch(function(){ a.disabled = false; });
+}, true);
+
+/* =====================================================================================
+   v5.4 ✏️ MY DETAILS (accepted by someone in charge) · ＋ ANOTHER SPECIALTY WITH A REASON
+     · Me → "Edit my details": name (Arabic, 4 names), mobile, grade → waits until the owner, a nurse manager (Ahwal)
+       or an ER nurse admin accepts it; they see it on Home and on the Board
+     · ＋ Add specialty (patient file — the ER, a specialty resident already on the patient, the Ahwal desk from the board,
+       ER nurse admins, owner): which one, how urgent, and WHY (a must)
+   ===================================================================================== */
+Object.assign(I18N.en, {
+  pf_nm:'Name', pf_t:'My details', pf_edit:'✏️ Edit my details', pf_sub:'Wrote your name wrongly? Change it here. It changes after the owner, a nurse manager (Ahwal) or an ER nurse admin accepts it.',
+  pf_name:'Full name (Arabic, 4 names)', pf_phone:'Mobile', pf_grade:'Grade', pf_why:'Why (optional)', pf_send:'Send for approval',
+  pf_wait:'⏳ Waiting for approval', pf_ok:'✓ Accepted by {b}', pf_no:'✕ Not accepted by {b}: {n}', pf_sent:'Sent — you will get an alert when it is accepted.',
+  pf_reqT:'Profile changes to accept', pf_accept:'✓ Accept', pf_refuse:'✕ Refuse', pf_refuseQ:'Why not? (he will see it)', pf_ownerOnly:'owner only',
+  ERR_PROF_SAME:'Nothing changed.', ERR_PHONE_TAKEN:'This mobile belongs to another account.', ERR_GRADE:'Choose a grade.', ERR_DONE_ALREADY:'Already decided.',
+  as_t2:'＋ Ask for another specialty', as_pick:'Which specialty?', as_urg:'How urgent?', as_why2:'Why? (a must — the resident and the board see it)', as_go:'Add and call the resident on duty',
+  ERR_ADD_WHY:'Write WHY this specialty is needed.', ERR_SPEC_REQ:'Choose the specialty.'
+});
+Object.assign(I18N.ar, {
+  pf_nm:'الاسم', pf_t:'بياناتي', pf_edit:'✏️ عدّل بياناتي', pf_sub:'كتبت اسمك غلط؟ غيّره من هنا. التعديل بيتنفذ بعد موافقة المالك أو مشرفة الأحوال أو مشرف تمريض الطوارئ.',
+  pf_name:'الاسم الكامل (عربي، ٤ أسماء)', pf_phone:'الموبايل', pf_grade:'الدرجة', pf_why:'السبب (اختياري)', pf_send:'ابعت للموافقة',
+  pf_wait:'⏳ مستني الموافقة', pf_ok:'✓ وافق {b}', pf_no:'✕ {b} موافقش: {n}', pf_sent:'اتبعت — هيوصلك تنبيه لما يتوافق عليه.',
+  pf_reqT:'تعديلات بيانات مستنية موافقتك', pf_accept:'✓ موافق', pf_refuse:'✕ رفض', pf_refuseQ:'ليه لأ؟ (هيشوفها)', pf_ownerOnly:'المالك بس',
+  ERR_PROF_SAME:'مفيش حاجة اتغيرت.', ERR_PHONE_TAKEN:'الموبايل ده على حساب تاني.', ERR_GRADE:'اختار الدرجة.', ERR_DONE_ALREADY:'اتقرر خلاص.',
+  as_t2:'＋ اطلب تخصص تاني', as_pick:'أنهي تخصص؟', as_urg:'مستعجل قد إيه؟', as_why2:'ليه؟ (لازم — النوبتجي واللوحة هيشوفوه)', as_go:'ضيف وكلّم النوبتجي',
+  ERR_ADD_WHY:'اكتب التخصص ده مطلوب ليه.', ERR_SPEC_REQ:'اختار التخصص.'
+});
+
+/* ---------- Me: edit my details ---------- */
+var _v54RenderMe = renderMe;
+renderMe = function(){
+  _v54RenderMe.apply(this, arguments);
+  var m = S.me, b = $('#meBody'); if (!m || !b || m.role === 'Owner') return;
+  var pr = m.prof, st = '';
+  if (pr && pr.st === 'Pending') st = '<div class="alert" style="margin-top:8px">'+esc(t('pf_wait'))+': '+esc([pr.name, pr.phone, pr.grade].filter(String).join(' · '))+'</div>';
+  else if (pr && pr.st === 'Accepted') st = '<div class="hint" style="margin-top:8px">'+esc(t('pf_ok', { b: pr.by }))+'</div>';
+  else if (pr && pr.st === 'Refused') st = '<div class="alert red" style="margin-top:8px">'+esc(t('pf_no', { b: pr.by, n: pr.note }))+'</div>';
+  var c = document.createElement('div'); c.className = 'card'; c.id = 'meProf';
+  c.innerHTML = '<div class="sh"><span class="n">✏️</span><span>'+esc(t('pf_t'))+'</span></div><div class="hint">'+esc(t('pf_sub'))+'</div>'+st+
+    '<button class="btn ghost sm" data-act="pfOpen" style="margin-top:8px;width:auto">'+esc(t('pf_edit'))+'</button>';
+  var acc = b.querySelectorAll('.card')[1]; if (acc) acc.after(c); else b.appendChild(c);
+  if (S.auth && m.name && S.auth.name !== m.name) { S.auth.name = m.name; store('auth', S.auth); try { buildUserMenu(); } catch(e){} }
+};
+function pfOpen(){
+  var m = S.me || {};
+  modal('<div class="sh"><span>'+esc(t('pf_edit'))+'</span><button class="x" onclick="closeModal()">✕</button></div><div class="hint">'+esc(t('pf_sub'))+'</div>'+
+    '<label class="l">'+esc(t('pf_name'))+'</label><input id="pfName" dir="rtl" value="'+esc(m.name||'')+'">'+
+    '<label class="l">'+esc(t('pf_phone'))+'</label><input id="pfPhone" dir="ltr" inputmode="tel" value="'+esc(m.phone||'')+'">'+
+    (m.role !== 'Admin' ? '<label class="l">'+esc(t('pf_grade'))+'</label><select id="pfGrade"><option value=""></option>'+(m.grades||[]).map(function(g){ return '<option'+(g===m.grade?' selected':'')+'>'+esc(g)+'</option>'; }).join('')+'</select>' : '')+
+    '<label class="l">'+esc(t('pf_why'))+'</label><input id="pfWhy" dir="auto" maxlength="160">'+
+    '<div class="alert red hide" id="pfErr" style="margin-top:8px"></div><div style="height:10px"></div><button class="btn" data-act="pfSend">'+esc(t('pf_send'))+'</button>');
+}
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('[data-act]'); if (!a) return;
+  var k = a.getAttribute('data-act');
+  if (k === 'pfOpen') return pfOpen();
+  if (k === 'pfSend') {
+    var d = { name: $('#pfName').value, phone: $('#pfPhone').value, grade: $('#pfGrade') ? $('#pfGrade').value : '', why: $('#pfWhy').value };
+    a.disabled = true;
+    api('apiProfileAsk', A(), d).then(function(r){ a.disabled = false;
+      if (!r || !r.ok) { var er = $('#pfErr'); er.textContent = t((r && r.code) || 'ERR_NET'); er.classList.remove('hide'); return; }
+      closeModal(); toast(t('pf_sent'), 'ok'); if (S.me) { S.me.prof = r.pending; renderMe(); } }).catch(function(){ a.disabled = false; });
+  }
+});
+
+/* ---------- those who accept: Home + Board ---------- */
+function profHTML(list){
+  if (!list || !list.length) return '';
+  var dif = function(o, n, lab){ return n ? '<div class="ln"><b>'+esc(t(lab))+':</b> <s style="opacity:.6">'+esc(o||'—')+'</s> → <b><bdi>'+esc(n)+'</bdi></b></div>' : ''; };
+  return '<div class="card"><div class="sh"><span class="n">✏️</span><span>'+esc(t('pf_reqT'))+' ('+list.length+')</span></div>'+list.map(function(x){
+    return '<div style="border-top:1px solid var(--line);padding:10px 0"><div><b><bdi>'+esc(x.oldName)+'</bdi></b> <span class="pill">'+esc(roleTxt(x.role))+'</span>'+(x.ownerOnly ? ' <span class="pill">'+esc(t('pf_ownerOnly'))+'</span>' : '')+'</div>'+
+      dif(x.oldName, x.name, 'pf_nm')+dif(x.oldPhone, x.phone, 'pf_phone')+dif(x.oldGrade, x.grade, 'pf_grade')+(x.why ? '<div class="hint">💬 '+esc(x.why)+'</div>' : '')+
+      '<div class="btns" style="justify-content:flex-start"><button class="btn sm" style="width:auto" data-pfd="'+esc(x.id)+'|1">'+esc(t('pf_accept'))+'</button><button class="btn ghost sm" style="width:auto" data-pfd="'+esc(x.id)+'|0">'+esc(t('pf_refuse'))+'</button></div></div>';
+  }).join('')+'</div>';
+}
+function profPaint(){
+  if (S.view === 'home' && S.home) { var h = $('#profHome'); if (!h) { var nb = $('#needBox'); if (!nb) return; h = document.createElement('div'); h.id = 'profHome'; nb.prepend(h); } h.innerHTML = profHTML(S.home.profReq); }
+  if (S.view === 'board' && S.bd) { var b = $('#profBoard'), body = $('#bdBody'); if (!body) return; if (!b) { b = document.createElement('div'); b.id = 'profBoard'; body.prepend(b); } b.innerHTML = profHTML(S.bd.profReq); }
+}
+var _v54RenderHome = renderHome;
+renderHome = function(){ _v54RenderHome.apply(this, arguments); profPaint(); if (typeof needToggle === 'function') try { needToggle(); } catch(e){} };
+var _v54RenderBoard = renderBoard;
+renderBoard = function(){ _v54RenderBoard.apply(this, arguments); profPaint(); };
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-pfd]'); if (!b) return;
+  var a = b.getAttribute('data-pfd').split('|'), ok = a[1] === '1', note = '';
+  if (!ok) { note = prompt(t('pf_refuseQ')) || ''; if (!note.trim()) return; }
+  b.disabled = true;
+  api('apiProfileDecide', A(), a[0], ok, note).then(function(r){ b.disabled = false;
+    if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err');
+    toast('✓'); if (S.home) S.home.profReq = r.list; if (S.bd) S.bd.profReq = r.list; profPaint(); }).catch(function(){ b.disabled = false; });
+});
+
+/* ---------- ＋ another specialty: which · how urgent · WHY ---------- */
+var AS = null;
+function asPaint(){
+  var have = String(S.P.Specialties||'').split(','), L = (S.lk && S.lk.specialties || []).filter(function(x){ return have.indexOf(x.code) < 0; });
+  $('#modalBox').innerHTML = '<div class="bf8"><div class="sh"><span>'+esc(t('as_t2'))+'</span><button class="x" onclick="closeModal()">✕</button></div><div class="hint">'+esc(t('as_sub'))+'</div>'+
+    '<h4>'+esc(t('as_pick'))+' *</h4><div class="cq'+(AS.spec?'':' req')+'">'+L.map(function(x){ return '<button type="button" class="'+(AS.spec===x.code?'on':'')+'" data-as2="spec|'+esc(x.code)+'">'+esc(lkLabel(x))+'</button>'; }).join('')+'</div>'+
+    '<h4>'+esc(t('as_urg'))+' *</h4><div class="cq">'+['E','U','R'].map(function(k){ return '<button type="button" class="'+(AS.urg===k?'on':'')+'" data-as2="urg|'+k+'">'+esc(t('ug_'+k) !== 'ug_'+k ? t('ug_'+k) : k)+'</button>'; }).join('')+'</div>'+
+    '<h4>'+esc(t('as_why2'))+'</h4><input id="as2Why" dir="auto" maxlength="160" value="'+esc(AS.why)+'">'+
+    '<div class="alert red hide" id="as2Err" style="margin-top:8px"></div><div style="height:10px"></div><button class="btn" data-act="as2Go">'+esc(t('as_go'))+'</button></div>';
+}
+document.addEventListener('click', function(e){
+  if (!e.target.closest) return;
+  if (e.target.closest('[data-addspec]') && S.P) { e.stopImmediatePropagation(); e.preventDefault();
+    AS = { spec:'', urg:'U', why:'' }; $('#modalBox').classList.remove('a4box'); $('#modal').classList.add('on'); asPaint(); return; }
+  var q = e.target.closest('[data-as2]');
+  if (q && AS) { AS.why = ($('#as2Why')||{}).value || AS.why; var a = q.getAttribute('data-as2').split('|'); AS[a[0]] = a[1]; asPaint(); return; }
+  var go2 = e.target.closest('[data-act="as2Go"]');
+  if (go2 && AS) { AS.why = ($('#as2Why')||{}).value || '';
+    var err = function(c){ var el = $('#as2Err'); el.textContent = t(c); el.classList.remove('hide'); };
+    if (!AS.spec) return err('ERR_SPEC_REQ');
+    if (!AS.why.trim()) return err('ERR_ADD_WHY');
+    var x = AS;
+    askPass(t('pw_addSpec', { s: x.spec })).then(function(pw){ if (pw == null) return;
+      api('apiAddSpec', A(), S.P.InternalID, x.spec, x.why, pw, x.urg).then(function(r){
+        if (!r.ok) return toast(t(r.code), 'err');
+        AS = null; closeModal(); toast('✓ '+t('as_ok'), 'ok'); S.P.Specialties = (r.specs||[]).join(','); renderPatient(S.P);
+      }); });
+  }
 }, true);
 
 /* V4-END */
