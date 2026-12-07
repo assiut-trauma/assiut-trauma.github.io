@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '5.4';
+<script>var GH_V = '5.5';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -6740,6 +6740,11 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
 
 
 
+
+
+
+
+
 /* V4-START (generated from v4/*.js — edit those files) */
 /* =====================================================================
    v4.0 — SIGN-IN RULES · AHWAL DESK · TEST COPY  (server: Rules.gs)
@@ -10082,9 +10087,9 @@ var _smClose = closeModal; closeModal = function(){ if (SC) scanStop(); return _
   '.sp8 .bar{height:8px;border-radius:4px;background:var(--acc)}.sp8 .slow{color:var(--err)}'
 ].join('\n'); document.head.appendChild(st); })();
 Object.assign(I18N.en, { ld_fail:'Couldn’t load — the hospital server didn’t answer.', ld_retry:'↻ Try again',
-  sp_t:'⚡ Speed check', sp_sub:'How long each part takes on Google’s servers right now, and the round trip from this device.', sp_run:'Run the speed check', sp_trip:'Round trip from this device', sp_total:'Server total', sp_tick:'Background job (every minute)', sp_on:'running', sp_off:'NOT running — run setupSystem once in Apps Script' });
+  sp_t:'⚡ Speed check', sp_sub:'How long each part takes on Google’s servers right now, and the round trip from this device.', sp_run:'Run the speed check', sp_trip:'Round trip from this device', sp_total:'Server total', sp_tick:'Background job (every minute)', sp_tickMin:'Background time used today (Gmail limit 90 min · Workspace 6 h)', sp_drive:'Google Drive used (photos)', sp_on:'running', sp_off:'NOT running — run setupSystem once in Apps Script' });
 Object.assign(I18N.ar, { ld_fail:'ماتحمّلش — سيرفر المستشفى مردّش.', ld_retry:'↻ حاول تاني',
-  sp_t:'⚡ فحص السرعة', sp_sub:'كل جزء بياخد قد إيه على سيرفرات جوجل دلوقتي، والوقت من الجهاز ده ورجوعه.', sp_run:'شغّل فحص السرعة', sp_trip:'الذهاب والعودة من الجهاز ده', sp_total:'إجمالي السيرفر', sp_tick:'المهمة الخلفية (كل دقيقة)', sp_on:'شغالة', sp_off:'مش شغالة — شغّل setupSystem مرة واحدة من Apps Script' });
+  sp_t:'⚡ فحص السرعة', sp_sub:'كل جزء بياخد قد إيه على سيرفرات جوجل دلوقتي، والوقت من الجهاز ده ورجوعه.', sp_run:'شغّل فحص السرعة', sp_trip:'الذهاب والعودة من الجهاز ده', sp_total:'إجمالي السيرفر', sp_tick:'المهمة الخلفية (كل دقيقة)', sp_tickMin:'وقت المهمة الخلفية النهارده (جيميل ٩٠ د · ووركسبيس ٦ س)', sp_drive:'مساحة جوجل درايف (الصور)', sp_on:'شغالة', sp_off:'مش شغالة — شغّل setupSystem مرة واحدة من Apps Script' });
 
 /* ---------- never an endless skeleton ---------- */
 var LD_FN = { apiBoard:'board', apiHome:'home', apiPatient:'patient', apiPatients:'patients', apiStats:'stats', apiOnDuty:'duty', apiMyPatients:'home' };
@@ -10150,7 +10155,9 @@ document.addEventListener('click', function(e){
     var max = Math.max.apply(null, r.steps.map(function(s){ return s.ms; }).concat([1]));
     out.innerHTML = '<table>' + r.steps.map(function(s){ return '<tr><td>'+esc(s.step)+(s.note?' <small style="color:var(--mut)">'+esc(s.note)+'</small>':'')+'<div class="bar" style="width:'+Math.max(2, Math.round(s.ms/max*100))+'%"></div></td><td class="ms'+(s.ms>1500?' slow':'')+'">'+(s.ms/1000).toFixed(2)+' s</td></tr>'; }).join('') +
       '<tr><td><b>'+esc(t('sp_total'))+'</b></td><td class="ms">'+(r.total/1000).toFixed(2)+' s</td></tr><tr><td><b>'+esc(t('sp_trip'))+'</b></td><td class="ms'+(trip>4000?' slow':'')+'">'+(trip/1000).toFixed(2)+' s</td></tr>' +
-      '<tr><td>'+esc(t('sp_tick'))+'</td><td class="ms'+(r.tick?'':' slow')+'">'+esc(t(r.tick?'sp_on':'sp_off'))+'</td></tr></table>';
+      '<tr><td>'+esc(t('sp_tick'))+'</td><td class="ms'+(r.tick?'':' slow')+'">'+esc(t(r.tick?'sp_on':'sp_off'))+'</td></tr>'+
+      (r.tickMin != null ? '<tr><td>'+esc(t('sp_tickMin'))+'</td><td class="ms'+(r.tickMin > 70 ? ' slow' : '')+'">'+r.tickMin+' min</td></tr>' : '')+
+      (r.drive && r.drive.limit ? '<tr><td>'+esc(t('sp_drive'))+'</td><td class="ms'+(r.drive.used / r.drive.limit > 0.8 ? ' slow' : '')+'">'+(r.drive.used/1073741824).toFixed(1)+' / '+(r.drive.limit/1073741824).toFixed(0)+' GB</td></tr>' : '')+'</table>';
   }).catch(function(){ if (out) out.innerHTML = '<div class="alert red">'+esc(t('ld_fail'))+'</div>'; });
 });
 
@@ -10743,12 +10750,273 @@ document.addEventListener('click', function(e){
     if (!AS.why.trim()) return err('ERR_ADD_WHY');
     var x = AS;
     askPass(t('pw_addSpec', { s: x.spec })).then(function(pw){ if (pw == null) return;
-      api('apiAddSpec', A(), S.P.InternalID, x.spec, x.why, pw, x.urg).then(function(r){
+      var up = String(S.P.TransferStatus) === 'Accepted';   // v5.5: after admission → the ward way (a specialty on the patient asks)
+      (up ? api('apiAskSpec', A(), { pid: S.P.InternalID, xray: S.P.XrayCode, spec: x.spec, why: x.why }, pw) : api('apiAddSpec', A(), S.P.InternalID, x.spec, x.why, pw, x.urg)).then(function(r){
+        if (r && r.ok && up && !r.specs) { r.specs = String(S.P.Specialties||'').split(',').concat([x.spec]); }
         if (!r.ok) return toast(t(r.code), 'err');
         AS = null; closeModal(); toast('✓ '+t('as_ok'), 'ok'); S.P.Specialties = (r.specs||[]).join(','); renderPatient(S.P);
       }); });
   }
 }, true);
+
+/* =====================================================================================
+   v5.5 ⚑ REPORT A PROBLEM (everyone, everywhere) · 📄 THE A4 REPORT (those in charge)
+   ===================================================================================== */
+(function(){ var st = document.createElement('style'); st.textContent = [
+  '.rp8 .row{border-top:1px solid var(--line);padding:10px 0}.rp8 .row b{font-size:14px}.rp8 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--line);margin-inline-end:4px}',
+  '.rp8 .tag.new{background:var(--pa);color:#fff}.rp8 .tag.presented{background:var(--st);color:#fff}.rp8 .filt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}',
+  '#repFab{position:fixed;inset-inline-start:10px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:40;border-radius:50%;width:44px;height:44px;min-height:0;padding:0;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:.92}',
+  '[id^="v-"]:not(#v-login):not(#v-pass)::after{content:"";display:block;height:60px}',
+  '@media print{#repFab{display:none!important}}',
+  '.a48 .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.a48 .kp div{border:1px solid #ccc;border-radius:8px;padding:6px 8px}.a48 .kp b{display:block;font-size:20px}.a48 .kp small{font-size:11px;color:#555}',
+  '.a48 h3{margin:14px 0 4px;font-size:15px;border-bottom:2px solid #222;padding-bottom:2px}.a48 table{width:100%;border-collapse:collapse;font-size:12px}.a48 td,.a48 th{border:1px solid #bbb;padding:3px 6px;text-align:start}',
+  '.a48 svg text{font-family:inherit}.a48 .note{font-size:11px;color:#555}.a48 .pg{page-break-before:always}'
+].join('\n'); document.head.appendChild(st); })();
+
+Object.assign(I18N.en, {
+  rp_btn:'⚑ Report', rp_t:'⚑ Report a problem', rp_sub:'Something wrong? A specialty called without a good reason, or late? It goes to the nurse admins, who present it to the manager / deputy.',
+  rp_kind:'What happened?', rk_consult:'📞 A specialty was called without a good reason', rk_late:'🐢 Late / no answer', rk_wrong:'⚠ Something wrong / unsafe', rk_behave:'🗣 Behaviour', rk_equip:'🧰 Equipment / place', rk_other:'Other',
+  rp_spec:'Which specialty?', rp_about:'Who / which shift (optional)', rp_text:'What happened (at least a full sentence)', rp_hide:'Hide my name (only the owner will see it)', rp_pt:'Patient', rp_send:'Send the report', rp_sent:'Sent to the nurse admins. Thank you.',
+  ERR_REP_KIND:'Choose what happened.', ERR_REP_SPEC:'Choose the specialty.', ERR_REP_TEXT:'Write what happened (at least 10 letters).',
+  rp_list:'⚑ Reports', rp_new:'new', rp_reviewed:'reviewed', rp_presented:'presented', rp_closed:'closed', rp_markR:'✓ Reviewed', rp_markP:'📤 Presented to the manager', rp_noteQ:'Note (optional)', rp_none:'No reports.', rp_hidden:'name hidden',
+  rp_all:'All', rp_print:'🖨 Print the list (A4)',
+  a4_t:'📄 A4 report', a4_sub:'Patients, outcomes, slowest answers, reports — for the manager / deputy.', a4_from:'From', a4_to:'To', a4_make:'Make the report', a4_print:'🖨 Print (A4)',
+  a4_today:'Today', a4_yest:'Yesterday', a4_7:'7 days', a4_30:'30 days', a4_month:'This month',
+  a4_came:'Came to the ER', a4_home:'Treated → went home', a4_admit:'Admitted', a4_refer:'Referred', a4_absc:'Absconded (ER)', a4_dama:'Left against advice', a4_died:'Died in the ER', a4_inEr:'Still in the ER now',
+  a4_upDis:'Discharged (wards)', a4_upAbsc:'Absconded (wards)', a4_upDied:'Died (wards)', a4_erTime:'Median time in the ER',
+  a4_daily:'Every day', a4_specT:'Specialties — slowest answer first (call → seen)', a4_resT:'Residents — slowest answer first (at least 3 patients)', a4_admT:'Admitted by specialty',
+  a4_med:'median', a4_avg:'average', a4_n:'patients', a4_over60:'> 60 min', a4_min:'min', a4_repT:'Reports', a4_repSpec:'Specialties in the reports', a4_noData:'No data.',
+  a4_note:'Answer time = first call of the specialty → its first consultation in the app. Calls of more than 72 h are left out.'
+});
+Object.assign(I18N.ar, {
+  rp_btn:'⚑ بلّغ', rp_t:'⚑ بلّغ عن مشكلة', rp_sub:'فيه حاجة غلط؟ تخصص اتكلّم من غير سبب كافي، أو اتأخر؟ البلاغ بيروح لمشرفين التمريض وهما بيعرضوه على المدير / النائب.',
+  rp_kind:'إيه اللي حصل؟', rk_consult:'📞 تخصص اتكلّم من غير سبب كافي', rk_late:'🐢 تأخير / مفيش رد', rk_wrong:'⚠ حاجة غلط / خطر', rk_behave:'🗣 سلوك', rk_equip:'🧰 أجهزة / مكان', rk_other:'تاني',
+  rp_spec:'أنهي تخصص؟', rp_about:'مين / أنهي نوبتجية (اختياري)', rp_text:'إيه اللي حصل (جملة كاملة على الأقل)', rp_hide:'اخفي اسمي (المالك بس يشوفه)', rp_pt:'المريض', rp_send:'ابعت البلاغ', rp_sent:'اتبعت لمشرفين التمريض. شكرًا.',
+  ERR_REP_KIND:'اختار إيه اللي حصل.', ERR_REP_SPEC:'اختار التخصص.', ERR_REP_TEXT:'اكتب اللي حصل (١٠ حروف على الأقل).',
+  rp_list:'⚑ البلاغات', rp_new:'جديد', rp_reviewed:'اتراجع', rp_presented:'اتعرض', rp_closed:'اتقفل', rp_markR:'✓ اتراجع', rp_markP:'📤 اتعرض على المدير', rp_noteQ:'ملاحظة (اختياري)', rp_none:'مفيش بلاغات.', rp_hidden:'الاسم مخفي',
+  rp_all:'الكل', rp_print:'🖨 اطبع القائمة (A4)',
+  a4_t:'📄 تقرير A4', a4_sub:'المرضى، النتائج، أبطأ رد، البلاغات — للمدير / النائب.', a4_from:'من', a4_to:'إلى', a4_make:'اعمل التقرير', a4_print:'🖨 اطبع (A4)',
+  a4_today:'النهارده', a4_yest:'امبارح', a4_7:'٧ أيام', a4_30:'٣٠ يوم', a4_month:'الشهر ده',
+  a4_came:'جم الطوارئ', a4_home:'اتعالجوا → روّحوا', a4_admit:'اتحجزوا', a4_refer:'اتحوّلوا', a4_absc:'هربوا (الطوارئ)', a4_dama:'خرجوا على مسؤوليتهم', a4_died:'توفوا في الطوارئ', a4_inEr:'لسه في الطوارئ',
+  a4_upDis:'خرجوا (الأقسام)', a4_upAbsc:'هربوا (الأقسام)', a4_upDied:'توفوا (الأقسام)', a4_erTime:'متوسط الوقت في الطوارئ',
+  a4_daily:'كل يوم', a4_specT:'التخصصات — الأبطأ في الرد الأول (الاستدعاء → الكشف)', a4_resT:'النواب — الأبطأ في الرد الأول (٣ مرضى على الأقل)', a4_admT:'الحجز حسب التخصص',
+  a4_med:'الوسيط', a4_avg:'المتوسط', a4_n:'مريض', a4_over60:'> ٦٠ د', a4_min:'د', a4_repT:'البلاغات', a4_repSpec:'التخصصات في البلاغات', a4_noData:'مفيش بيانات.',
+  a4_note:'وقت الرد = أول استدعاء للتخصص → أول كشف ليه على التطبيق. الاستدعاءات اللي عدّت ٧٢ ساعة متحسبتش.'
+});
+
+/* ---------- ⚑ report a problem (everyone) ---------- */
+var RP = null, RP_K = ['consult','late','wrong','behave','equip','other'];
+function rpOpen(pid){
+  RP = { kind:'', spec:'', about:'', text:'', hide:false, pid: pid || (S.view === 'patient' && S.P ? S.P.InternalID : '') };
+  $('#modalBox').classList.remove('a4box'); $('#modal').classList.add('on'); rpPaint();
+}
+function rpKeep(){ var g = function(id){ var e = $(id); return e ? e.value : null; }; if (g('#rpAbout') != null) RP.about = g('#rpAbout'); if (g('#rpText') != null) RP.text = g('#rpText'); var h = $('#rpHide'); if (h) RP.hide = h.checked; }
+function rpPaint(){
+  var specs = (S.lk && S.lk.specialties || []).map(function(x){ return { c:x.code, l:lkLabel(x) }; }).concat([{ c:'ER', l:t('erRes') !== 'erRes' ? t('erRes') : 'ER' }]);
+  var needSpec = RP.kind === 'consult' || RP.kind === 'late';
+  $('#modalBox').innerHTML = '<div class="bf8"><div class="sh"><span>'+esc(t('rp_t'))+'</span><button class="x" onclick="closeModal()">✕</button></div><div class="hint">'+esc(t('rp_sub'))+'</div>'+
+    (RP.pid && S.P && S.P.InternalID === RP.pid ? '<div class="hint">'+esc(t('rp_pt'))+': <b><bdi>'+esc(S.P.Name)+'</bdi></b> · '+esc(S.P.SystemNumber||'')+'</div>' : '')+
+    '<h4>'+esc(t('rp_kind'))+' *</h4><div class="cq'+(RP.kind?'':' req')+'" style="flex-direction:column;align-items:stretch">'+RP_K.map(function(k){ return '<button type="button" style="text-align:start" class="'+(RP.kind===k?'on':'')+'" data-rp="kind|'+k+'">'+esc(t('rk_'+k))+'</button>'; }).join('')+'</div>'+
+    (needSpec || RP.kind === 'wrong' || RP.kind === 'behave' ? '<h4>'+esc(t('rp_spec'))+(needSpec?' *':'')+'</h4><div class="cq'+(needSpec && !RP.spec ? ' req' : '')+'">'+specs.map(function(x){ return '<button type="button" class="'+(RP.spec===x.c?'on':'')+'" data-rp="spec|'+esc(x.c)+'">'+esc(x.l)+'</button>'; }).join('')+'</div>' : '')+
+    '<h4>'+esc(t('rp_about'))+'</h4><input id="rpAbout" dir="auto" maxlength="120" value="'+esc(RP.about)+'">'+
+    '<h4>'+esc(t('rp_text'))+' *</h4><textarea id="rpText" dir="auto" rows="4" maxlength="1000">'+esc(RP.text)+'</textarea>'+
+    '<label class="tog" style="margin-top:8px"><input type="checkbox" id="rpHide" '+(RP.hide?'checked':'')+'><span class="sw"></span><span>'+esc(t('rp_hide'))+'</span></label>'+
+    '<div class="alert red hide" id="rpErr" style="margin-top:8px"></div><div style="height:10px"></div><button class="btn" data-act="rpSend">'+esc(t('rp_send'))+'</button></div>';
+}
+document.addEventListener('click', function(e){
+  if (!e.target.closest) return;
+  var q = e.target.closest('[data-rp]');
+  if (q && RP) { rpKeep(); var a = q.getAttribute('data-rp').split('|'); RP[a[0]] = RP[a[0]] === a[1] && a[0] === 'spec' ? '' : a[1]; return rpPaint(); }
+  var o = e.target.closest('[data-act="rpOpen"]'); if (o) { e.preventDefault(); try { $('#userMenu').classList.remove('on'); } catch(x){} return rpOpen(o.getAttribute('data-pid') || ''); }
+  var s = e.target.closest('[data-act="rpSend"]');
+  if (s && RP) { rpKeep();
+    var err = function(c){ var el = $('#rpErr'); el.textContent = t(c); el.classList.remove('hide'); };
+    if (!RP.kind) return err('ERR_REP_KIND');
+    if ((RP.kind === 'consult' || RP.kind === 'late') && !RP.spec) return err('ERR_REP_SPEC');
+    if (RP.text.trim().length < 10) return err('ERR_REP_TEXT');
+    s.disabled = true;
+    api('apiReportAdd', A(), RP).then(function(r){ s.disabled = false; if (!r || !r.ok) return err((r && r.code) || 'ERR_NET'); RP = null; closeModal(); toast(t('rp_sent'), 'ok'); }).catch(function(){ s.disabled = false; });
+  }
+});
+/* everywhere: the user menu + a small button on every screen (not on the sign-in / sign-up / patient QR pages) */
+var _v55Menu = buildUserMenu;
+buildUserMenu = function(){ _v55Menu.apply(this, arguments); var m = $('#userMenu'); if (m && S.auth && !m.querySelector('[data-act="rpOpen"]')) { var me = m.querySelector('[data-act="goMe"]'); if (me) me.insertAdjacentHTML('beforebegin', '<button data-act="rpOpen">'+esc(t('rp_t'))+'</button>'); } };
+function rpFab(){
+  var show = !!(S.auth && S.auth.role !== 'Blood Bank' || (S.auth && S.auth.role === 'Blood Bank')) && ['login','pass','join','qr','setup','done'].indexOf(S.view) < 0 && !(S.auth && S.auth.lite && !isDocRole(S.auth.role));
+  var b = $('#repFab');
+  if (!show) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'repFab'; b.className = 'btn ghost'; b.setAttribute('data-act', 'rpOpen'); document.body.appendChild(b); }
+  b.textContent = '⚑'; b.title = t('rp_t'); b.setAttribute('aria-label', t('rp_t'));
+}
+function isDocRole(r){ return /^(ER Resident|Resident|Staff)$/.test(r || ''); }
+var _v55Show = show;
+show = function(){ var r = _v55Show.apply(this, arguments); try { rpFab(); } catch(e){} return r; };
+
+/* ---------- ⚑ the reports (nurse admins · owner · admins · leaders) ---------- */
+var REPS = { list:[], f:'new', can:false };
+function repPaint(){
+  var l = REPS.list.filter(function(r){ return REPS.f === 'all' || r.st === REPS.f; });
+  var cnt = function(st){ return REPS.list.filter(function(r){ return st === 'all' || r.st === st; }).length; };
+  $('#modalBox').innerHTML = '<div class="rp8"><div class="sh"><span>'+esc(t('rp_list'))+'</span><button class="x" onclick="closeModal()">✕</button></div>'+
+    '<div class="filt">'+['new','reviewed','presented','all'].map(function(k){ return '<button class="chip'+(REPS.f===k?' on':'')+'" data-repf="'+k+'">'+esc(t(k==='all'?'rp_all':'rp_'+k))+' ('+cnt(k)+')</button>'; }).join('')+
+    '<button class="btn ghost sm" style="width:auto" data-act="repPrint">'+esc(t('rp_print'))+'</button></div>'+
+    (l.length ? l.map(function(r){
+      return '<div class="row"><span class="tag '+esc(r.st)+'">'+esc(t('rp_'+r.st))+'</span><b>'+esc(t('rk_'+r.kind))+'</b>'+(r.spec ? ' · <b>'+esc(specName(r.spec))+'</b>' : '')+
+        '<div class="hint">'+esc(new Date(r.at).toLocaleString(S.lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle:'medium', timeStyle:'short' }))+' · '+(r.by ? esc(r.by)+' ('+esc(r.byRole)+')' : esc(t('rp_hidden')))+(r.pname ? ' · '+esc(t('rp_pt'))+': <a href="#" data-goPt="'+esc(r.pid)+'"><bdi>'+esc(r.pname)+'</bdi></a>' : '')+(r.about ? ' · 👤 '+esc(r.about) : '')+'</div>'+
+        '<div dir="auto" style="margin-top:4px">'+esc(r.text)+'</div>'+(r.rnote ? '<div class="hint">💬 '+esc(r.rby)+': '+esc(r.rnote)+'</div>' : '')+
+        (REPS.can ? '<div class="btns" style="justify-content:flex-start;margin-top:6px">'+(r.st==='new'?'<button class="btn sm" style="width:auto" data-reps="'+esc(r.id)+'|reviewed">'+esc(t('rp_markR'))+'</button>':'')+
+          (r.st!=='presented'?'<button class="btn ghost sm" style="width:auto" data-reps="'+esc(r.id)+'|presented">'+esc(t('rp_markP'))+'</button>':'')+'</div>' : '')+'</div>';
+    }).join('') : '<div class="hint">'+esc(t('rp_none'))+'</div>')+'</div>';
+}
+function repOpen(){
+  $('#modalBox').classList.add('a4box'); modalLoading();
+  api('apiReports', A(), 60).then(function(r){ if (!r || !r.ok) return closeModal(); REPS.list = r.list; REPS.can = r.can; $('#modalBox').classList.add('a4box'); repPaint(); });
+}
+function modalLoading(){ $('#modalBox').innerHTML = '<div class="empty">'+esc(t('loading'))+'</div>'; $('#modal').classList.add('on'); }
+document.addEventListener('click', function(e){
+  if (!e.target.closest) return;
+  var f = e.target.closest('[data-repf]'); if (f) { REPS.f = f.getAttribute('data-repf'); return repPaint(); }
+  var s = e.target.closest('[data-reps]');
+  if (s) { var a = s.getAttribute('data-reps').split('|'), note = prompt(t('rp_noteQ')) || ''; s.disabled = true;
+    api('apiReportSet', A(), a[0], a[1], note).then(function(r){ if (r && r.ok) { REPS.list = r.list; repPaint(); if (S.home) S.home.repNew = r.list.filter(function(x){ return x.st === 'new'; }).length; } else { s.disabled = false; toast(t((r && r.code) || 'ERR_NET'), 'err'); } }); return; }
+  var a = e.target.closest('[data-act]'); if (!a) return;
+  var k = a.getAttribute('data-act');
+  if (k === 'repOpen') repOpen();
+  if (k === 'repPrint') { var l = REPS.list.filter(function(r){ return REPS.f === 'all' || r.st === REPS.f; });
+    printA4('<div class="a48"><h2>'+esc(t('rp_list'))+' — Assiut Trauma Hospital</h2><table><tr><th>#</th><th>Date</th><th>What</th><th>Specialty</th><th>Patient</th><th>By</th><th>Report</th><th>Status</th></tr>'+
+      l.map(function(r, i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(new Date(r.at).toLocaleString('en-GB'))+'</td><td>'+esc(t('rk_'+r.kind))+'</td><td>'+esc(r.spec)+'</td><td>'+esc(r.pname)+'</td><td>'+esc(r.by || t('rp_hidden'))+'</td><td dir="auto">'+esc(r.text)+(r.rnote?'<br><i>'+esc(r.rnote)+'</i>':'')+'</td><td>'+esc(t('rp_'+r.st))+'</td></tr>'; }).join('')+'</table></div>'); }
+  if (k === 'a4Open') a4Open();
+});
+
+/* ---------- 📄 the A4 report ---------- */
+var A4 = { from:'', to:'', d:null };
+function ymdL(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function a4Preset(k){ var n = new Date(), d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  if (k === 'today') return [d0, d0]; if (k === 'yest') { var y = new Date(d0.getTime() - 864e5); return [y, y]; }
+  if (k === '7') return [new Date(d0.getTime() - 6*864e5), d0]; if (k === '30') return [new Date(d0.getTime() - 29*864e5), d0];
+  return [new Date(n.getFullYear(), n.getMonth(), 1), d0]; }
+function a4Open(){
+  if (!A4.from) { var p = a4Preset('7'); A4.from = ymdL(p[0]); A4.to = ymdL(p[1]); }
+  $('#modalBox').classList.add('a4box'); $('#modal').classList.add('on'); a4Shell(); a4Load();
+}
+function a4Shell(){
+  $('#modalBox').innerHTML = '<div class="sh"><span>'+esc(t('a4_t'))+'</span><button class="x" onclick="closeModal()">✕</button></div><div class="hint">'+esc(t('a4_sub'))+'</div>'+
+    '<div class="filt" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+['today','yest','7','30','month'].map(function(k){ return '<button class="chip" data-a4p="'+k+'">'+esc(t('a4_'+k))+'</button>'; }).join('')+'</div>'+
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>'+esc(t('a4_from'))+'</span><input type="date" id="a4F" value="'+esc(A4.from)+'" style="max-width:170px"><span>'+esc(t('a4_to'))+'</span><input type="date" id="a4T" value="'+esc(A4.to)+'" style="max-width:170px">'+
+    '<button class="btn sm" style="width:auto" data-act="a4Make">'+esc(t('a4_make'))+'</button><button class="btn ghost sm" style="width:auto" data-act="a4Print">'+esc(t('a4_print'))+'</button></div><div id="a4Out" style="margin-top:12px"><div class="empty">'+esc(t('loading'))+'</div></div>';
+}
+function a4Load(){
+  var o = $('#a4Out'); if (o) o.innerHTML = '<div class="empty">'+esc(t('loading'))+'</div>';
+  api('apiA4Report', A(), A4.from, A4.to).then(function(r){ if (!r || !r.ok) { if (o) o.innerHTML = '<div class="alert red">'+esc(t((r && r.code) || 'ERR_NET'))+'</div>'; return; } A4.d = r; var oo = $('#a4Out'); if (oo) oo.innerHTML = a4HTML(r); });
+}
+document.addEventListener('click', function(e){
+  if (!e.target.closest) return;
+  var p = e.target.closest('[data-a4p]'); if (p) { var d = a4Preset(p.getAttribute('data-a4p')); A4.from = ymdL(d[0]); A4.to = ymdL(d[1]); $('#a4F').value = A4.from; $('#a4T').value = A4.to; return a4Load(); }
+  var a = e.target.closest('[data-act]'); if (!a) return; var k = a.getAttribute('data-act');
+  if (k === 'a4Make') { A4.from = $('#a4F').value; A4.to = $('#a4T').value; a4Load(); }
+  if (k === 'a4Print' && A4.d) printA4(a4HTML(A4.d, true));
+});
+/* graphs (plain SVG: they print well) */
+function hbars(rows, max, unit){   // horizontal bars, slowest first
+  if (!rows.length) return '<div class="note">'+esc(t('a4_noData'))+'</div>';
+  var W = 680, rh = 20, lw = 190, H = rows.length * rh + 6, mx = Math.max(1, max || Math.max.apply(null, rows.map(function(r){ return r.v; })));
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:'+W+'px">'+rows.map(function(r, i){
+    var w = Math.max(2, Math.round((W - lw - 70) * r.v / mx)), y = i * rh + 3;
+    return '<text x="'+(lw-6)+'" y="'+(y+13)+'" text-anchor="end" font-size="11">'+esc(r.l)+'</text><rect x="'+lw+'" y="'+y+'" width="'+w+'" height="'+(rh-6)+'" rx="3" fill="'+(r.c||'#c0392b')+'"/>'+
+      '<text x="'+(lw+w+5)+'" y="'+(y+13)+'" font-size="11" font-weight="700">'+esc(r.t)+'</text>'; }).join('')+'</svg>';
+}
+function vbars(per){
+  if (!per.length) return '';
+  var W = 680, H = 170, pad = 24, n = per.length, bw = Math.max(3, Math.floor((W - pad*2) / n) - 2), mx = Math.max(1, Math.max.apply(null, per.map(function(d){ return d.came; })));
+  var bars = per.map(function(d, i){ var x = pad + i * (bw + 2), h = Math.round((H - 40) * d.came / mx), h2 = Math.round((H - 40) * d.admit / mx);
+    return '<rect x="'+x+'" y="'+(H-20-h)+'" width="'+bw+'" height="'+h+'" fill="#2f6fb5"/><rect x="'+x+'" y="'+(H-20-h2)+'" width="'+bw+'" height="'+h2+'" fill="#e67e22"/>'+
+      (n <= 31 && (n <= 10 || i % Math.ceil(n/10) === 0) ? '<text x="'+(x+bw/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="9">'+esc(d.d.slice(5))+'</text>' : '')+
+      (n <= 14 ? '<text x="'+(x+bw/2)+'" y="'+(H-24-h)+'" text-anchor="middle" font-size="9">'+d.came+'</text>' : ''); }).join('');
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:'+W+'px">'+bars+'<text x="'+pad+'" y="12" font-size="10"><tspan fill="#2f6fb5">■</tspan> '+esc(t('a4_came'))+'  <tspan fill="#e67e22">■</tspan> '+esc(t('a4_admit'))+'</text></svg>';
+}
+function a4HTML(r, print){
+  var T = r.t, kp = function(v, l){ return '<div><b>'+esc(String(v))+'</b><small>'+esc(t(l))+'</small></div>'; };
+  var sn = function(c){ return typeof specName === 'function' ? specName(c) : c; };
+  var out = [kp(T.came,'a4_came'), kp(T.home,'a4_home'), kp(T.admit,'a4_admit'), kp(T.refer,'a4_refer'), kp(T.absc,'a4_absc'), kp(T.dama,'a4_dama'), kp(T.died,'a4_died'), kp(T.inEr,'a4_inEr'),
+    kp(r.up.dis,'a4_upDis'), kp(r.up.absc,'a4_upAbsc'), kp(r.up.died,'a4_upDied'), kp(r.erMed ? r.erMed + ' ' + t('a4_min') : '—','a4_erTime')].join('');
+  var outcome = hbars([['home','a4_home','#27ae60'],['admit','a4_admit','#e67e22'],['refer','a4_refer','#8e44ad'],['absc','a4_absc','#c0392b'],['dama','a4_dama','#7f8c8d'],['died','a4_died','#000']]
+    .map(function(x){ return { l: t(x[1]), v: T[x[0]], t: String(T[x[0]]) + (T.came ? ' (' + Math.round(100 * T[x[0]] / T.came) + '%)' : ''), c: x[2] }; }));
+  var sp = hbars(r.specs.map(function(s){ return { l: sn(s.spec), v: s.med, t: s.med + ' ' + t('a4_min') + ' · ' + s.n + ' ' + t('a4_n') }; }));
+  var rs = hbars(r.res.map(function(s){ return { l: s.name + (s.spec ? ' · ' + s.spec : ''), v: s.med, t: s.med + ' ' + t('a4_min') + ' · ' + s.n, c: '#d35400' }; }));
+  var adm = hbars(Object.keys(r.admitSpec).map(function(k){ return { l: sn(k), v: r.admitSpec[k], t: String(r.admitSpec[k]), c: '#e67e22' }; }).sort(function(a, b){ return b.v - a.v; }));
+  var tbl = function(list, res){ return list.length ? '<table><tr><th>'+(res?'Resident':'Specialty')+'</th>'+(res?'<th>Spec</th>':'')+'<th>'+esc(t('a4_n'))+'</th><th>'+esc(t('a4_med'))+'</th><th>'+esc(t('a4_avg'))+'</th><th>'+esc(t('a4_over60'))+'</th></tr>'+
+    list.map(function(s){ return '<tr><td>'+esc(res ? s.name : sn(s.spec))+'</td>'+(res?'<td>'+esc(s.spec)+'</td>':'')+'<td>'+s.n+'</td><td><b>'+s.med+'</b></td><td>'+s.avg+'</td><td>'+s.late60+'</td></tr>'; }).join('')+'</table>' : ''; };
+  var rep = '';
+  if (r.reports) {
+    var R = r.reports;
+    rep = '<h3>'+esc(t('a4_repT'))+' ('+R.n+')</h3>'+hbars(Object.keys(R.byKind).map(function(k){ return { l: t('rk_'+k).replace(/^\S+\s/, ''), v: R.byKind[k], t: String(R.byKind[k]), c: '#34495e' }; }))+
+      (R.bySpec.length ? '<div class="note" style="margin-top:6px"><b>'+esc(t('a4_repSpec'))+':</b> '+R.bySpec.map(function(x){ return esc(sn(x.spec))+' — '+esc(t('rk_'+x.kind).replace(/^\S+\s/, ''))+': '+x.n; }).join(' · ')+'</div>' : '')+
+      (R.list.length ? '<table style="margin-top:6px"><tr><th>Date</th><th>What</th><th>Spec</th><th>Report</th></tr>'+R.list.slice(0, 12).map(function(x){ return '<tr><td>'+esc(new Date(x.at).toLocaleDateString('en-GB'))+'</td><td>'+esc(t('rk_'+x.kind).replace(/^\S+\s/, ''))+'</td><td>'+esc(x.spec)+'</td><td dir="auto">'+esc(x.text.slice(0, 160))+'</td></tr>'; }).join('')+'</table>' : '');
+  }
+  return '<div class="a48">'+(print ? '<h2 style="margin:0">Assiut University Trauma Hospital — ER report</h2>' : '')+
+    '<div class="note">'+esc(r.from)+' → '+esc(r.to)+' ('+r.days+' d) · made '+esc(r.at)+'</div>'+
+    '<div class="kp">'+out+'</div><h3>'+esc(t('a4_daily'))+'</h3>'+vbars(r.per)+'<h3>Outcome</h3>'+outcome+
+    '<h3'+(print?' class="pg"':'')+'>'+esc(t('a4_specT'))+'</h3>'+sp+tbl(r.specs)+
+    '<h3>'+esc(t('a4_resT'))+'</h3>'+rs+tbl(r.res, true)+
+    '<h3>'+esc(t('a4_admT'))+'</h3>'+adm+rep+'<p class="note">'+esc(t('a4_note'))+'</p></div>';
+}
+
+/* ---------- where they live: Home (and the Board) for those in charge; the Stats page ---------- */
+var _v55RenderHome = renderHome;
+renderHome = function(){
+  _v55RenderHome.apply(this, arguments);
+  var d = S.home; if (!d || !(d.repBoss || d.a4Can)) return;
+  var b = $('#mgrHome'); if (!b) { var nb = $('#needBox'); if (!nb) return; b = document.createElement('div'); b.id = 'mgrHome'; nb.after(b); }
+  b.innerHTML = '<div class="card"><div class="btns" style="justify-content:flex-start;flex-wrap:wrap">'+
+    (d.a4Can ? '<button class="btn sm" style="width:auto" data-act="a4Open">'+esc(t('a4_t'))+'</button>' : '')+
+    (d.repBoss ? '<button class="btn ghost sm" style="width:auto" data-act="repOpen">'+esc(t('rp_list'))+(d.repNew ? ' <span class="pill" style="background:var(--pa);color:#fff">'+d.repNew+' '+esc(t('rp_new'))+'</span>' : '')+'</button>' : '')+'</div></div>';
+};
+var _v55RenderBoard = renderBoard;
+renderBoard = function(){
+  _v55RenderBoard.apply(this, arguments);
+  var body = $('#bdBody'); if (!body || !S.home || !(S.home.repBoss || S.home.a4Can) || $('#mgrBoard')) return;
+  body.insertAdjacentHTML('beforeend', '<div id="mgrBoard" class="btns" style="justify-content:flex-start;margin-top:10px">'+(S.home.a4Can ? '<button class="btn ghost sm" style="width:auto" data-act="a4Open">'+esc(t('a4_t'))+'</button>' : '')+(S.home.repBoss ? '<button class="btn ghost sm" style="width:auto" data-act="repOpen">'+esc(t('rp_list'))+'</button>' : '')+'</div>');
+};
+if (typeof drawStats === 'function') { var _v55Stats = drawStats; drawStats = function(){ var r = _v55Stats.apply(this, arguments);
+  setTimeout(function(){ var v = $('#v-stats'); if (v && S.home && S.home.a4Can && !$('#a4StBtn')) v.insertAdjacentHTML('afterbegin', '<button class="btn" id="a4StBtn" data-act="a4Open" style="margin-bottom:10px">'+esc(t('a4_t'))+'</button>'); }, 0); return r; }; }
+
+/* ---------- the patient file: ⚑ for this patient · ＋ specialty also after admission (a specialty on the patient) ---------- */
+var _v55RenderPatient = renderPatient;
+renderPatient = function(p){
+  _v55RenderPatient(p);
+  if (!p || p.notFound || p.noAccess) return;
+  var body = $('#ptBody'); if (!body) return;
+  if (!$('#rpPt')) body.insertAdjacentHTML('beforeend', '<div id="rpPt" style="margin:10px 0"><button class="btn ghost sm" style="width:auto" data-act="rpOpen" data-pid="'+esc(p.InternalID)+'">'+esc(t('rp_t'))+'</button></div>');
+  if (String(p.TransferStatus) === 'Accepted' && S.auth && /^(Resident|ER Resident)$/.test(S.auth.role) && !$('[data-addspec]')) {
+    var sb = body.querySelector('.card .sh'); var host = $('#rpPt');
+    host.insertAdjacentHTML('afterbegin', '<button class="btn ghost sm" style="width:auto;margin-inline-end:8px" data-addspec="1">＋ '+esc(t('as_add'))+'</button>');
+  }
+};
+
+/* ---------- the account keeps its old details (after an accepted change) ---------- */
+Object.assign(I18N.en, { ad_prev:'Earlier details' }); Object.assign(I18N.ar, { ad_prev:'بيانات قديمة' });
+var _v55UserModal = userModal;
+userModal = function(code){
+  _v55UserModal.apply(this, arguments);
+  var u = ((S.adm && S.adm.users) || []).filter(function(x){ return x.code === code; })[0];
+  if (!u || !u.prev) return;
+  var h = $('#modalBox h3'); if (h) h.insertAdjacentHTML('afterend', '<div class="hint" dir="auto">🕘 '+esc(t('ad_prev'))+': '+esc(u.prev)+'</div>');
+};
+
+/* ---------- v5.5 photos: a photo already opened in this session is shown again from memory (not asked again from the server).
+   Kept in memory only — never saved on the phone — and forgotten when the app is closed. ---------- */
+var PHOTO_MEM = {}, PHOTO_KEYS = [];
+var _v55Api = api;
+api = function(fn){
+  if (fn !== 'apiPhoto' && fn !== 'apiPaper') return _v55Api.apply(null, arguments);
+  var args = arguments, key = fn + '|' + String(args[2] || '') + '|' + (args[3] ? 1 : 0);
+  if (PHOTO_MEM[key]) return Promise.resolve(PHOTO_MEM[key]);
+  return _v55Api.apply(null, args).then(function(r){
+    if (r && r.ok && r.data && r.data.length < 4e6) { PHOTO_MEM[key] = r; PHOTO_KEYS.push(key); while (PHOTO_KEYS.length > 30) delete PHOTO_MEM[PHOTO_KEYS.shift()]; }
+    return r;
+  });
+};
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-act="signout"]')) { PHOTO_MEM = {}; PHOTO_KEYS = []; } }, true);
 
 /* V4-END */
 /* =====================================================================
