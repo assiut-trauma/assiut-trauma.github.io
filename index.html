@@ -86,7 +86,7 @@ button.sm{padding:7px 12px;font-size:14px;border-radius:9px}
   <div id="bar" hidden><span id="barTx"></span><button class="sm" id="barBtn"></button></div>
   <div style="position:relative;flex:1;display:flex">
     <iframe id="f" credentialless title="Assiut Trauma Hospital" allow="clipboard-write; camera; geolocation"></iframe>
-    <div id="load"><img src="hero.jpg" alt=""><b>Assiut Trauma Hospital</b><span class="sp"></span><small data-t="loading"></small></div>
+    <div id="load"><img src="hero.jpg" alt=""><b>Assiut Trauma Hospital</b><span class="sp"></span><small data-t="loading"></small><div id="slow" hidden style="text-align:center;max-width:420px"><small data-t="slow"></small><br><button type="button" id="slowBtn" style="margin-top:10px;min-height:46px;padding:10px 22px;border-radius:12px;border:0;background:var(--ac);color:#fff;font:700 15px inherit;cursor:pointer" data-t="retry"></button></div></div>
   </div>
 </div>
 
@@ -112,7 +112,7 @@ var T = {
   bar_on:'🔔 شغّل التنبيهات عشان المرضى والنداءات توصلك فورًا', bar_btn:'شغّل',
   bar_ios:'📲 التنبيهات بتشتغل بس لما تنزّل التطبيق على الشاشة الرئيسية', bar_iosBtn:'إزاي؟',
   bar_denied:'🔕 التنبيهات ممنوعة — افتحها من إعدادات الموبايل', bar_x:'✕',
-  bar_wait:'جاري التشغيل…', bar_fail:'ما اشتغلتش — جرّب تاني', no_url:'لسه ما اتحطش لينك التطبيق في config.js' },
+  bar_wait:'جاري التشغيل…', bar_fail:'ما اشتغلتش — جرّب تاني', no_url:'لسه ما اتحطش لينك التطبيق في config.js', slow:'التحميل واخد وقت أطول من العادي (النت ضعيف أو التطبيق لسه متحدّث).', retry:'↻ حاول تاني' },
  en:{ appName:'Assiut Trauma Hospital', hosp:'Assiut Trauma & Orthopedic Surgery Hospital', designed:'Designed by', feedback:'💬 Send feedback', loading:'Loading…',
   lead:'Let\'s put the ER app on your phone in one minute. Follow the steps in order.',
   skip:'Open without installing (no alerts)',
@@ -131,7 +131,7 @@ var T = {
   bar_on:'🔔 Turn on alerts so new patients and calls reach you at once', bar_btn:'Turn on',
   bar_ios:'📲 Alerts work only after you add the app to your Home Screen', bar_iosBtn:'How?',
   bar_denied:'🔕 Alerts are blocked — allow them in the phone settings', bar_x:'✕',
-  bar_wait:'Turning on…', bar_fail:'Didn\'t work — try again', no_url:'The app link is not set in config.js yet' }
+  bar_wait:'Turning on…', bar_fail:'Didn\'t work — try again', no_url:'The app link is not set in config.js yet', slow:'Loading is taking longer than usual (weak internet, or the app was just updated).', retry:'↻ Try again' }
 };
 var SHARE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#0a7aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
 var L = ls('lang') || ((navigator.language||'').slice(0,2) === 'en' ? 'en' : 'ar');
@@ -211,7 +211,13 @@ function openApp(){
   var f = $('#f');
   f.setAttribute('credentialless', '');
   f.onload = function(){ setTimeout(hideLoad, 6000); };   // fallback
-  f.src = TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' : '?') + 'shell=1' + extra;
+  var src = TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' : '?') + 'shell=1' + extra;
+  f.src = src;
+  /* v4.9: still loading after 15 s → say so and offer "Try again" (it never stays frozen) */
+  var sl = $('#slow'); if (sl) sl.hidden = true;
+  clearTimeout(window.__slowT); window.__slowT = setTimeout(function(){ var l = $('#load'); if (l && !l.classList.contains('gone') && sl) { sl.hidden = false; drawGuide(); } }, 15000);
+  var sb = $('#slowBtn'); if (sb) sb.onclick = function(){ sl.hidden = true; f.src = 'about:blank'; setTimeout(function(){ f.src = src + '&r=' + Date.now(); }, 80);
+    clearTimeout(window.__slowT); window.__slowT = setTimeout(function(){ var l = $('#load'); if (l && !l.classList.contains('gone')) sl.hidden = false; }, 20000); };
   if (q.toString()) history.replaceState(null, '', location.pathname);
 }
 /* only messages from inside our own iframe count (the Apps Script page sits two frames deep) */
