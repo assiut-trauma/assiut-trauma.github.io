@@ -1,5 +1,5 @@
 /* Trauma ER — service worker: shows the alerts (even when the app is closed) and keeps the app shell offline-ready */
-const V = 'tdy-shell-8';
+const V = 'tdy-shell-9';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'badge-72.png', 'hero.jpg', 'designer.jpg', 'alert.wav'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
