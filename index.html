@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
+<script>/* v4.9c: say the page's real language at once (Chrome offered "Translate Arabic → English" because the page said Arabic while it showed English) */
+(function(){ try { var L = localStorage.getItem('tdy.lang') || ((navigator.language||'').slice(0,2) === 'en' ? 'en' : 'ar'); var h = document.documentElement; h.lang = L; h.dir = L === 'ar' ? 'rtl' : 'ltr'; h.setAttribute('translate', 'no'); h.classList.add('notranslate'); } catch(e){} })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Assiut Trauma Hospital</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -196,9 +198,11 @@ $('#langBtn').onclick = function(){ L = L === 'ar' ? 'en' : 'ar'; ls('lang', L);
 var appWin = null, appOrig = '*', pushCfg = null, signedIn = false, tokenSent = '', fbReady = null;
 function hideLoad(){ var l = $('#load'); if (!l || l.classList.contains('gone')) return; l.classList.add('gone'); setTimeout(function(){ l.hidden = true; repaint(); }, 400); }
 /* v4.9b: some Android phones keep showing the old picture until the app is switched (recent apps) → make the screen redraw by itself */
-function repaint(){ try { var f = $('#f'); document.body.style.transform = 'translateZ(0)'; if (f) f.style.opacity = '0.999';
-  requestAnimationFrame(function(){ requestAnimationFrame(function(){ document.body.style.transform = ''; if (f) f.style.opacity = ''; window.dispatchEvent(new Event('resize')); }); }); } catch(e){} }
+function repaint(){ try { var f = $('#f'); if (!f) return; f.style.transform = 'translateZ(0)'; f.style.opacity = '0.999';
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ f.style.transform = ''; f.style.opacity = ''; }); }); } catch(e){} }
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) repaint(); });
+/* while loading (and a few seconds after) keep nudging the screen — some Android tablets only drew the app after a tap */
+var nudgeN = 0, nudgeT = setInterval(function(){ var l = $('#load'); nudgeN++; repaint(); if ((l && l.hidden && nudgeN > 6) || nudgeN > 90) clearInterval(nudgeT); }, 1000);
 window.addEventListener('pageshow', repaint);
 function appStore(m){ try { if (m === undefined) return JSON.parse(localStorage.getItem('tdy.app') || '{}') || {}; localStorage.setItem('tdy.app', JSON.stringify(m)); } catch(e){ return {}; } }
 function appOrigin(){ try { return new URL(TDY.APP_URL).origin; } catch(e){ return ''; } }
