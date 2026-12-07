@@ -1,16 +1,35 @@
 /* Trauma ER — service worker: shows the alerts (even when the app is closed) and keeps the app shell offline-ready */
-const V = 'tdy-shell-9';
-const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'badge-72.png', 'hero.jpg', 'designer.jpg', 'alert.wav'];
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {})); });
+const V = 'tdy-fast-5.1';
+/* v5.1 ⚡ the app's screens (app.html) are kept on the phone: it opens at once, even with weak internet.
+   A new version on GitHub = a new V here → the phone takes all the files again (fresh) and uses them from the next opening;
+   the app also checks version.json and offers "Update now". Data always comes from the hospital server (never kept here). */
+const CORE = ['./', 'index.html', 'app.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'badge-72.png', 'hero.jpg', 'designer.jpg', 'alert.wav'];
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => fetch(u, { cache: 'reload' }).then(r => r.ok ? c.put(u, r) : null).catch(() => null))))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== V) await caches.delete(k);
   await self.clients.claim();
 })()));
+const keyOf = u => { const p = u.pathname.replace(/^\//, ''); return p === '' ? './' : p; };
+async function fresh(u, key) {                       // from GitHub now, and kept for next time
+  const r = await fetch(u.origin + u.pathname, { cache: 'no-store' });
+  if (r.ok) { const c = await caches.open(V); await c.put(key, r.clone()); }
+  return r;
+}
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;           // the ER app itself is never cached
-  e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); return r; })
-    .catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;           // the hospital server (data) is never kept
+  if (u.pathname.indexOf('/ward/') === 0 || u.pathname.indexOf('/fu/') === 0) return; // the other apps keep their own rules
+  const key = keyOf(u);
+  if (key === 'version.json' || key === 'sw.js') return;                            // always asked fresh
+  if (u.searchParams.has('fresh')) { e.respondWith(fresh(u, key).catch(() => caches.match(key))); return; }
+  /* everything else: from the phone at once; if it is not kept yet → from GitHub (and kept) */
+  e.respondWith((async () => {
+    const c = await caches.open(V);
+    const hit = await c.match(key) || (e.request.mode === 'navigate' && key !== 'app.html' ? await c.match('index.html') : null);
+    if (hit) return hit;
+    try { const r = await fetch(e.request); if (r.ok) c.put(key, r.clone()); return r; }
+    catch (err) { return (await c.match('index.html')) || Response.error(); }
+  })());
 });
 
 /* an alert arrives (sent by Apps Script through Firebase) */

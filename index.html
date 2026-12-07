@@ -88,7 +88,7 @@ button.sm{padding:7px 12px;font-size:14px;border-radius:9px}
 <div id="app" hidden>
   <div id="bar" hidden><span id="barTx"></span><button class="sm" id="barBtn"></button></div>
   <div style="position:relative;flex:1;display:flex">
-    <iframe id="f" credentialless title="Assiut Trauma Hospital" allow="clipboard-write; camera; geolocation"></iframe>
+    <iframe id="f" title="Assiut Trauma Hospital" allow="clipboard-write; camera; geolocation"></iframe>
     <div id="load"><img src="hero.jpg" alt=""><b>Assiut Trauma Hospital</b><span class="sp"></span><small data-t="loading"></small><div id="slow" hidden style="text-align:center;max-width:420px"><small data-t="slow"></small><br><button type="button" id="slowBtn" style="margin-top:10px;min-height:46px;padding:10px 22px;border-radius:12px;border:0;background:var(--ac);color:#fff;font:700 15px inherit;cursor:pointer" data-t="retry"></button></div></div>
   </div>
 </div>
@@ -219,9 +219,17 @@ function openApp(){
   if (q.get('j')) extra += '&page=join&j=' + encodeURIComponent(q.get('j'));
   if (standalone) extra += '&sa=1';                                          // v4.0: the QR page knows if it was opened inside the installed app
   var f = $('#f');
-  f.setAttribute('credentialless', '');
-  f.onload = function(){ repaint(); setTimeout(hideLoad, 6000); };   // fallback
-  var src = TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' : '?') + 'shell=1' + extra;
+  /* v5.1 ⚡ FAST: the screens come from this site (kept on the phone) and only the data from the hospital server.
+     To go back to the old way for any reason: in config.js write  FAST: false  */
+  var oldAt = 0; try { oldAt = +localStorage.getItem('tdy.old') || 0; } catch(e){}
+  var fast = TDY.FAST !== false && !(Date.now() - oldAt < 6 * 3600e3);
+  if (oldAt && TDY.FAST !== false) {           // was the server updated since? ask it quietly → the fast way from the next opening
+    try { fetch(TDY.APP_URL, { method: 'POST', body: JSON.stringify({ fn: 'apiBoot', args: [] }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit' })
+      .then(function(r){ return r.json(); }).then(function(j){ if (j && j.r && j.r.ok) localStorage.removeItem('tdy.old'); }).catch(function(){}); } catch(e){}
+  }   // the server said "old version" → the usual way for 6 h, then try again
+  if (fast) f.removeAttribute('credentialless'); else f.setAttribute('credentialless', '');
+  f.onload = function(){ repaint(); setTimeout(hideLoad, fast ? 2500 : 6000); };   // fallback
+  var src = fast ? 'app.html?shell=1' + extra : TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' : '?') + 'shell=1' + extra;
   f.src = src;
   /* v4.9: still loading after 15 s → say so and offer "Try again" (it never stays frozen) */
   var sl = $('#slow'); if (sl) sl.hidden = true;
@@ -245,6 +253,12 @@ window.addEventListener('message', function(e){
     return;
   }
   if (d.t === 'tdy-tone') { playTone(); return; }
+  if (d.t === 'tdy-old') {                    // v5.1 the hospital server is not updated yet → the usual (Google) page, same screen
+    try { localStorage.setItem('tdy.old', String(Date.now())); } catch(x){}
+    var f0 = $('#f'), cur = ''; try { cur = f0.contentWindow.location.search || ''; } catch(x){}
+    if (cur.indexOf('shell=1') < 0) cur = '?shell=1' + (cur ? '&' + cur.slice(1) : '');
+    appWin = null; f0.setAttribute('credentialless', ''); f0.src = TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' + cur.slice(1) : cur); return;
+  }
   if (d.t === 'tdy-askPerm') { appWin = e.source; appOrig = e.origin; askPerm(); return; }
   if (d.t === 'tdy-hello') {
     if (!appWin || appWin !== e.source) { appWin = e.source; appOrig = e.origin; toApp({ t:'tdy-restore', data: appStore() }); }
