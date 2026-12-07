@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '5.1';
+<script>var GH_V = '5.2';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -33,13 +33,43 @@
   /* the server has not been updated yet (it answers with a page, not data) → the installed app opens the usual way for now */
   var told = false;
   function oldServer(){ if (told) return; told = true; try { if (window.parent !== window) window.parent.postMessage({ t: 'tdy-old' }, location.origin); } catch (e) {} }
+  /* v5.2 ⚡ calls made at the same moment (opening a screen fires 3–6) travel together in ONE request:
+     one start-up of the server instead of several, and the sheets are read once for all of them. */
+  var Q = [], QT = 0, SOLO = /Upload|Media|Photo|Xray|Image|Doc(Add|Save)|^apiStats$|^apiAdminData$|^apiPerf$|^apiResearch|^apiExport/;
+  function batchMax(){ try { return +(JSON.parse(localStorage.getItem('ter.boot') || '{}').batch) || 0; } catch (e) { return 0; } }
+  function send(fn, args, ok, fail){
+    if (SOLO.test(fn) || batchMax() < 2) return call(fn, args, ok, fail);
+    Q.push({ fn: fn, args: args, ok: ok, fail: fail });
+    if (!QT) QT = setTimeout(flush, 30);
+  }
+  function flush(){
+    QT = 0; var all = Q; Q = [];
+    var max = batchMax() || 1;
+    for (var i = 0; i < all.length; i += max) group(all.slice(i, i + max));
+  }
+  function group(g){
+    if (g.length === 1) return call(g[0].fn, g[0].args, g[0].ok, g[0].fail);
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var tm = setTimeout(function(){ try { ctl && ctl.abort(); } catch(e){} }, 70000), body;
+    try { body = JSON.stringify({ batch: g.map(function(x){ return { fn: x.fn, args: x.args }; }) }); } catch (e) { g.forEach(function(x){ call(x.fn, x.args, x.ok, x.fail); }); return; }
+    fetch(URLX, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function(r){ return r.text(); })
+      .then(function(tx){
+        clearTimeout(tm);
+        var j = null; try { j = JSON.parse(tx); } catch (e) {}
+        if (!j || !Array.isArray(j.b)) { g.forEach(function(x){ call(x.fn, x.args, x.ok, x.fail); }); return; }   // the server can't batch → one by one
+        g.forEach(function(x, i){ var a = j.b[i] || {}; if (a.__e != null) { x.fail && x.fail(new Error(String(a.__e))); } else { x.ok && x.ok(a.r === undefined ? null : a.r); } });
+      })
+      .catch(function(e){ clearTimeout(tm); var er = e && e.name === 'AbortError' ? new Error('Timed out') : (e instanceof Error ? e : new Error(String(e))); g.forEach(function(x){ x.fail && x.fail(er); }); });
+  }
+  window.ghOld = function(){ oldServer(); };
   function runner(ok, fail, uo){
     return new Proxy({}, { get: function(_, k){
       if (k === 'withSuccessHandler') return function(f){ return runner(f, fail, uo); };
       if (k === 'withFailureHandler') return function(f){ return runner(ok, f, uo); };
       if (k === 'withUserObject') return function(o){ return runner(ok, fail, o); };
       if (typeof k !== 'string' || k === 'then') return undefined;
-      return function(){ call(k, Array.prototype.slice.call(arguments), ok && function(x){ ok(x, uo); }, fail && function(e){ fail(e, uo); }); };
+      return function(){ send(k, Array.prototype.slice.call(arguments), ok && function(x){ ok(x, uo); }, fail && function(e){ fail(e, uo); }); };
     } });
   }
   function params(){ var o = {}; new URLSearchParams(location.search).forEach(function(v, k){ o[k] = v; }); return o; }
@@ -6692,6 +6722,17 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
 
 
 
+
+
+
+
+
+
+
+
+
+
+
 /* V4-START (generated from v4/*.js — edit those files) */
 /* =====================================================================
    v4.0 — SIGN-IN RULES · AHWAL DESK · TEST COPY  (server: Rules.gs)
@@ -10106,6 +10147,238 @@ document.addEventListener('click', function(e){
   }).catch(function(){ if (out) out.innerHTML = '<div class="alert red">'+esc(t('ld_fail'))+'</div>'; });
 });
 
+/* =====================================================================================
+   v5.2 🫀 CPR AT REGISTRATION · 🚨 TRAUMA TEAM · 🩸 BLOOD · 🔊 HOSPITAL CODES
+     · "Into the CPR room" on the register form opens a short panel: A · B · C (3 taps), bleeding, e-FAST, blood needed
+     · Trauma team (on by default): Neurosurgery · Cardiothoracic · General surgery added as emergent; the app calls their
+       residents on duty and tells the Ahwal desk — the desk marks each one 📞 called → ✓ arrived (Board, Home, patient file)
+     · The blood request shows a running timer from the moment it was asked
+   ===================================================================================== */
+(function(){ var st = document.createElement('style'); st.textContent = [
+  '#cprPanel{border:2px solid var(--pa);border-radius:16px;padding:12px;margin:10px 0;background:color-mix(in srgb,var(--pa) 6%,var(--surface))}',
+  '#cprPanel h4{margin:12px 0 6px;font-size:14px}#cprPanel h4:first-child{margin-top:0}',
+  '.cq{display:flex;flex-wrap:wrap;gap:6px}.cq button{min-height:40px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surface);color:var(--txt);font:inherit;font-size:14px;cursor:pointer}',
+  '.cq button.on{background:var(--pa);border-color:var(--pa);color:#fff;font-weight:700}.cq.req button:not(.on){border-style:dashed}',
+  '.cst{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.cst>div{border:1px solid var(--line);border-radius:12px;padding:6px 8px;display:flex;align-items:center;gap:6px}',
+  '.cst b{flex:1;font-size:13px}.cst button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);font:700 18px inherit;color:var(--txt);cursor:pointer}.cst span{min-width:22px;text-align:center;font:700 16px var(--mono,monospace)}',
+  '.ttog{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;background:var(--surface);border:1.5px solid var(--pa);cursor:pointer}.ttog input{width:22px;height:22px;margin-top:2px}',
+  '.tm8{border:2px solid var(--pa);border-radius:16px;padding:12px 14px;margin:0 0 12px;background:color-mix(in srgb,var(--pa) 7%,var(--surface))}',
+  '.tm8 .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tm8 .hd b{font-size:16px}.tm8 .tmr{margin-inline-start:auto;font:700 14px var(--mono,monospace);color:var(--pa)}',
+  '.tm8 .sp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line)}.tm8 .sp:first-of-type{border-top:0}',
+  '.tm8 .sp .nm{min-width:54px;font-weight:800}.tm8 .sp .st{font-size:13px;flex:1;min-width:140px}.tm8 .sp a{font-size:13px}',
+  '.tm8 .bl{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--surface);font-size:14px}.tm8 .sv{font-size:13px;color:var(--mut);margin-top:4px}',
+  '.cd8 .row{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.cd8 .dot{width:18px;height:18px;border-radius:50%;flex:none;margin-top:3px;border:1px solid var(--line2)}',
+  '.cd8 b{display:block}.cd8 small{color:var(--mut)}.cd8 textarea{width:100%;min-height:200px;font:12px var(--mono,monospace)}'
+].join('\n'); document.head.appendChild(st); })();
+
+Object.assign(I18N.en, {
+  cp_tt:'🚨 Call the trauma team now', cp_ttSub:'Neurosurgery · Cardiothoracic · General surgery · Orthopaedics are added (emergent); the app calls their residents on duty and tells the Ahwal desk.',
+  cp_ps:'Primary survey', cp_A:'A — Airway', cp_B:'B — Breathing', cp_C:'C — Circulation', cp_bleed:'Bleeding from', cp_efast:'e-FAST',
+  cpA_Patent:'Patent', cpA_Threatened:'At risk', cpA_Intubated:'Intubated', cpA_Surgical:'Surgical airway',
+  cpB_Normal:'Normal', cpB_Distress:'Distress', cpB_ChestTubeL:'Chest tube L', cpB_ChestTubeR:'Chest tube R', cpB_Needle:'Needle decompression', cpB_Ventilated:'Bagging / ventilated',
+  cpC_Pulse:'Pulse, stable', cpC_Shock:'Shock', cpC_CPR:'CPR ongoing', cpC_ROSC:'ROSC',
+  cpX_External:'External', cpX_Chest:'Chest', cpX_Abdomen:'Abdomen', cpX_Pelvis:'Pelvis', cpX_LongBones:'Long bones', cpX_Unknown:'Unknown',
+  cpE_NotDone:'Not done', cpE_Negative:'Negative', cpE_Positive:'Positive',
+  cp_blood:'🩸 Blood needed', cp_prbc:'Packed RBC', cp_ffp:'FFP / plasma', cp_plt:'Platelets', cp_cryo:'Cryo', cp_units:'units', cp_mtp:'Massive transfusion (MTP)',
+  cp_xm:'Crossmatch sample sent?', cp_yes:'Yes', cp_no:'Not yet', cp_xmAt:'Sent at',
+  ERR_CPR_ABC:'CPR: choose A (airway), B (breathing) and C (circulation).', ERR_BLOOD_XM:'Blood: say if the crossmatch sample was sent.', ERR_BLOOD_UNITS:'Blood: 0 to 30 units.',
+  tm_t:'Trauma team', tm_ago:'{m} min', tm_call:'📞 Called', tm_arr:'✓ Arrived', tm_undo:'↺',
+  tm_st_sent:'📣 alert sent', tm_st_delivered:'✓ alert reached the phone', tm_st_seen:'👁 seen', tm_st_called:'📞 called by {b} {h}', tm_st_coming:'🏃 coming — {b}', tm_st_arrived:'✅ arrived {h}',
+  tm_noOne:'nobody on duty — put someone on duty', tm_blood:'Blood asked', tm_codes:'🔊 Codes',
+  cd_t:'🔊 Hospital codes', cd_sub:'Announced by the sound system. What each code means and what you do.', cd_edit:'Edit (owner)', cd_save:'Save', cd_help:'One code per line:  colour | name | meaning | what to do | Arabic name | Arabic meaning | Arabic what to do'
+});
+Object.assign(I18N.ar, {
+  cp_tt:'🚨 استدعي فريق الإصابات دلوقتي', cp_ttSub:'المخ والأعصاب · الصدر · الجراحة العامة · العظام بيتضافوا (طارئ)؛ التطبيق بيكلّم النوبتجية وبيبلّغ الأحوال.',
+  cp_ps:'الفحص الأولي', cp_A:'A — مجرى الهوا', cp_B:'B — التنفس', cp_C:'C — الدورة الدموية', cp_bleed:'النزيف من', cp_efast:'e-FAST',
+  cpA_Patent:'سليم', cpA_Threatened:'مهدَّد', cpA_Intubated:'متركّب أنبوبة', cpA_Surgical:'فتحة جراحية',
+  cpB_Normal:'طبيعي', cpB_Distress:'ضيق تنفس', cpB_ChestTubeL:'درنقة شمال', cpB_ChestTubeR:'درنقة يمين', cpB_Needle:'تفريغ بالإبرة', cpB_Ventilated:'أمبوباج / جهاز',
+  cpC_Pulse:'نبض، مستقر', cpC_Shock:'صدمة', cpC_CPR:'إنعاش شغّال', cpC_ROSC:'رجع النبض',
+  cpX_External:'خارجي', cpX_Chest:'الصدر', cpX_Abdomen:'البطن', cpX_Pelvis:'الحوض', cpX_LongBones:'العظام الطويلة', cpX_Unknown:'مش معروف',
+  cpE_NotDone:'متعملش', cpE_Negative:'سلبي', cpE_Positive:'إيجابي',
+  cp_blood:'🩸 الدم المطلوب', cp_prbc:'كرات حمراء', cp_ffp:'بلازما', cp_plt:'صفائح', cp_cryo:'كرايو', cp_units:'كيس', cp_mtp:'نقل دم كبير (MTP)',
+  cp_xm:'عينة التوافق اتبعتت؟', cp_yes:'أيوه', cp_no:'لسه', cp_xmAt:'اتبعتت الساعة',
+  ERR_CPR_ABC:'الإنعاش: اختار A (مجرى الهوا) و B (التنفس) و C (الدورة الدموية).', ERR_BLOOD_XM:'الدم: قول عينة التوافق اتبعتت ولا لأ.', ERR_BLOOD_UNITS:'الدم: من ٠ لـ ٣٠ كيس.',
+  tm_t:'فريق الإصابات', tm_ago:'{m} د', tm_call:'📞 اتكلّم', tm_arr:'✓ وصل', tm_undo:'↺',
+  tm_st_sent:'📣 التنبيه اتبعت', tm_st_delivered:'✓ التنبيه وصل الموبايل', tm_st_seen:'👁 شافه', tm_st_called:'📞 كلّمته {b} {h}', tm_st_coming:'🏃 جاي — {b}', tm_st_arrived:'✅ وصل {h}',
+  tm_noOne:'مفيش نوبتجي — حط حد نوبتجي', tm_blood:'الدم المطلوب', tm_codes:'🔊 الأكواد',
+  cd_t:'🔊 أكواد المستشفى', cd_sub:'بتتذاع في السماعات. معنى كل كود وتعمل إيه.', cd_edit:'تعديل (المالك)', cd_save:'حفظ', cd_help:'كود في كل سطر:  اللون | الاسم | المعنى | تعمل إيه | الاسم بالعربي | المعنى بالعربي | تعمل إيه بالعربي'
+});
+
+var TEAM_C = ['NS', 'CTS', 'GS', 'ORT'];
+var CP_A = ['Patent','Threatened','Intubated','Surgical'], CP_B = ['Normal','Distress','ChestTubeL','ChestTubeR','Needle','Ventilated'],
+    CP_C = ['Pulse','Shock','CPR','ROSC'], CP_X = ['External','Chest','Abdomen','Pelvis','LongBones','Unknown'], CP_E = ['NotDone','Negative','Positive'];
+function cpD(){ F.cprData = F.cprData || { a:'', b:[], c:'', bleed:[], efast:'', blood:{ prbc:0, ffp:0, plt:0, cryo:0, mtp:false, xm:'', xmAt:'' } }; F.cprData.blood = F.cprData.blood || {}; return F.cprData; }
+function ttOn(){ return !!F.cpr && F.tt !== false; }
+function cpBloodAny(){ var b = cpD().blood; return (+b.prbc||0) + (+b.ffp||0) + (+b.plt||0) + (+b.cryo||0) > 0 || !!b.mtp; }
+
+/* ---- the trauma team joins the specialties (emergent, with its reason) ---- */
+var _v52Auto = autoSpecs;
+autoSpecs = function(){ var a = _v52Auto(); if (ttOn()) TEAM_C.forEach(function(c){ if (a.indexOf(c) < 0) a.push(c); }); return a; };
+var _v52Why = whyText;
+whyText = function(c){ var w = _v52Why(c); if (!w && ttOn() && TEAM_C.indexOf(c) >= 0) w = 'Trauma team (CPR)'; return w; };
+function ttUrg(){ if (!ttOn()) return; F.urg = F.urg || {}; F.urgOk = F.urgOk || {}; TEAM_C.forEach(function(c){ if (!F.urg[c]) F.urg[c] = 'E'; F.urgOk[c] = true; }); }
+
+/* ---- the panel ---- */
+function cqRow(key, list, pre, multi, req){
+  var d = cpD(), v = d[key];
+  return '<div class="cq'+(req && !(multi ? (v||[]).length : v) ? ' req' : '')+'">'+list.map(function(x){
+    var on = multi ? (v||[]).indexOf(x) >= 0 : v === x;
+    return '<button type="button" data-cq="'+key+'|'+x+'|'+(multi?1:0)+'" class="'+(on?'on':'')+'">'+esc(t(pre+x))+'</button>'; }).join('')+'</div>';
+}
+function cstep(k, label){ var b = cpD().blood; return '<div><b>'+esc(t(label))+'</b><button type="button" data-cst="'+k+'|-1">−</button><span>'+(+b[k]||0)+'</span><button type="button" data-cst="'+k+'|1">＋</button></div>'; }
+function cprPanelHTML(){
+  var d = cpD(), b = d.blood;
+  return '<label class="ttog"><input type="checkbox" id="ttChk" '+(ttOn()?'checked':'')+'><span><b>'+esc(t('cp_tt'))+'</b><br><small class="hint">'+esc(t('cp_ttSub'))+'</small></span></label>'+
+    '<h4>'+esc(t('cp_ps'))+' <button type="button" class="btn ghost sm" data-act="hospCodes" style="width:auto;float:inline-end">'+esc(t('tm_codes'))+'</button></h4>'+
+    '<h4>'+esc(t('cp_A'))+' *</h4>'+cqRow('a', CP_A, 'cpA_', false, true)+
+    '<h4>'+esc(t('cp_B'))+' *</h4>'+cqRow('b', CP_B, 'cpB_', true, true)+
+    '<h4>'+esc(t('cp_C'))+' *</h4>'+cqRow('c', CP_C, 'cpC_', false, true)+
+    '<h4>'+esc(t('cp_bleed'))+'</h4>'+cqRow('bleed', CP_X, 'cpX_', true)+
+    '<h4>'+esc(t('cp_efast'))+'</h4>'+cqRow('efast', CP_E, 'cpE_', false)+
+    '<h4>'+esc(t('cp_blood'))+'</h4><div class="cst">'+cstep('prbc','cp_prbc')+cstep('ffp','cp_ffp')+cstep('plt','cp_plt')+cstep('cryo','cp_cryo')+'</div>'+
+    '<label class="tog" style="margin-top:8px"><input type="checkbox" id="mtpChk" '+(b.mtp?'checked':'')+'><span class="sw"></span><span><b>'+esc(t('cp_mtp'))+'</b></span></label>'+
+    (cpBloodAny() ? '<h4>'+esc(t('cp_xm'))+' *</h4><div class="cq'+(b.xm?'':' req')+'"><button type="button" data-xm="yes" class="'+(b.xm==='yes'?'on':'')+'">'+esc(t('cp_yes'))+'</button><button type="button" data-xm="no" class="'+(b.xm==='no'?'on':'')+'">'+esc(t('cp_no'))+'</button></div>'+
+      (b.xm==='yes' ? '<div style="margin-top:8px;display:flex;gap:8px;align-items:center"><span>'+esc(t('cp_xmAt'))+'</span><input type="time" id="xmAt" value="'+esc(b.xmAt||'')+'" style="max-width:140px"></div>' : '') : '');
+}
+function cprPanelPaint(){
+  var tog = $('#cprRegTog'); if (!tog) return;
+  var p = $('#cprPanel');
+  if (!F.cpr) { if (p) p.remove(); return; }
+  if (!p) { p = document.createElement('div'); p.id = 'cprPanel'; tog.after(p); }
+  p.innerHTML = cprPanelHTML();
+}
+var _v52Refresh = refreshForm;
+refreshForm = function(){
+  if (F.cpr && F.tt === undefined) F.tt = true;
+  ttUrg();
+  _v52Refresh.apply(this, arguments);
+  var p = $('#cprPanel');
+  if (!!F.cpr !== !!p) cprPanelPaint();
+};
+function cprRepaint(){ saveDraft(); cprPanelPaint(); refreshForm(); }
+document.addEventListener('click', function(e){
+  if (S.view !== 'register' || !e.target.closest) return;
+  var q = e.target.closest('[data-cq]'), s = e.target.closest('[data-cst]'), x = e.target.closest('[data-xm]');
+  if (q) { var a = q.getAttribute('data-cq').split('|'), d = cpD();
+    if (a[2] === '1') { var arr = d[a[0]] = (d[a[0]] || []).slice(), i = arr.indexOf(a[1]); if (i >= 0) arr.splice(i, 1); else arr.push(a[1]); }
+    else d[a[0]] = d[a[0]] === a[1] && a[0] === 'efast' ? '' : a[1];
+    return cprRepaint(); }
+  if (s) { var k = s.getAttribute('data-cst').split('|'), b = cpD().blood; b[k[0]] = Math.max(0, Math.min(30, (+b[k[0]] || 0) + (+k[1]))); return cprRepaint(); }
+  if (x) { var bb = cpD().blood; bb.xm = x.getAttribute('data-xm'); if (bb.xm === 'yes' && !bb.xmAt) bb.xmAt = hm(new Date()); return cprRepaint(); }
+});
+document.addEventListener('change', function(e){
+  if (S.view !== 'register') return;
+  if (e.target.id === 'ttChk') { F.tt = !!e.target.checked; if (!F.tt) { TEAM_C.forEach(function(c){ if (F.specialties.indexOf(c) < 0 && F.urg) { delete F.urg[c]; if (F.urgOk) delete F.urgOk[c]; } }); } cprRepaint(); }
+  if (e.target.id === 'mtpChk') { cpD().blood.mtp = !!e.target.checked; cprRepaint(); }
+  if (e.target.id === 'xmAt') { cpD().blood.xmAt = e.target.value; saveDraft(); }
+});
+var _v52Validate = validate;
+validate = function(){
+  var E = _v52Validate();
+  if (F.cpr) {
+    var d = cpD();
+    if (!d.a || !(d.b || []).length || !d.c) E.unshift({ f:'cpr', code:'ERR_CPR_ABC' });
+    else if (cpBloodAny() && !d.blood.xm) E.unshift({ f:'cpr', code:'ERR_BLOOD_XM' });
+  }
+  return E;
+};
+var _v52FieldEl = typeof fieldEl === 'function' ? fieldEl : null;
+if (_v52FieldEl) fieldEl = function(f){ if (f === 'cpr') return $('#cprPanel'); return _v52FieldEl(f); };
+var _v52Blank = blankForm;
+blankForm = function(){ var f = _v52Blank(); f.tt = undefined; f.cprData = null; return f; };
+
+/* ---- 🚨 the trauma-team card (Board · Home · patient file) ---- */
+function tmAgo(ms){ var m = Math.max(0, Math.floor((Date.now() - ms) / 60000)); return m >= 60 ? Math.floor(m/60)+'h '+(m%60)+'m' : t('tm_ago', { m: m }); }
+function tmHM(ms){ return ms ? hm(new Date(ms)) : ''; }
+function teamHTML(list, can){
+  if (!list || !list.length) return '';
+  return list.map(function(g){
+    return '<div class="tm8" data-tm="'+esc(g.pid)+'"><div class="hd"><span style="font-size:20px">🚨</span><b>'+esc(t('tm_t'))+'</b><a href="#" data-goPt="'+esc(g.pid)+'">'+esc(g.name)+' · '+esc(g.sys)+'</a><span class="tmr" data-since="'+g.at+'">⏱ '+esc(tmAgo(g.at))+'</span></div>'+
+      g.specs.map(function(s){
+        var txt = t('tm_st_'+s.st, { b: s.st === 'coming' ? (s.comingBy||'') : (s.calledBy||''), h: tmHM(s.st === 'arrived' ? s.arrivedAt : s.calledAt) });
+        var who = (s.on || []).map(function(o){ return esc(o.n) + (o.p ? ' <a href="tel:'+esc(o.p)+'">📞 '+esc(o.p)+'</a>' : ''); }).join(' · ') || '<span style="color:var(--err)">⚠ '+esc(t('tm_noOne'))+'</span>';
+        var btns = can ? (s.st === 'arrived' ? '<button class="btn ghost sm" style="width:auto" data-tmk="'+esc(s.id)+'|undo">'+esc(t('tm_undo'))+'</button>'
+          : (s.st !== 'called' && s.st !== 'coming' ? '<button class="btn sm" style="width:auto" data-tmk="'+esc(s.id)+'|called">'+esc(t('tm_call'))+'</button>' : '')+'<button class="btn ghost sm" style="width:auto" data-tmk="'+esc(s.id)+'|arrived">'+esc(t('tm_arr'))+'</button>') : '';
+        return '<div class="sp"><span class="nm">'+esc(typeof specName === 'function' ? specName(s.spec) : s.spec)+'</span><span class="st">'+esc(txt)+'<br><small>'+who+'</small></span>'+btns+'</div>';
+      }).join('')+
+      (g.blood ? '<div class="bl">🩸 <b>'+esc(t('tm_blood'))+':</b> '+esc(g.blood)+(g.bloodAt ? ' · <b class="tmr" data-since="'+g.bloodAt+'" style="color:var(--pa)">⏱ '+esc(tmAgo(g.bloodAt))+'</b>' : '')+'</div>' : '')+
+      (g.survey ? '<div class="sv">'+esc(g.survey)+'</div>' : '')+
+      '<div style="margin-top:8px"><button class="btn ghost sm" style="width:auto" data-act="hospCodes">'+esc(t('tm_codes'))+'</button></div></div>';
+  }).join('');
+}
+setInterval(function(){ $$('[data-since]').forEach(function(el){ var ms = +el.getAttribute('data-since'); if (ms) el.textContent = '⏱ ' + tmAgo(ms); }); }, 20000);
+function teamPaint(where, list, can){
+  var box = $(where); if (!box) return;
+  box.innerHTML = teamHTML(list, can);
+}
+document.addEventListener('click', function(e){
+  if (!e.target.closest) return;
+  var b = e.target.closest('[data-tmk]');
+  if (b) { var a = b.getAttribute('data-tmk').split('|'); b.disabled = true;
+    api('apiTeamMark', A(), a[0], a[1]).then(function(r){ if (!r || !r.ok) { toast(t((r && r.code) || 'ERR_NET'), 'err'); b.disabled = false; return; }
+      if (S.bd) S.bd.team = r.team; if (S.home) S.home.team = r.team; if (S.P) S.P.team = r.team.filter(function(g){ return g.pid === S.P.InternalID; });
+      teamRefresh(); }).catch(function(){ b.disabled = false; });
+    return; }
+  var gp = e.target.closest('[data-goPt]'); if (gp) { e.preventDefault(); go('patient', gp.getAttribute('data-goPt')); }
+});
+function teamRefresh(){
+  if (S.view === 'board' && S.bd) teamPaint('#tmBoard', S.bd.team, S.bd.teamCan);
+  if (S.view === 'home' && S.home) teamPaint('#tmHome', S.home.team, S.home.teamCan);
+  if (S.view === 'patient' && S.P) teamPaint('#tmPt', S.P.team, S.home ? S.home.teamCan : false);
+}
+var _v52RenderBoard = renderBoard;
+renderBoard = function(){
+  _v52RenderBoard.apply(this, arguments);
+  var b = $('#bdBody'); if (!b || !S.bd) return;
+  var box = $('#tmBoard'); if (!box) { box = document.createElement('div'); box.id = 'tmBoard'; b.prepend(box); }
+  teamPaint('#tmBoard', S.bd.team, S.bd.teamCan);
+};
+var _v52RenderHome = renderHome;
+renderHome = function(){
+  _v52RenderHome.apply(this, arguments);
+  if (!S.home) return;
+  var box = $('#tmHome'); if (!box) { var nb = $('#needBox'); if (!nb) return; box = document.createElement('div'); box.id = 'tmHome'; nb.before(box); }
+  teamPaint('#tmHome', S.home.team, S.home.teamCan);
+};
+var _v52RenderPatient = renderPatient;
+renderPatient = function(p){
+  _v52RenderPatient(p);
+  if (!p || p.notFound || !(p.PrimarySurvey || p.BloodReq || (p.team || []).length)) return;
+  var body = $('#ptBody'); if (!body || $('#tmPt')) return;
+  var box = document.createElement('div'); box.id = 'tmPt';
+  var first = body.querySelector('.card'); if (first) first.after(box); else body.prepend(box);
+  if ((p.team || []).length) teamPaint('#tmPt', p.team, S.home ? S.home.teamCan : false);
+  else box.innerHTML = '<div class="tm8"><div class="hd"><span style="font-size:20px">🫀</span><b>'+esc(t('cp_ps'))+'</b></div>'+(p.BloodReq ? '<div class="bl">🩸 '+esc(p.BloodReq)+'</div>' : '')+(p.PrimarySurvey ? '<div class="sv">'+esc(p.PrimarySurvey)+'</div>' : '')+'</div>';
+};
+
+/* ---- 🔊 hospital codes (Dr. Saeed's sound system) ---- */
+var CD_COL = { blue:'#1e66f5', pink:'#ea76cb', trauma:'#8b0000', mtp:'#a3122a', orange:'#fe640b', red:'#d20f39', white:'#ffffff', black:'#111111', green:'#40a02b', grey:'#8c8fa1', gray:'#8c8fa1', purple:'#8839ef', yellow:'#df8e1d', silver:'#c0c0c0', brown:'#7c4a1e' };
+function hospCodes(edit){
+  modal('<div class="cd8"><div class="sh"><span>'+esc(t('cd_t'))+'</span><button class="x" onclick="closeModal()">✕</button></div><div class="empty">'+esc(t('loading'))+'</div></div>');
+  api('apiHospCodes', A()).then(function(r){
+    if (!r || !r.ok) return closeModal();
+    var ar = S.lang === 'ar';
+    var rows = r.codes.map(function(c){ return '<div class="row"><span class="dot" style="background:'+(CD_COL[String(c[0]).toLowerCase()] || esc(c[0]))+'"></span><span><b>'+esc(ar && c[4] ? c[4] : c[1])+'</b>'+esc(ar && c[5] ? c[5] : c[2])+'<br><small>'+esc(ar && c[6] ? c[6] : c[3])+'</small></span></div>'; }).join('');
+    var ed = r.can ? (edit ? '<div class="hint">'+esc(t('cd_help'))+'</div><textarea id="cdTx" dir="auto">'+esc(r.codes.map(function(c){ return c.join(' | '); }).join('\n'))+'</textarea><button class="btn" data-act="cdSave">'+esc(t('cd_save'))+'</button>'
+      : '<button class="btn ghost sm" style="margin-top:10px" data-act="cdEdit">'+esc(t('cd_edit'))+'</button>') : '';
+    $('#modalBox').innerHTML = '<div class="cd8"><div class="sh"><span>'+esc(t('cd_t'))+'</span><button class="x" onclick="closeModal()">✕</button></div><div class="hint">'+esc(t('cd_sub'))+'</div>'+rows+ed+'</div>';
+  }).catch(function(){ closeModal(); });
+}
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('[data-act]'); if (!a) return;
+  var k = a.getAttribute('data-act');
+  if (k === 'hospCodes') { e.preventDefault(); hospCodes(false); }
+  if (k === 'cdEdit') hospCodes(true);
+  if (k === 'cdSave') { var list = String(($('#cdTx')||{}).value||'').split('\n').map(function(l){ return l.split('|').map(function(x){ return x.trim(); }); }).filter(function(r){ return r[1]; });
+    api('apiHospCodesSave', A(), list).then(function(r){ if (r && r.ok) { toast('✓'); hospCodes(false); } else toast(t((r && r.code) || 'ERR_NET'), 'err'); }); }
+});
+var _v52DrawCpr = drawCpr;
+drawCpr = function(){
+  _v52DrawCpr.apply(this, arguments);
+  var v = $('#v-cpr'); if (!v || $('#cdBtnCpr')) return;
+  v.insertAdjacentHTML('afterbegin', '<button class="btn ghost" id="cdBtnCpr" data-act="hospCodes" style="margin-bottom:10px">'+esc(t('cd_t'))+'</button>');
+};
+
 /* V4-END */
 /* =====================================================================
    BOOT
@@ -10167,15 +10440,28 @@ document.addEventListener('click', function(e){
       });
     }).catch(function(){});
   }
+  /* v5.2: the screens must match the server. Server updated and GitHub has the same version → take it now (once);
+     otherwise → the usual Google page (it always matches its server) until both are the same. */
+  function match(sv){
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      var tried = 0; try { tried = +sessionStorage.getItem('gh.reload') || 0; } catch (e) {}
+      if (j && j.v === sv && Date.now() - tried > 600000) {
+        try { sessionStorage.setItem('gh.reload', String(Date.now())); } catch (e) {}
+        return fetch('app.html?fresh=1', { cache: 'no-store' }).then(function(){ try { (window.top || window).location.reload(); } catch (e) { location.reload(); } });
+      }
+      if (window.ghOld) window.ghOld();
+    }).catch(function(){});
+  }
   function boot(){
     google.script.run.withSuccessHandler(function(r){
       if (!r || !r.ok) return;
-      var keep = { v: r.v, upd: r.upd, push: r.push || null, test: !!r.test, at: Date.now() };
+      var keep = { v: r.v, upd: r.upd, push: r.push || null, test: !!r.test, batch: +r.batch || 0, at: Date.now() };
       try { localStorage.setItem('ter.boot', JSON.stringify(keep)); } catch (e) {}
       var pushWas = JSON.stringify(BOOT.push || null);
       BOOT.upd = r.upd || ''; BOOT.test = !!r.test;
       if (BOOT.shell) { BOOT.push = r.push || null; if (JSON.stringify(BOOT.push) !== pushWas) shellHello(); }
       if ($('#fVer')) $('#fVer').textContent = 'v' + (BOOT.v || '') + (BOOT.upd ? ' · ' + t('ft_upd') + ' ' + BOOT.upd : '');
+      if (r.v && r.v !== GH_V) match(r.v);
     }).withFailureHandler(function(){}).apiBoot();
   }
   boot();

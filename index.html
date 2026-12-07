@@ -222,10 +222,13 @@ function openApp(){
   /* v5.1 ⚡ FAST: the screens come from this site (kept on the phone) and only the data from the hospital server.
      To go back to the old way for any reason: in config.js write  FAST: false  */
   var oldAt = 0; try { oldAt = +localStorage.getItem('tdy.old') || 0; } catch(e){}
-  var fast = TDY.FAST !== false && !(Date.now() - oldAt < 6 * 3600e3);
+  var fast = TDY.FAST !== false && !oldAt;   // v5.2: server and screens are not the same version → the usual Google page until they are
   if (oldAt && TDY.FAST !== false) {           // was the server updated since? ask it quietly → the fast way from the next opening
     try { fetch(TDY.APP_URL, { method: 'POST', body: JSON.stringify({ fn: 'apiBoot', args: [] }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit' })
-      .then(function(r){ return r.json(); }).then(function(j){ if (j && j.r && j.r.ok) localStorage.removeItem('tdy.old'); }).catch(function(){}); } catch(e){}
+      .then(function(r){ return r.json(); }).then(function(j){
+        if (!j || !j.r || !j.r.ok) return;
+        return fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(g){ if (g && g.v === j.r.v) localStorage.removeItem('tdy.old'); });
+      }).catch(function(){}); } catch(e){}
   }   // the server said "old version" → the usual way for 6 h, then try again
   if (fast) f.removeAttribute('credentialless'); else f.setAttribute('credentialless', '');
   f.onload = function(){ repaint(); setTimeout(hideLoad, fast ? 2500 : 6000); };   // fallback
