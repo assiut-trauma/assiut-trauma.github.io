@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Assiut Trauma Hospital</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -193,7 +194,12 @@ $('#langBtn').onclick = function(){ L = L === 'ar' ? 'en' : 'ar'; ls('lang', L);
 
 /* ---------- the app inside ---------- */
 var appWin = null, appOrig = '*', pushCfg = null, signedIn = false, tokenSent = '', fbReady = null;
-function hideLoad(){ var l = $('#load'); if (!l || l.classList.contains('gone')) return; l.classList.add('gone'); setTimeout(function(){ l.hidden = true; }, 400); }
+function hideLoad(){ var l = $('#load'); if (!l || l.classList.contains('gone')) return; l.classList.add('gone'); setTimeout(function(){ l.hidden = true; repaint(); }, 400); }
+/* v4.9b: some Android phones keep showing the old picture until the app is switched (recent apps) → make the screen redraw by itself */
+function repaint(){ try { var f = $('#f'); document.body.style.transform = 'translateZ(0)'; if (f) f.style.opacity = '0.999';
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ document.body.style.transform = ''; if (f) f.style.opacity = ''; window.dispatchEvent(new Event('resize')); }); }); } catch(e){} }
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) repaint(); });
+window.addEventListener('pageshow', repaint);
 function appStore(m){ try { if (m === undefined) return JSON.parse(localStorage.getItem('tdy.app') || '{}') || {}; localStorage.setItem('tdy.app', JSON.stringify(m)); } catch(e){ return {}; } }
 function appOrigin(){ try { return new URL(TDY.APP_URL).origin; } catch(e){ return ''; } }
 function openApp(){
@@ -210,7 +216,7 @@ function openApp(){
   if (standalone) extra += '&sa=1';                                          // v4.0: the QR page knows if it was opened inside the installed app
   var f = $('#f');
   f.setAttribute('credentialless', '');
-  f.onload = function(){ setTimeout(hideLoad, 6000); };   // fallback
+  f.onload = function(){ repaint(); setTimeout(hideLoad, 6000); };   // fallback
   var src = TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' : '?') + 'shell=1' + extra;
   f.src = src;
   /* v4.9: still loading after 15 s → say so and offer "Try again" (it never stays frozen) */
