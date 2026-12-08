@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '5.8';
+<script>var GH_V = '5.9';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -6790,6 +6790,13 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
 
 
 
+
+
+
+
+
+
+
 /* V4-START (generated from v4/*.js — edit those files) */
 /* =====================================================================
    v4.0 — SIGN-IN RULES · AHWAL DESK · TEST COPY  (server: Rules.gs)
@@ -11181,11 +11188,11 @@ renderMe = function(){
 
 
 /* ---------- v5.8 💾 backups (owner, Settings) ---------- */
-Object.assign(I18N.en, { bk_t:'Backups', bk_sub:'Every night (03:00) the ER and Inpatients data are saved as Excel files in Google Drive → "Trauma ER — Backups" / month / day. The last 14 days are kept, and the first of every month for ever. The photos are in "Trauma ER — Patients" (month / patient).',
+Object.assign(I18N.en, { bk_t:'Backups', bk_sub:'Every night (03:00) the ER and Inpatients data are saved as Excel files in Google Drive → "Backup — Trauma ER" / "Backup 2026-12" / "Backup 2026-12-08" — every name starts with "Backup", so it is never confused with the real data. The last 14 days are kept, and the first of every month for ever. The photos are in "Trauma ER — Patients" (month / patient).',
   bk_now:'💾 Back up now', bk_last:'Last backup', bk_none:'No backup yet.', bk_open:'Open the backups folder', bk_photos:'Open the photos folder', bk_off:'⚠ The nightly backup is not set — run setupSystem once in Apps Script.',
   bk_pc:'On a desktop computer: install "Google Drive for desktop" (free, from Google), sign in with the owner’s account, and set the two folders above to "Available offline" — the computer keeps a copy of everything and updates it by itself. Keep that computer locked with a password: it has patient data.',
   ERR_BACKUP_MAIN:'Back up from the main server (the owner’s), not a helper.' });
-Object.assign(I18N.ar, { bk_t:'النسخ الاحتياطي', bk_sub:'كل ليلة (٣ الفجر) بيانات الطوارئ والأقسام بتتحفظ ملفات إكسل في جوجل درايف ← "Trauma ER — Backups" / الشهر / اليوم. آخر ١٤ يوم بيفضلوا، وأول نسخة من كل شهر على طول. الصور في "Trauma ER — Patients" (الشهر / المريض).',
+Object.assign(I18N.ar, { bk_t:'النسخ الاحتياطي', bk_sub:'كل ليلة (٣ الفجر) بيانات الطوارئ والأقسام بتتحفظ ملفات إكسل في جوجل درايف ← "Backup — Trauma ER" / "Backup 2026-12" / "Backup 2026-12-08" — كل الأسماء بتبدأ بـ "Backup" عشان متتلخبطش مع البيانات الحقيقية. آخر ١٤ يوم بيفضلوا، وأول نسخة من كل شهر على طول. الصور في "Trauma ER — Patients" (الشهر / المريض).',
   bk_now:'💾 اعمل نسخة دلوقتي', bk_last:'آخر نسخة', bk_none:'لسه مفيش نسخة.', bk_open:'افتح فولدر النسخ', bk_photos:'افتح فولدر الصور', bk_off:'⚠ النسخة الليلية مش متظبطة — شغّل setupSystem مرة في Apps Script.',
   bk_pc:'على كمبيوتر مكتب: نزّل "Google Drive for desktop" (مجاني من جوجل)، ادخل بحساب المالك، وخلي الفولدرين دول "Available offline" — الكمبيوتر بيحتفظ بنسخة من كل حاجة وبيحدّثها لوحده. خلي الكمبيوتر ده بباسورد: عليه بيانات مرضى.',
   ERR_BACKUP_MAIN:'اعمل النسخة من السيرفر الأساسي (بتاع المالك)، مش سيرفر مساعد.' });
@@ -11212,6 +11219,179 @@ document.addEventListener('click', function(e){
   a.disabled = true; a.textContent = '⏳';
   api('apiBackupNow', A()).then(function(r){ if (!r || !r.ok) { toast(t((r && r.code) || 'ERR_NET'), 'err'); bkPaint(null); return; } toast('💾 ✓'); bkPaint(r); }).catch(function(){ bkPaint(null); });
 });
+
+/* =====================================================================================
+   v5.9 ⬆ PHOTOS UPLOAD IN THE BACKGROUND
+     · 3 photos travel at the same time (photos do not wait for each other; they never hold the "saving" lock)
+     · you keep working: other screens, other patients — a small "⬆ 3 photos" pill shows on every screen
+     · nothing is lost: the waiting photos are kept on the phone until they arrive; if the app is closed, they
+       continue the next time it opens (only for the same person signed in), then they are deleted from the phone
+     · a busy server or no internet → tried again by itself
+   ===================================================================================== */
+(function(){ var st = document.createElement('style'); st.textContent =
+  '#upPill{position:fixed;inset-inline-end:10px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:41;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);border:0;cursor:pointer}' +
+  '#upPill.fail{background:var(--err)}@media print{#upPill{display:none!important}}'; document.head.appendChild(st); })();
+Object.assign(I18N.en, { up_pill:'⬆ {n} photo(s)', up_fail:'⚠ {n} photo(s) not sent — tap to retry', up_resumed:'{n} photo(s) from before are being sent now.' });
+Object.assign(I18N.ar, { up_pill:'⬆ {n} صورة', up_fail:'⚠ {n} صورة متبعتتش — دوس عشان تعيد', up_resumed:'{n} صورة من قبل بتتبعت دلوقتي.' });
+
+var UP_PAR = 3;
+/* ---- kept on the phone until sent (IndexedDB) ---- */
+var UPDB = null;
+function upDb(){ if (UPDB) return UPDB; UPDB = new Promise(function(res){ try { var r = indexedDB.open('ter-upq', 1);
+  r.onupgradeneeded = function(){ r.result.createObjectStore('q', { keyPath:'key' }); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ res(null); }; } catch (e) { res(null); } }); return UPDB; }
+function upPut(it){ upDb().then(function(db){ if (!db) return; try { db.transaction('q', 'readwrite').objectStore('q').put({ key: it.key, who: it.who, id: it.id, kind: it.kind, caption: it.caption, dx: it.dx, data: it.data, thumb: it.thumb, short: it.short, replaces: it.replaces || '', at: it.at }); } catch (e) {} }); }
+function upDel(key){ upDb().then(function(db){ if (!db) return; try { db.transaction('q', 'readwrite').objectStore('q').delete(key); } catch (e) {} }); }
+function upAll(){ return upDb().then(function(db){ return new Promise(function(res){ if (!db) return res([]); try { var r = db.transaction('q').objectStore('q').getAll(); r.onsuccess = function(){ res(r.result || []); }; r.onerror = function(){ res([]); }; } catch (e) { res([]); } }); }); }
+
+upqPush = function(it){
+  it.key = it.key || ('u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
+  it.who = it.who || (S.auth && S.auth.r) || ''; it.at = it.at || Date.now(); it.tries = 0;
+  UPQ.items.push(it); upPut(it); upqRun(); camStrip(); upPill();
+};
+upqRun = function(){
+  var busy = UPQ.items.filter(function(x){ return x.st === 'up'; }).length;
+  var me = (S.auth && S.auth.r) || '';
+  UPQ.items.filter(function(x){ return x.st === 'wait' && (!x.who || x.who === me); }).slice(0, Math.max(0, UP_PAR - busy)).forEach(upSend);
+  camStrip(); upPill();
+};
+function upSend(it){
+  it.st = 'up';
+  google.script.run.withSuccessHandler(function(r){
+    if (r && r.ok) { it.st = 'ok'; upDel(it.key); it.data = null; if (it.done) try { it.done(r); } catch (e) {} }
+    else if (r && /ERR_NOTFOUND|ERR_NOT_YOURS|ERR_BAD|ERR_UPLOAD_TYPE|ERR_TOO_BIG|ERR_READONLY/.test(r.code || '')) { it.st = 'fail'; it.why = r.code; upDel(it.key); UPQ.failed++; }
+    else upLater(it);
+    upqRun();
+  }).withFailureHandler(function(e){
+    if (e && /AUTH/.test(String(e.message || e))) { it.st = 'wait'; upqRun(); return; }
+    upLater(it); upqRun();
+  }).apiUpload(A(), it.id, { kind: it.kind, caption: it.caption, dx: it.dx, data: it.data, replaces: it.replaces || '' });
+}
+/* busy server / no internet: try again by itself (after 5 s, 15 s, 45 s… then every 2 min) */
+function upLater(it){
+  it.tries = (it.tries || 0) + 1; it.st = 'wait';
+  if (it.tries >= 6) { it.st = 'fail'; UPQ.failed++; return; }        // stays on the phone; tap the pill to retry
+  it.st = 'hold'; setTimeout(function(){ if (it.st === 'hold') { it.st = 'wait'; upqRun(); } }, Math.min(120000, 5000 * Math.pow(3, it.tries - 1)));
+}
+function upPill(){
+  var n = UPQ.items.filter(function(x){ return x.st === 'wait' || x.st === 'up' || x.st === 'hold'; }).length, f = UPQ.items.filter(function(x){ return x.st === 'fail' && x.data; }).length;
+  var p = $('#upPill');
+  if (!n && !f) { if (p) p.remove(); return; }
+  if (!p) { p = document.createElement('button'); p.id = 'upPill'; document.body.appendChild(p); }
+  p.className = f && !n ? 'fail' : ''; p.textContent = n ? t('up_pill', { n: n }) : t('up_fail', { n: f });
+}
+document.addEventListener('click', function(e){
+  if (!e.target.closest || !e.target.closest('#upPill')) return;
+  UPQ.items.forEach(function(x){ if (x.st === 'fail' && x.data) { x.st = 'wait'; x.tries = 0; } }); UPQ.failed = 0; upqRun();
+});
+window.addEventListener('online', function(){ UPQ.items.forEach(function(x){ if (x.st === 'hold') x.st = 'wait'; }); upqRun(); });
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) upqRun(); });
+/* the app was closed with photos still waiting → send them now (same person only) */
+setTimeout(function(){
+  upAll().then(function(list){
+    var me = (S.auth && S.auth.r) || ''; if (!list.length || !me) return;
+    var have = {}; UPQ.items.forEach(function(x){ have[x.key] = 1; });
+    var mine = list.filter(function(x){ return !have[x.key] && x.who === me && Date.now() - (x.at || 0) < 14 * 864e5; });
+    list.filter(function(x){ return Date.now() - (x.at || 0) >= 14 * 864e5; }).forEach(function(x){ upDel(x.key); });   // older than 14 days: forgotten
+    if (!mine.length) return;
+    mine.forEach(function(x){ x.st = 'wait'; x.tries = 0; UPQ.items.push(x); });
+    toast(t('up_resumed', { n: mine.length })); upqRun();
+  });
+}, 4000);
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-act="signout"]')) { UPQ.items.forEach(function(x){ if (x.st !== 'ok') x.st = 'hold'; }); } }, true);
+
+/* =====================================================================================
+   v5.9 SETTINGS (owner, Admin console → Settings)
+     ✈️ Telegram: on / off, and what is sent
+     📊 Google accounts: requests, busiest moment, alerts sent, Drive space + growth per day → when to add another Gmail
+   ===================================================================================== */
+Object.assign(I18N.en, {
+  ts_t:'Telegram sending', ts_sub:'What the app sends to Telegram. The bot still answers people who write to it.', ts_noTok:'⚠ No Telegram bot token yet (Script Properties → TELEGRAM_TOKEN).',
+  ts_on:'Telegram sending ON', ts_onS:'Everything below. OFF = nothing is sent to Telegram.',
+  ts_post:'Patient post in the specialty channel', ts_postS:'When the specialty admits (the post with diagnoses).',
+  ts_edit:'Update the post + note the changes', ts_editS:'When diagnoses change, the post is edited and the changes are written in its discussion.',
+  ts_dm:'Private alerts to the resident on duty', ts_dmS:'With buttons: opened · coming · seen · not ours.',
+  ts_thread:'Progress notes in the discussion', ts_threadS:'Sent to a floor, admitted, trauma team, not accepted…',
+  ts_photos:'Copy the specialty’s photos to its discussion', ts_photosS:'X-rays and clinical photos uploaded in the app (sent by the every-minute job).',
+  ts_appBtn:'"Open in the ER app" button', ts_appBtnS:'Under each post and alert.',
+  ts_names:'Patient name in Telegram', ts_full:'Full name', ts_init:'Initials only (privacy)',
+  ts_specs:'Specialties that get Telegram (tap to switch off)', ts_saved:'Saved.',
+  us_t:'Google accounts — usage', us_sub:'Each account: today’s requests, the busiest 10 minutes, alerts sent and Google Drive. Approximate. Updated every 20 minutes.',
+  us_main:'main', us_helper:'helper', us_req:'requests today', us_peak:'busiest 10 min', us_conc:'≈ at the same moment', us_of30:'of 30', us_fetch:'alerts / messages today', us_of20k:'of 20,000',
+  us_drive:'Drive', us_grow:'+{g} a day', us_left:'≈ {d} days left', us_noGrow:'growth: after 2 days', us_none:'No numbers yet — they appear after the app is used for a while.', us_load:'Load',
+  us_ok:'✓ Enough accounts for now.', us_busy:'➕ Add another Gmail: {e} reached ≈{v} at the same moment in its busiest 10 minutes (the real peaks are higher; the limit is 30).',
+  us_fetchA:'➕ Add another Gmail (or move to Workspace): {e} sent {v} alerts today (limit 20,000).', us_spaceA:'💾 {e}: Google Drive full in ≈{v} days — add an account or storage, or use smaller photos.',
+  us_tickA:'⏱ The every-minute job used {v} min today (Gmail limit 90) — consider Google Workspace.', us_tick:'every-minute job today', us_srv:'helper servers'
+});
+Object.assign(I18N.ar, {
+  ts_t:'إرسال تليجرام', ts_sub:'التطبيق بيبعت إيه لتليجرام. البوت بيرد على اللي بيكلّمه في كل الأحوال.', ts_noTok:'⚠ لسه مفيش توكن لبوت تليجرام (Script Properties ← TELEGRAM_TOKEN).',
+  ts_on:'إرسال تليجرام شغّال', ts_onS:'كل اللي تحت. مقفول = مفيش حاجة بتتبعت لتليجرام.',
+  ts_post:'بوست المريض في قناة التخصص', ts_postS:'لما التخصص يحجز (البوست بالتشخيصات).',
+  ts_edit:'تحديث البوست + كتابة التغييرات', ts_editS:'لما التشخيصات تتغير، البوست بيتعدل والتغييرات بتتكتب في النقاش.',
+  ts_dm:'تنبيهات خاصة للنوبتجي', ts_dmS:'بأزرار: فتح · جاي · كشف · مش بتاعنا.',
+  ts_thread:'ملاحظات المتابعة في النقاش', ts_threadS:'اتبعت للدور، اتحجز، فريق الإصابات، اترفض…',
+  ts_photos:'نسخ صور التخصص للنقاش بتاعه', ts_photosS:'الأشعة والصور اللي بتترفع في التطبيق (المهمة كل دقيقة بتبعتها).',
+  ts_appBtn:'زرار "افتح في تطبيق الطوارئ"', ts_appBtnS:'تحت كل بوست وتنبيه.',
+  ts_names:'اسم المريض في تليجرام', ts_full:'الاسم كامل', ts_init:'أول حروف بس (خصوصية)',
+  ts_specs:'التخصصات اللي ليها تليجرام (دوس عشان تقفل)', ts_saved:'اتحفظ.',
+  us_t:'حسابات جوجل — الاستخدام', us_sub:'كل حساب: طلبات النهارده، أزحم ١٠ دقايق، التنبيهات اللي اتبعتت، ومساحة الدرايف. تقريبي. بيتحدّث كل ٢٠ دقيقة.',
+  us_main:'الأساسي', us_helper:'مساعد', us_req:'طلب النهارده', us_peak:'أزحم ١٠ دقايق', us_conc:'≈ في نفس اللحظة', us_of30:'من ٣٠', us_fetch:'تنبيه / رسالة النهارده', us_of20k:'من ٢٠٬٠٠٠',
+  us_drive:'درايف', us_grow:'+{g} في اليوم', us_left:'≈ {d} يوم فاضل', us_noGrow:'الزيادة: بعد يومين', us_none:'لسه مفيش أرقام — بتظهر بعد ما التطبيق يتستخدم شوية.', us_load:'الحِمل',
+  us_ok:'✓ الحسابات كفاية دلوقتي.', us_busy:'➕ ضيف جيميل تاني: {e} وصل ≈{v} في نفس اللحظة في أزحم ١٠ دقايق (الذروة الحقيقية أعلى؛ الحد ٣٠).',
+  us_fetchA:'➕ ضيف جيميل تاني (أو انقل لووركسبيس): {e} بعت {v} تنبيه النهارده (الحد ٢٠٬٠٠٠).', us_spaceA:'💾 {e}: الدرايف هيتملي في ≈{v} يوم — ضيف حساب أو مساحة، أو صور أصغر.',
+  us_tickA:'⏱ المهمة كل دقيقة استخدمت {v} د النهارده (حد جيميل ٩٠) — فكّر في جوجل ووركسبيس.', us_tick:'المهمة كل دقيقة النهارده', us_srv:'سيرفرات مساعدة'
+});
+
+/* ---------- ✈️ Telegram sending ---------- */
+var TS = null;
+function tsPaint(){
+  var el = $('#tsCard'); if (!el || !TS) return;
+  var c = TS.cfg, row = function(k){ return '<label class="tog" style="margin-top:6px'+(k !== 'on' && !c.on ? ';opacity:.5' : '')+'"><input type="checkbox" data-ts="'+k+'" '+(c[k]?'checked':'')+'><span class="sw"></span><span><b>'+esc(t('ts_'+k))+'</b><small>'+esc(t('ts_'+k+'S'))+'</small></span></label>'; };
+  el.innerHTML = '<div class="sh"><span class="n">✈️</span><span>'+esc(t('ts_t'))+'</span></div><div class="hint">'+esc(t('ts_sub'))+'</div>'+(TS.token ? '' : '<div class="alert red" style="margin-top:6px">'+esc(t('ts_noTok'))+'</div>')+
+    row('on')+row('post')+row('edit')+row('dm')+row('thread')+row('photos')+row('appBtn')+
+    '<h4 style="margin:12px 0 6px">'+esc(t('ts_names'))+'</h4><div class="filt" style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip'+(c.names!=='initials'?' on':'')+'" data-tsn="full">'+esc(t('ts_full'))+'</button><button class="chip'+(c.names==='initials'?' on':'')+'" data-tsn="initials">'+esc(t('ts_init'))+'</button></div>'+
+    '<h4 style="margin:12px 0 6px">'+esc(t('ts_specs'))+'</h4><div class="filt" style="display:flex;gap:6px;flex-wrap:wrap">'+(TS.specs||[]).map(function(s){ var off = c.off.indexOf(s) >= 0; return '<button class="chip'+(off?'':' on')+'" data-tss="'+esc(s)+'">'+(off?'✕ ':'')+esc(specName(s))+'</button>'; }).join('')+'</div>';
+}
+function tsSave(){ api('apiTgCfgSave', A(), TS.cfg).then(function(r){ if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); TS.cfg = r.cfg; tsPaint(); toast(t('ts_saved')); }); }
+document.addEventListener('change', function(e){ var k = e.target.getAttribute && e.target.getAttribute('data-ts'); if (!k || !TS) return; TS.cfg[k] = !!e.target.checked; tsPaint(); tsSave(); });
+document.addEventListener('click', function(e){
+  if (!e.target.closest || !TS) return;
+  var n = e.target.closest('[data-tsn]'); if (n) { TS.cfg.names = n.getAttribute('data-tsn'); tsPaint(); return tsSave(); }
+  var s = e.target.closest('[data-tss]'); if (s) { var c = s.getAttribute('data-tss'), i = TS.cfg.off.indexOf(c); if (i >= 0) TS.cfg.off.splice(i, 1); else TS.cfg.off.push(c); tsPaint(); return tsSave(); }
+});
+
+/* ---------- 📊 Google accounts — usage ---------- */
+function gb(b){ return b >= 1073741824 ? (b/1073741824).toFixed(1)+' GB' : Math.round(b/1048576)+' MB'; }
+function usPaint(r){
+  var el = $('#usCard'); if (!el) return;
+  var head = '<div class="sh"><span class="n">📊</span><span>'+esc(t('us_t'))+'</span></div><div class="hint">'+esc(t('us_sub'))+'</div>';
+  if (!r) { el.innerHTML = head+'<div class="empty">'+esc(t('loading'))+'</div>'; return; }
+  var adv = r.adv.map(function(a){ return '<div class="alert'+(a.k === 'space' || a.k === 'tick' ? ' red' : '')+'" style="margin-top:6px">'+esc(t({ busy:'us_busy', fetch:'us_fetchA', space:'us_spaceA', tick:'us_tickA' }[a.k], { e: a.e, v: a.v }))+'</div>'; }).join('') ||
+    (r.list.length ? '<div class="hint" style="margin-top:6px"><b>'+esc(t('us_ok'))+'</b></div>' : '');
+  var bar = function(v, max, warn){ var p = Math.min(100, Math.round(100 * v / max)); return '<div style="height:8px;border-radius:4px;background:var(--line);margin:3px 0 6px"><div style="height:8px;border-radius:4px;width:'+p+'%;background:'+(p >= warn ? 'var(--err)' : 'var(--acc)')+'"></div></div>'; };
+  el.innerHTML = head+adv+'<div class="hint" style="margin-top:6px">'+esc(t('us_tick'))+': <b>'+r.tickMin+' min</b> / 90 · '+esc(t('us_srv'))+': <b>'+r.servers+'</b></div>'+
+    (r.list.length ? r.list.map(function(a){ var d = a.today;
+      return '<div style="border-top:1px solid var(--line);padding:8px 0;margin-top:6px"><b dir="ltr">'+esc(a.email)+'</b> <span class="pill">'+esc(t(a.main ? 'us_main' : 'us_helper'))+'</span>'+
+        '<div class="hint">'+d.req+' '+esc(t('us_req'))+' · '+esc(t('us_peak'))+': '+d.peak+'</div>'+
+        '<div class="hint">'+esc(t('us_load'))+': '+d.conc+' '+esc(t('us_conc'))+' ('+esc(t('us_of30'))+')</div>'+bar(d.conc, 30, 30)+
+        '<div class="hint">'+d.fetch+' '+esc(t('us_fetch'))+' ('+esc(t('us_of20k'))+')</div>'+bar(d.fetch, 20000, 70)+
+        '<div class="hint">'+esc(t('us_drive'))+': '+(a.lim ? gb(a.used)+' / '+gb(a.lim) : '—')+' · '+(a.growDay ? esc(t('us_grow', { g: gb(a.growDay) }))+(a.daysLeft != null ? ' · '+esc(t('us_left', { d: a.daysLeft })) : '') : esc(t('us_noGrow')))+'</div>'+(a.lim ? bar(a.used, a.lim, 85) : '')+'</div>';
+    }).join('') : '<div class="hint" style="margin-top:6px">'+esc(t('us_none'))+'</div>');
+}
+
+/* ---------- both cards in Settings (owner) ---------- */
+var _v59RenderAdmin = renderAdmin;
+renderAdmin = function(){
+  _v59RenderAdmin.apply(this, arguments);
+  var host = $('#admBody'); if (!host || !S.adm || !S.adm.me || S.adm.me.role !== 'Owner') return;
+  [['usCard', function(){ usPaint(null); apiQuiet('apiUsage', A()).then(function(r){ if (r && r.ok) usPaint(r); }); }],
+   ['tsCard', function(){ apiQuiet('apiTgCfg', A()).then(function(r){ if (r && r.ok) { TS = r; tsPaint(); } }); }]].forEach(function(x){
+    if ($('#'+x[0])) return;
+    var el = document.createElement('div'); el.className = 'card'; el.id = x[0];
+    var sv = $('#svCard'); if (x[0] === 'usCard' && sv) sv.before(el); else host.appendChild(el);
+    el.classList.toggle('hide', S.admTab !== 'set');
+    if (S.admTab === 'set') x[1]();
+  });
+};
 
 /* V4-END */
 /* =====================================================================
