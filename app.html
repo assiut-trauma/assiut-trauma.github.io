@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '5.6';
+<script>var GH_V = '5.7';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -14,21 +14,51 @@
 (function(){
   if (window.google && google.script && google.script.run) return;          // inside Apps Script / tests: the real one
   var URLX = (window.TDY && TDY.APP_URL) || '';
+  /* v5.7 🖥 load sharing: the main server + up to 5 helper servers (same Apps Script, other Google accounts).
+     Each phone keeps to one server (spread at random); uploads go to the one with the most free Drive space;
+     a busy server is left alone for a minute. A helper is used only when its version is the same as these screens. */
+  var SRV = {}; try { SRV = JSON.parse(localStorage.getItem('ter.srv') || '{}') || {}; } catch (e) {}
+  function srvSave(){ try { localStorage.setItem('ter.srv', JSON.stringify(SRV)); } catch (e) {} }
+  function bootInfo(){ try { return JSON.parse(localStorage.getItem('ter.boot') || '{}') || {}; } catch (e) { return {}; } }
+  function srvAll(){ var b = bootInfo(); return [URLX].concat((b.servers || []).filter(function(u){ return u && u !== URLX; })); }
+  function srvUsable(u){ var s = SRV[u] || {}; if (s.bad && s.bad > Date.now()) return false; return u === URLX || s.v === GH_V; }
+  var SEED = +localStorage.getItem('ter.srvSeed'); if (!SEED) { SEED = 1 + Math.floor(Math.random() * 9973); try { localStorage.setItem('ter.srvSeed', String(SEED)); } catch (e) {} }
+  function pick(fn){
+    if (fn === 'apiBoot') return URLX;
+    var l = srvAll().filter(srvUsable); if (!l.length) return URLX;
+    if (/Upload/.test(fn)) return l.slice().sort(function(a, b){ return ((SRV[b] || {}).free || 0) - ((SRV[a] || {}).free || 0); })[0];
+    return l[SEED % l.length];
+  }
+  function markBusy(u){ (SRV[u] = SRV[u] || {}).bad = Date.now() + 60000; srvSave(); }
+  var BUSY = /too many|simultaneous|invoked too many|try again later/i;
+  /* ask each helper what version it runs and how much space it has (on start, then every 30 min) */
+  window.ghProbe = function(force){
+    srvAll().forEach(function(u){
+      var s = SRV[u] || {}; if (!force && s.at && Date.now() - s.at < 30 * 60000) return;
+      fetch(u, { method: 'POST', body: JSON.stringify({ fn: 'apiBoot', args: [] }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store' })
+        .then(function(r){ return r.json(); }).then(function(j){ var b = j && j.r; SRV[u] = { v: b && b.v || '', free: b && b.free || 0, at: Date.now() }; srvSave(); })
+        .catch(function(){ SRV[u] = { v: '', at: Date.now(), bad: Date.now() + 5 * 60000 }; srvSave(); });
+    });
+  };
+  window.ghCallAt = function(u, fn, args){ return new Promise(function(res, rej){ call(fn, args || [], res, rej, u); }); };
+  window.ghServers = function(){ return srvAll().map(function(u){ return { u: u, s: SRV[u] || {}, use: srvUsable(u), main: u === URLX }; }); };
   var SLOW = { apiUpload:180000, apiMediaAdd:180000, apiDxUpload:180000 };
   function call(fn, args, ok, fail){
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var tm = setTimeout(function(){ try { ctl && ctl.abort(); } catch(e){} }, SLOW[fn] || (/Upload|Media|Photo|Xray/i.test(fn) ? 180000 : 60000));
     var body;
     try { body = JSON.stringify({ fn: fn, args: args }); } catch (e) { fail && fail(new Error(String(e))); return; }
-    fetch(URLX, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    var url = arguments[4] || pick(fn);
+    fetch(url, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function(r){ return r.text(); })
       .then(function(tx){
         clearTimeout(tm);
-        var j; try { j = tx ? JSON.parse(tx) : { r: null }; } catch (e) { var er = new Error('The hospital server is still the old version (paste the new .gs files) — opening the usual way'); er.oldServer = true; oldServer(); throw er; }
-        if (j && j.__e != null) { fail && fail(new Error(String(j.__e))); return; }
+        var j; if (url !== URLX && (!tx || tx.charAt(0) === '<')) { markBusy(url); return call(fn, args, ok, fail, URLX); }   // a helper not ready → the main server
+        try { j = tx ? JSON.parse(tx) : { r: null }; } catch (e) { var er = new Error('The hospital server is still the old version (paste the new .gs files) — opening the usual way'); er.oldServer = true; oldServer(); throw er; }
+        if (j && j.__e != null) { if (BUSY.test(String(j.__e))) markBusy(url); fail && fail(new Error(String(j.__e))); return; }
         ok && ok(j ? (j.r === undefined ? null : j.r) : null);
       })
-      .catch(function(e){ clearTimeout(tm); fail && fail(e && e.name === 'AbortError' ? new Error('Timed out') : (e instanceof Error ? e : new Error(String(e)))); });
+      .catch(function(e){ clearTimeout(tm); if (url !== URLX) markBusy(url); fail && fail(e && e.name === 'AbortError' ? new Error('Timed out') : (e instanceof Error ? e : new Error(String(e)))); });
   }
   /* the server has not been updated yet (it answers with a page, not data) → the installed app opens the usual way for now */
   var told = false;
@@ -52,13 +82,15 @@
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var tm = setTimeout(function(){ try { ctl && ctl.abort(); } catch(e){} }, 70000), body;
     try { body = JSON.stringify({ batch: g.map(function(x){ return { fn: x.fn, args: x.args }; }) }); } catch (e) { g.forEach(function(x){ call(x.fn, x.args, x.ok, x.fail); }); return; }
-    fetch(URLX, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    var url = pick(g[0].fn);
+    fetch(url, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function(r){ return r.text(); })
       .then(function(tx){
         clearTimeout(tm);
         var j = null; try { j = JSON.parse(tx); } catch (e) {}
+        if (url !== URLX && !j) { markBusy(url); g.forEach(function(x){ call(x.fn, x.args, x.ok, x.fail, URLX); }); return; }   // a helper not ready → the main server
         if (!j || !Array.isArray(j.b)) { g.forEach(function(x){ call(x.fn, x.args, x.ok, x.fail); }); return; }   // the server can't batch → one by one
-        g.forEach(function(x, i){ var a = j.b[i] || {}; if (a.__e != null) { x.fail && x.fail(new Error(String(a.__e))); } else { x.ok && x.ok(a.r === undefined ? null : a.r); } });
+        g.forEach(function(x, i){ var a = j.b[i] || {}; if (a.__e != null) { if (BUSY.test(String(a.__e))) markBusy(url); x.fail && x.fail(new Error(String(a.__e))); } else { x.ok && x.ok(a.r === undefined ? null : a.r); } });
       })
       .catch(function(e){ clearTimeout(tm); var er = e && e.name === 'AbortError' ? new Error('Timed out') : (e instanceof Error ? e : new Error(String(e))); g.forEach(function(x){ x.fail && x.fail(er); }); });
   }
@@ -6750,6 +6782,9 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
 
 
 
+
+
+
 /* V4-START (generated from v4/*.js — edit those files) */
 /* =====================================================================
    v4.0 — SIGN-IN RULES · AHWAL DESK · TEST COPY  (server: Rules.gs)
@@ -11065,6 +11100,80 @@ document.addEventListener('click', function(e){
   api('apiPhotoLevelSet', A(), a[0], a[1]).then(function(r){ b.disabled = false; if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); if (S.home) S.home.photo = r.levels; psPaint(); toast('✓'); }).catch(function(){ b.disabled = false; });
 });
 
+/* ---------- v5.7 🖥 servers (owner, Settings): helper accounts that share the load ---------- */
+Object.assign(I18N.en, { sv_t:'🖥 Servers (load sharing)', sv_sub:'Each extra Google account that deploys this same Apps Script adds 30 people at the same moment, its own daily allowances and its own Google Drive space (photos sent through it are stored on its space). Up to 5. Paste each helper’s web-app link (…/exec), one per line.',
+  sv_save:'Save', sv_check:'Check all servers', sv_main:'main (owner — runs the every-minute job and the Telegram bot)', sv_helper:'helper', sv_ver:'version', sv_old:'older version — not used until it is updated', sv_acc:'can reach', sv_sheet:'ER sheet', sv_photos:'photo folder', sv_join:'join folder', sv_ward:'Inpatients sheet', sv_onlyGh:'Open the installed app to check the servers.', sv_space:'Drive', sv_trip:'round trip',
+  ERR_SERVER_URL:'A link is not a web-app link (https://script.google.com/…/exec).', ERR_SERVER_MAX:'At most 5 helper servers.', ERR_DRIVE_ACCESS:'This server’s Google account has no access to the hospital folders — the owner must share them with it.' });
+Object.assign(I18N.ar, { sv_t:'🖥 السيرفرات (توزيع الضغط)', sv_sub:'كل حساب جوجل زيادة بينشر نفس الـ Apps Script بيزوّد ٣٠ شخص في نفس اللحظة، وحدوده اليومية، ومساحة جوجل درايف بتاعته (الصور اللي بتتبعت عن طريقه بتتحفظ على مساحته). لحد ٥. الصق لينك كل حساب مساعد (…/exec)، لينك في كل سطر.',
+  sv_save:'حفظ', sv_check:'افحص كل السيرفرات', sv_main:'الأساسي (المالك — بيشغّل المهمة كل دقيقة وبوت التليجرام)', sv_helper:'مساعد', sv_ver:'النسخة', sv_old:'نسخة أقدم — مش هيتستخدم لحد ما يتحدّث', sv_acc:'يوصل لـ', sv_sheet:'شيت الطوارئ', sv_photos:'فولدر الصور', sv_join:'فولدر الانضمام', sv_ward:'شيت الأقسام', sv_onlyGh:'افتح التطبيق المتسطب عشان تفحص السيرفرات.', sv_space:'درايف', sv_trip:'الذهاب والعودة',
+  ERR_SERVER_URL:'فيه لينك مش لينك تطبيق ويب (https://script.google.com/…/exec).', ERR_SERVER_MAX:'٥ سيرفرات مساعدة بالكتير.', ERR_DRIVE_ACCESS:'حساب جوجل بتاع السيرفر ده مالوش صلاحية على فولدرات المستشفى — المالك لازم يشاركها معاه.' });
+var _v57RenderAdmin = renderAdmin;
+renderAdmin = function(){
+  _v57RenderAdmin.apply(this, arguments);
+  var host = $('#admBody'); if (!host || !S.adm || !S.adm.me || S.adm.me.role !== 'Owner' || $('#svCard')) return;
+  var list = []; try { list = (JSON.parse(localStorage.getItem('ter.boot') || '{}').servers) || []; } catch (e) {}
+  var el = document.createElement('div'); el.className = 'card'; el.id = 'svCard';
+  el.innerHTML = '<div class="sh"><span class="n">🖥</span><span>'+esc(t('sv_t').replace(/^🖥 /,''))+'</span></div><div class="hint">'+esc(t('sv_sub'))+'</div>'+
+    '<textarea id="svTx" dir="ltr" rows="4" style="width:100%;font:12px var(--mono,monospace);margin-top:8px" placeholder="https://script.google.com/macros/s/…/exec">'+esc(list.join('\n'))+'</textarea>'+
+    '<div class="btns" style="justify-content:flex-start;margin-top:6px"><button class="btn sm" style="width:auto" data-act="svSave">'+esc(t('sv_save'))+'</button><button class="btn ghost sm" style="width:auto" data-act="svCheck">'+esc(t('sv_check'))+'</button></div><div id="svOut"></div>';
+  host.appendChild(el); el.classList.toggle('hide', S.admTab !== 'set');
+};
+function svRow(u, main, r, ms){
+  var ok = function(v){ return v === true ? '✓' : v === false ? '✗' : '—'; };
+  if (!r || !r.ok) return '<div class="alert red" style="margin-top:8px">'+esc(main ? t('sv_main') : t('sv_helper'))+' · '+esc(u.slice(0, 60))+'…<br>'+esc(t((r && r.code) || 'ERR_NET'))+'</div>';
+  var a = r.access || {}, d = r.drive || {}, same = r.v === (BOOT.v || '');
+  return '<div style="border-top:1px solid var(--line);padding:8px 0;margin-top:6px"><b>'+esc(main ? t('sv_main') : t('sv_helper'))+'</b><br><span dir="ltr">'+esc(r.who || '?')+'</span>'+
+    '<div class="hint">'+esc(t('sv_ver'))+' '+esc(r.v)+(same ? ' ✓' : ' · ⚠ '+esc(t('sv_old')))+' · '+esc(t('sv_trip'))+' '+(ms/1000).toFixed(1)+' s · '+esc(t('sv_space'))+' '+(d.limit ? (d.used/1073741824).toFixed(1)+' / '+(d.limit/1073741824).toFixed(0)+' GB' : '—')+'</div>'+
+    '<div class="hint">'+esc(t('sv_acc'))+': '+esc(t('sv_sheet'))+' '+ok(a.sheet)+' · '+esc(t('sv_photos'))+' '+ok(a.photos)+' · '+esc(t('sv_join'))+' '+ok(a.join)+' · '+esc(t('sv_ward'))+' '+ok(a.ward)+'</div></div>';
+}
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('[data-act]'); if (!a) return;
+  var k = a.getAttribute('data-act');
+  if (k === 'svSave') { var l = String($('#svTx').value || '').split(/\s+/).filter(String);
+    api('apiServersSave', A(), l).then(function(r){ if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err');
+      try { var b = JSON.parse(localStorage.getItem('ter.boot') || '{}'); b.servers = r.servers; localStorage.setItem('ter.boot', JSON.stringify(b)); } catch (x) {}
+      $('#svTx').value = r.servers.join('\n'); toast('✓'); if (window.ghProbe) ghProbe(true); }); }
+  if (k === 'svCheck') {
+    var out = $('#svOut');
+    if (!window.ghCallAt) { out.innerHTML = '<div class="hint">'+esc(t('sv_onlyGh'))+'</div>'; return; }
+    var main = (window.TDY && TDY.APP_URL) || '', urls = [main].concat(String($('#svTx').value || '').split(/\s+/).filter(String));
+    out.innerHTML = urls.map(function(u, i){ return '<div id="svR'+i+'" class="hint">… '+esc(u.slice(0, 60))+'</div>'; }).join('');
+    urls.forEach(function(u, i){ var t0 = Date.now();
+      ghCallAt(u, 'apiServerCheck', [A()]).then(function(r){ $('#svR'+i).outerHTML = svRow(u, i === 0, r, Date.now() - t0); })
+        .catch(function(er){ $('#svR'+i).outerHTML = svRow(u, i === 0, { ok:false, code: String((er && er.message) || 'ERR_NET').slice(0, 80) }, 0); }); });
+  }
+});
+
+/* ---------- v5.7 ✈️ Telegram inside the app ---------- */
+Object.assign(I18N.en, { tg_t:'Telegram', tg_post:'📢 {s} post', tg_talk:'💬 {s} discussion', tg_me:'✈️ Telegram', tg_bot:'🤖 Open the hospital bot', tg_botHelp:'In the bot press START, then send:  /me {c} <weekly ER code>  — you get the alerts there too.', tg_linked:'✓ Your Telegram is linked.', tg_chan:'📢 Channel', tg_grp:'💬 Discussion', tg_none:'No Telegram channels linked yet.', tg_noLink:'join link not ready (the bot must be an admin)' });
+Object.assign(I18N.ar, { tg_t:'تليجرام', tg_post:'📢 بوست {s}', tg_talk:'💬 نقاش {s}', tg_me:'✈️ تليجرام', tg_bot:'🤖 افتح بوت المستشفى', tg_botHelp:'في البوت دوس START، وبعدين ابعت:  /me {c} <كود الطوارئ الأسبوعي>  — هتوصلك التنبيهات هناك كمان.', tg_linked:'✓ التليجرام بتاعك متربط.', tg_chan:'📢 القناة', tg_grp:'💬 النقاش', tg_none:'لسه مفيش قنوات تليجرام متربطة.', tg_noLink:'لينك الانضمام مش جاهز (البوت لازم يكون أدمن)' });
+function tgA(href, txt){ return href ? '<a class="btn ghost sm" style="width:auto" href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(txt)+'</a>' : ''; }
+var _v57RenderPatient = renderPatient;
+renderPatient = function(p){
+  _v57RenderPatient(p);
+  if (!p || p.notFound || p.noAccess || !(p.tg || []).length) return;
+  var body = $('#ptBody'); if (!body || $('#tgPt')) return;
+  var box = document.createElement('div'); box.id = 'tgPt'; box.className = 'card';
+  box.innerHTML = '<div class="sh"><span class="n">✈️</span><span>'+esc(t('tg_t'))+'</span></div><div class="btns" style="justify-content:flex-start;flex-wrap:wrap">'+
+    p.tg.map(function(x){ var s = specName(x.spec); return tgA(x.post, t('tg_post', { s:s })) + tgA(x.talk, t('tg_talk', { s:s })); }).join('')+'</div>';
+  var rp = $('#rpPt'); if (rp) rp.before(box); else body.appendChild(box);
+};
+var _v57RenderMe = renderMe;
+renderMe = function(){
+  _v57RenderMe.apply(this, arguments);
+  var b = $('#meBody'); if (!b || $('#meTg') || !S.auth || S.auth.role === 'Blood Bank') return;
+  var c = document.createElement('div'); c.className = 'card'; c.id = 'meTg'; c.innerHTML = '<div class="sh"><span class="n">✈️</span><span>'+esc(t('tg_t'))+'</span></div><div class="empty">'+esc(t('loading'))+'</div>';
+  b.appendChild(c);
+  apiQuiet('apiTgLinks', A()).then(function(r){
+    if (!r || !r.ok) { c.remove(); return; }
+    c.innerHTML = '<div class="sh"><span class="n">✈️</span><span>'+esc(t('tg_t'))+'</span></div>'+
+      (r.bot ? '<div class="btns" style="justify-content:flex-start">'+tgA(r.bot, t('tg_bot'))+'</div><div class="hint" dir="auto">'+(r.linked ? esc(t('tg_linked')) : esc(t('tg_botHelp', { c: r.code })))+'</div>' : '')+
+      (r.list.length ? r.list.map(function(g){ return '<div style="border-top:1px solid var(--line);padding:8px 0;margin-top:6px"><b>'+esc(specName(g.spec))+'</b><div class="btns" style="justify-content:flex-start;flex-wrap:wrap">'+
+        (g.channel ? (g.channel.link ? tgA(g.channel.link, t('tg_chan')+' · '+g.channel.title) : '<span class="hint">'+esc(t('tg_chan'))+': '+esc(t('tg_noLink'))+'</span>') : '')+
+        (g.group ? (g.group.link ? tgA(g.group.link, t('tg_grp')+' · '+g.group.title) : '<span class="hint">'+esc(t('tg_grp'))+': '+esc(t('tg_noLink'))+'</span>') : '')+'</div></div>'; }).join('') : '<div class="hint">'+esc(t('tg_none'))+'</div>');
+  }).catch(function(){ c.remove(); });
+};
+
 /* V4-END */
 /* =====================================================================
    BOOT
@@ -11141,13 +11250,14 @@ document.addEventListener('click', function(e){
   function boot(){
     google.script.run.withSuccessHandler(function(r){
       if (!r || !r.ok) return;
-      var keep = { v: r.v, upd: r.upd, push: r.push || null, test: !!r.test, batch: +r.batch || 0, at: Date.now() };
+      var keep = { v: r.v, upd: r.upd, push: r.push || null, test: !!r.test, batch: +r.batch || 0, servers: r.servers || [], at: Date.now() };
       try { localStorage.setItem('ter.boot', JSON.stringify(keep)); } catch (e) {}
       var pushWas = JSON.stringify(BOOT.push || null);
       BOOT.upd = r.upd || ''; BOOT.test = !!r.test;
       if (BOOT.shell) { BOOT.push = r.push || null; if (JSON.stringify(BOOT.push) !== pushWas) shellHello(); }
       if ($('#fVer')) $('#fVer').textContent = 'v' + (BOOT.v || '') + (BOOT.upd ? ' · ' + t('ft_upd') + ' ' + BOOT.upd : '');
       if (r.v && r.v !== GH_V) match(r.v);
+      else if (window.ghProbe) setTimeout(function(){ ghProbe(false); }, 3000);   // v5.7 helper servers
     }).withFailureHandler(function(){}).apiBoot();
   }
   boot();
