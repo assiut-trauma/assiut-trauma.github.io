@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '5.7';
+<script>var GH_V = '5.8';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -26,7 +26,10 @@
   function pick(fn){
     if (fn === 'apiBoot') return URLX;
     var l = srvAll().filter(srvUsable); if (!l.length) return URLX;
-    if (/Upload/.test(fn)) return l.slice().sort(function(a, b){ return ((SRV[b] || {}).free || 0) - ((SRV[a] || {}).free || 0); })[0];
+    if (/Upload/.test(fn)) {   // the server whose Google Drive has the most free space (a full one is skipped)
+      var roomy = l.filter(function(u){ var f = (SRV[u] || {}).free; return f == null || f < 0 || f > 200 * 1048576; });
+      return (roomy.length ? roomy : l).slice().sort(function(a, b){ return ((SRV[b] || {}).free || 0) - ((SRV[a] || {}).free || 0); })[0];
+    }
     return l[SEED % l.length];
   }
   function markBusy(u){ (SRV[u] = SRV[u] || {}).bad = Date.now() + 60000; srvSave(); }
@@ -6785,6 +6788,8 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
 
 
 
+
+
 /* V4-START (generated from v4/*.js — edit those files) */
 /* =====================================================================
    v4.0 — SIGN-IN RULES · AHWAL DESK · TEST COPY  (server: Rules.gs)
@@ -11101,12 +11106,12 @@ document.addEventListener('click', function(e){
 });
 
 /* ---------- v5.7 🖥 servers (owner, Settings): helper accounts that share the load ---------- */
-Object.assign(I18N.en, { sv_t:'🖥 Servers (load sharing)', sv_sub:'Each extra Google account that deploys this same Apps Script adds 30 people at the same moment, its own daily allowances and its own Google Drive space (photos sent through it are stored on its space). Up to 5. Paste each helper’s web-app link (…/exec), one per line.',
+Object.assign(I18N.en, { sv_t:'🖥 Servers (load sharing)', sv_sub:'Each extra Google account that deploys this same Apps Script adds 30 people at the same moment, its own daily allowances and its own Google Drive space (photos sent through it are stored on its space). Up to 10. Paste each helper’s web-app link (…/exec), one per line.',
   sv_save:'Save', sv_check:'Check all servers', sv_main:'main (owner — runs the every-minute job and the Telegram bot)', sv_helper:'helper', sv_ver:'version', sv_old:'older version — not used until it is updated', sv_acc:'can reach', sv_sheet:'ER sheet', sv_photos:'photo folder', sv_join:'join folder', sv_ward:'Inpatients sheet', sv_onlyGh:'Open the installed app to check the servers.', sv_space:'Drive', sv_trip:'round trip',
-  ERR_SERVER_URL:'A link is not a web-app link (https://script.google.com/…/exec).', ERR_SERVER_MAX:'At most 5 helper servers.', ERR_DRIVE_ACCESS:'This server’s Google account has no access to the hospital folders — the owner must share them with it.' });
-Object.assign(I18N.ar, { sv_t:'🖥 السيرفرات (توزيع الضغط)', sv_sub:'كل حساب جوجل زيادة بينشر نفس الـ Apps Script بيزوّد ٣٠ شخص في نفس اللحظة، وحدوده اليومية، ومساحة جوجل درايف بتاعته (الصور اللي بتتبعت عن طريقه بتتحفظ على مساحته). لحد ٥. الصق لينك كل حساب مساعد (…/exec)، لينك في كل سطر.',
+  ERR_SERVER_URL:'A link is not a web-app link (https://script.google.com/…/exec).', ERR_SERVER_MAX:'At most 10 helper servers.', ERR_DRIVE_ACCESS:'This server’s Google account has no access to the hospital folders — the owner must share them with it.' });
+Object.assign(I18N.ar, { sv_t:'🖥 السيرفرات (توزيع الضغط)', sv_sub:'كل حساب جوجل زيادة بينشر نفس الـ Apps Script بيزوّد ٣٠ شخص في نفس اللحظة، وحدوده اليومية، ومساحة جوجل درايف بتاعته (الصور اللي بتتبعت عن طريقه بتتحفظ على مساحته). لحد ١٠. الصق لينك كل حساب مساعد (…/exec)، لينك في كل سطر.',
   sv_save:'حفظ', sv_check:'افحص كل السيرفرات', sv_main:'الأساسي (المالك — بيشغّل المهمة كل دقيقة وبوت التليجرام)', sv_helper:'مساعد', sv_ver:'النسخة', sv_old:'نسخة أقدم — مش هيتستخدم لحد ما يتحدّث', sv_acc:'يوصل لـ', sv_sheet:'شيت الطوارئ', sv_photos:'فولدر الصور', sv_join:'فولدر الانضمام', sv_ward:'شيت الأقسام', sv_onlyGh:'افتح التطبيق المتسطب عشان تفحص السيرفرات.', sv_space:'درايف', sv_trip:'الذهاب والعودة',
-  ERR_SERVER_URL:'فيه لينك مش لينك تطبيق ويب (https://script.google.com/…/exec).', ERR_SERVER_MAX:'٥ سيرفرات مساعدة بالكتير.', ERR_DRIVE_ACCESS:'حساب جوجل بتاع السيرفر ده مالوش صلاحية على فولدرات المستشفى — المالك لازم يشاركها معاه.' });
+  ERR_SERVER_URL:'فيه لينك مش لينك تطبيق ويب (https://script.google.com/…/exec).', ERR_SERVER_MAX:'١٠ سيرفرات مساعدة بالكتير.', ERR_DRIVE_ACCESS:'حساب جوجل بتاع السيرفر ده مالوش صلاحية على فولدرات المستشفى — المالك لازم يشاركها معاه.' });
 var _v57RenderAdmin = renderAdmin;
 renderAdmin = function(){
   _v57RenderAdmin.apply(this, arguments);
@@ -11173,6 +11178,40 @@ renderMe = function(){
         (g.group ? (g.group.link ? tgA(g.group.link, t('tg_grp')+' · '+g.group.title) : '<span class="hint">'+esc(t('tg_grp'))+': '+esc(t('tg_noLink'))+'</span>') : '')+'</div></div>'; }).join('') : '<div class="hint">'+esc(t('tg_none'))+'</div>');
   }).catch(function(){ c.remove(); });
 };
+
+
+/* ---------- v5.8 💾 backups (owner, Settings) ---------- */
+Object.assign(I18N.en, { bk_t:'Backups', bk_sub:'Every night (03:00) the ER and Inpatients data are saved as Excel files in Google Drive → "Trauma ER — Backups" / month / day. The last 14 days are kept, and the first of every month for ever. The photos are in "Trauma ER — Patients" (month / patient).',
+  bk_now:'💾 Back up now', bk_last:'Last backup', bk_none:'No backup yet.', bk_open:'Open the backups folder', bk_photos:'Open the photos folder', bk_off:'⚠ The nightly backup is not set — run setupSystem once in Apps Script.',
+  bk_pc:'On a desktop computer: install "Google Drive for desktop" (free, from Google), sign in with the owner’s account, and set the two folders above to "Available offline" — the computer keeps a copy of everything and updates it by itself. Keep that computer locked with a password: it has patient data.',
+  ERR_BACKUP_MAIN:'Back up from the main server (the owner’s), not a helper.' });
+Object.assign(I18N.ar, { bk_t:'النسخ الاحتياطي', bk_sub:'كل ليلة (٣ الفجر) بيانات الطوارئ والأقسام بتتحفظ ملفات إكسل في جوجل درايف ← "Trauma ER — Backups" / الشهر / اليوم. آخر ١٤ يوم بيفضلوا، وأول نسخة من كل شهر على طول. الصور في "Trauma ER — Patients" (الشهر / المريض).',
+  bk_now:'💾 اعمل نسخة دلوقتي', bk_last:'آخر نسخة', bk_none:'لسه مفيش نسخة.', bk_open:'افتح فولدر النسخ', bk_photos:'افتح فولدر الصور', bk_off:'⚠ النسخة الليلية مش متظبطة — شغّل setupSystem مرة في Apps Script.',
+  bk_pc:'على كمبيوتر مكتب: نزّل "Google Drive for desktop" (مجاني من جوجل)، ادخل بحساب المالك، وخلي الفولدرين دول "Available offline" — الكمبيوتر بيحتفظ بنسخة من كل حاجة وبيحدّثها لوحده. خلي الكمبيوتر ده بباسورد: عليه بيانات مرضى.',
+  ERR_BACKUP_MAIN:'اعمل النسخة من السيرفر الأساسي (بتاع المالك)، مش سيرفر مساعد.' });
+function bkPaint(r){
+  var el = $('#bkCard'); if (!el) return;
+  el.innerHTML = '<div class="sh"><span class="n">💾</span><span>'+esc(t('bk_t'))+'</span></div><div class="hint">'+esc(t('bk_sub'))+'</div>'+
+    (r && !r.nightly ? '<div class="alert red" style="margin-top:6px">'+esc(t('bk_off'))+'</div>' : '')+
+    '<div class="hint" style="margin-top:6px"><b>'+esc(t('bk_last'))+':</b> '+esc((r && r.last) || t('bk_none'))+'</div>'+
+    '<div class="btns" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="btn sm" style="width:auto" data-act="bkNow">'+esc(t('bk_now'))+'</button>'+
+    (r && r.root ? '<a class="btn ghost sm" style="width:auto" target="_blank" rel="noopener" href="'+esc(r.root)+'">'+esc(t('bk_open'))+'</a>' : '')+
+    (r && r.photos ? '<a class="btn ghost sm" style="width:auto" target="_blank" rel="noopener" href="'+esc(r.photos)+'">'+esc(t('bk_photos'))+'</a>' : '')+'</div>'+
+    (r && r.list && r.list.length ? '<div style="margin-top:8px">'+r.list.slice(0, 10).map(function(d){ return '<div class="hint">📁 <a target="_blank" rel="noopener" href="'+esc(d.url)+'">'+esc(d.day)+'</a> · '+d.files.map(function(f){ return '<a target="_blank" rel="noopener" href="'+esc(f.url)+'">'+esc(f.name)+'</a> ('+f.kb+' KB)'; }).join(' · ')+'</div>'; }).join('')+'</div>' : '')+
+    '<div class="hint" style="margin-top:8px">🖥 '+esc(t('bk_pc'))+'</div>';
+}
+var _v58RenderAdmin = renderAdmin;
+renderAdmin = function(){
+  _v58RenderAdmin.apply(this, arguments);
+  var host = $('#admBody'); if (!host || !S.adm || !S.adm.me || S.adm.me.role !== 'Owner' || $('#bkCard')) return;
+  var el = document.createElement('div'); el.className = 'card'; el.id = 'bkCard'; host.appendChild(el); el.classList.toggle('hide', S.admTab !== 'set'); bkPaint(null);
+  if (S.admTab === 'set') apiQuiet('apiBackups', A()).then(function(r){ if (r && r.ok) bkPaint(r); });
+};
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('[data-act="bkNow"]'); if (!a) return;
+  a.disabled = true; a.textContent = '⏳';
+  api('apiBackupNow', A()).then(function(r){ if (!r || !r.ok) { toast(t((r && r.code) || 'ERR_NET'), 'err'); bkPaint(null); return; } toast('💾 ✓'); bkPaint(r); }).catch(function(){ bkPaint(null); });
+});
 
 /* V4-END */
 /* =====================================================================
