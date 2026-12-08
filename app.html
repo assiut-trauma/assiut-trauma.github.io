@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '5.5';
+<script>var GH_V = '5.6';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -2675,6 +2675,7 @@ function api(fn){
         busy(false);
         var m = (e && e.message) || String(e);
         if (/^AUTH:/.test(m) || /AUTH:/.test(m)) { authFail(m.replace(/.*AUTH:/,'')); rej({auth:true}); return; }
+        if (/too many|simultaneous|invoked too many|try again later/i.test(m)) { rej(e); return; }   // v5.6: busy — retried quietly (r_speed50)
         var key = m.replace(/^(Exception|Error):\s*/,'').trim();
         if (I18N.en[key]) { toast(t(key), 'err'); rej(e); return; }
         toast(t('ERR_NET')+' ('+m.slice(0,120)+')', 'err'); rej(e);
@@ -6745,6 +6746,10 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
 
 
 
+
+
+
+
 /* V4-START (generated from v4/*.js — edit those files) */
 /* =====================================================================
    v4.0 — SIGN-IN RULES · AHWAL DESK · TEST COPY  (server: Rules.gs)
@@ -7563,7 +7568,7 @@ function camConfirm(img, sh){
 }
 function camUse(full){
   var sh = CAM.plan[CAM.i], img = CAM.img, r = full ? { x:0, y:0, w:img.naturalWidth, h:img.naturalHeight } : CAM.r;
-  var max = sh.kind==='clinical' ? 2048 : 2400, q = sh.kind==='clinical' ? 0.85 : 0.9;
+  var ps = typeof photoSize === 'function' ? photoSize(sh.kind) : [sh.kind==='clinical' ? 2048 : 2400, sh.kind==='clinical' ? 0.85 : 0.9], max = ps[0], q = ps[1];
   var data = cropToJpeg(img, r, max, q), thumb = cropToJpeg(img, r, 160, 0.7);
   upqPush({ id:CAM.id, kind:sh.kind, caption:sh.caption, dx:sh.dx||'', data:data, thumb:thumb, short:sh.label, st:'wait', replaces:sh.replaces||'' });
   CAM.i++; camDraw();
@@ -10086,9 +10091,9 @@ var _smClose = closeModal; closeModal = function(){ if (SC) scanStop(); return _
   '.sp8 table{width:100%;border-collapse:collapse;font-size:14px}.sp8 td{padding:6px 8px;border-top:1px solid var(--line)}.sp8 td.ms{text-align:end;font-variant-numeric:tabular-nums;font-weight:700}',
   '.sp8 .bar{height:8px;border-radius:4px;background:var(--acc)}.sp8 .slow{color:var(--err)}'
 ].join('\n'); document.head.appendChild(st); })();
-Object.assign(I18N.en, { ld_fail:'Couldn’t load — the hospital server didn’t answer.', ld_retry:'↻ Try again',
+Object.assign(I18N.en, { ERR_BUSY:'The hospital server is very busy right now — try again in a minute.', ld_fail:'Couldn’t load — the hospital server didn’t answer.', ld_retry:'↻ Try again',
   sp_t:'⚡ Speed check', sp_sub:'How long each part takes on Google’s servers right now, and the round trip from this device.', sp_run:'Run the speed check', sp_trip:'Round trip from this device', sp_total:'Server total', sp_tick:'Background job (every minute)', sp_tickMin:'Background time used today (Gmail limit 90 min · Workspace 6 h)', sp_drive:'Google Drive used (photos)', sp_on:'running', sp_off:'NOT running — run setupSystem once in Apps Script' });
-Object.assign(I18N.ar, { ld_fail:'ماتحمّلش — سيرفر المستشفى مردّش.', ld_retry:'↻ حاول تاني',
+Object.assign(I18N.ar, { ERR_BUSY:'سيرفر المستشفى عليه ضغط دلوقتي — جرّب كمان دقيقة.', ld_fail:'ماتحمّلش — سيرفر المستشفى مردّش.', ld_retry:'↻ حاول تاني',
   sp_t:'⚡ فحص السرعة', sp_sub:'كل جزء بياخد قد إيه على سيرفرات جوجل دلوقتي، والوقت من الجهاز ده ورجوعه.', sp_run:'شغّل فحص السرعة', sp_trip:'الذهاب والعودة من الجهاز ده', sp_total:'إجمالي السيرفر', sp_tick:'المهمة الخلفية (كل دقيقة)', sp_tickMin:'وقت المهمة الخلفية النهارده (جيميل ٩٠ د · ووركسبيس ٦ س)', sp_drive:'مساحة جوجل درايف (الصور)', sp_on:'شغالة', sp_off:'مش شغالة — شغّل setupSystem مرة واحدة من Apps Script' });
 
 /* ---------- never an endless skeleton ---------- */
@@ -10100,9 +10105,20 @@ function ldFail(view){
   sk.outerHTML = '<div class="ld8"><p>⚠ '+esc(t('ld_fail'))+'</p><button class="btn" data-act="ldRetry">'+esc(t('ld_retry'))+'</button></div>';
 }
 var _v50Api = api;
+/* v5.6: when Google says the server is busy ("too many scripts running at the same time" — the limit is 30 at once),
+   the call never started, so it is safe to send it again: up to 3 more times, after 1–6 s at random so phones don't all retry together */
+var BUSY_RE = /too many|simultaneous|invoked too many|try again later|rate limit|\b429\b/i;
+function busyRetry(go, n){
+  return go().catch(function(e){
+    var m = String((e && e.message) || e || '');
+    if (!BUSY_RE.test(m)) throw e;
+    if (n >= 3) { try { toast(t('ERR_BUSY'), 'err'); } catch (x) {} throw e; }
+    return new Promise(function(res){ setTimeout(res, 1000 + Math.random() * 2000 * (n + 1)); }).then(function(){ return busyRetry(go, n + 1); });
+  });
+}
 api = function(fn){
   var args = arguments, view = LD_FN[fn], tries = 0;
-  var go = function(){ return _v50Api.apply(null, args); };
+  var go = function(){ return busyRetry(function(){ return _v50Api.apply(null, args); }, 0); };
   if (!view) return go();
   return go().catch(function(e){
     if (tries++ === 0) return new Promise(function(res){ setTimeout(res, 1500); }).then(go);   // one quiet retry
@@ -11017,6 +11033,37 @@ api = function(fn){
   });
 };
 document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-act="signout"]')) { PHOTO_MEM = {}; PHOTO_KEYS = []; } }, true);
+
+/* ---------- v5.6 📷 photo size: three levels, chosen separately for clinical photos and for X-rays / papers (owner, Settings) ---------- */
+var PH_LV = { clinical: { saver:[1280,0.75,150], balanced:[1600,0.8,250], high:[2048,0.85,500] },
+              xray:     { saver:[1600,0.8,200],  balanced:[2000,0.85,350], high:[2400,0.9,700] } };
+function photoSize(kind){
+  var k = kind === 'clinical' ? 'clinical' : 'xray', lv = (S.home && S.home.photo && S.home.photo[k]) || 'balanced';
+  var v = PH_LV[k][lv] || PH_LV[k].balanced; return [v[0], v[1]];
+}
+Object.assign(I18N.en, { ps_t:'📷 Photo size', ps_sub:'Smaller photos load faster on weak internet and use less Google Drive space. Sizes are approximate; "a year" = 1,000 photos a day.',
+  ps_clinical:'Patient photos (wounds, clinical)', ps_xray:'X-rays and papers', ps_saver:'💾 Saver', ps_balanced:'⚖ Balanced', ps_high:'🔍 High detail', ps_px:'{p} px · ≈{k} KB · ≈{g} GB a year' });
+Object.assign(I18N.ar, { ps_t:'📷 حجم الصور', ps_sub:'الصور الأصغر بتفتح أسرع على النت الضعيف وبتاخد مساحة أقل في جوجل درايف. الأحجام تقريبية؛ "السنة" = ١٠٠٠ صورة في اليوم.',
+  ps_clinical:'صور المرضى (الجروح، الإكلينيكي)', ps_xray:'الأشعة والورق', ps_saver:'💾 توفير', ps_balanced:'⚖ متوازن', ps_high:'🔍 أعلى تفاصيل', ps_px:'{p} بكسل · ≈{k} ك.ب · ≈{g} ج.ب في السنة' });
+function psRow(kind){
+  var cur = (S.home && S.home.photo && S.home.photo[kind]) || 'balanced';
+  return '<div style="margin-top:10px"><b>'+esc(t('ps_'+kind))+'</b><div class="cq" style="display:flex;flex-direction:column;gap:6px;margin-top:6px">'+['saver','balanced','high'].map(function(lv){
+    var v = PH_LV[kind][lv];
+    return '<button type="button" class="btn '+(cur===lv?'':'ghost ')+'sm" style="text-align:start;justify-content:flex-start" data-psl="'+kind+'|'+lv+'">'+(cur===lv?'✓ ':'')+esc(t('ps_'+lv))+' <small style="opacity:.8;margin-inline-start:6px">'+esc(t('ps_px', { p:v[0], k:v[2], g:Math.round(v[2]*365000/1048576) }))+'</small></button>'; }).join('')+'</div></div>';
+}
+function psPaint(){ var el = $('#psCard'); if (el) el.innerHTML = '<div class="sh"><span class="n">📷</span><span>'+esc(t('ps_t').replace(/^📷 /,''))+'</span></div><div class="hint">'+esc(t('ps_sub'))+'</div>'+psRow('clinical')+psRow('xray'); }
+var _v56RenderAdmin = renderAdmin;
+renderAdmin = function(){
+  _v56RenderAdmin.apply(this, arguments);
+  var host = $('#admBody'); if (!host || !S.adm || !S.adm.me || S.adm.me.role !== 'Owner' || $('#psCard')) return;
+  var el = document.createElement('div'); el.className = 'card'; el.id = 'psCard';
+  host.appendChild(el); psPaint(); el.classList.toggle('hide', S.admTab !== 'set');
+};
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-psl]'); if (!b) return;
+  var a = b.getAttribute('data-psl').split('|'); b.disabled = true;
+  api('apiPhotoLevelSet', A(), a[0], a[1]).then(function(r){ b.disabled = false; if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); if (S.home) S.home.photo = r.levels; psPaint(); toast('✓'); }).catch(function(){ b.disabled = false; });
+});
 
 /* V4-END */
 /* =====================================================================
