@@ -221,6 +221,7 @@ function openApp(){
   var f = $('#f');
   /* v5.1 ⚡ FAST: the screens come from this site (kept on the phone) and only the data from the hospital server.
      To go back to the old way for any reason: in config.js write  FAST: false  */
+  try { if (!localStorage.getItem('tdy.v68')) { localStorage.removeItem('tdy.old'); localStorage.setItem('tdy.v68', '1'); } } catch(e){}   // v6.8: a version difference no longer sends the phones to the slow page
   var oldAt = 0; try { oldAt = +localStorage.getItem('tdy.old') || 0; } catch(e){}
   var fast = TDY.FAST !== false && !oldAt;   // v5.2: server and screens are not the same version → the usual Google page until they are
   if (oldAt && TDY.FAST !== false) {           // was the server updated since? ask it quietly → the fast way from the next opening

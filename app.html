@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '6.7';
+<script>var GH_V = '6.8';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -46,22 +46,35 @@
   window.ghCallAt = function(u, fn, args){ return new Promise(function(res, rej){ call(fn, args || [], res, rej, u); }); };
   window.ghServers = function(){ return srvAll().map(function(u){ return { u: u, s: SRV[u] || {}, use: srvUsable(u), main: u === URLX }; }); };
   var SLOW = { apiUpload:120000, apiMediaAdd:180000, apiDxUpload:180000, apiRegister:30000, apiPcFile:180000 };   // v6.5: a registration that hangs is retried after 30 s (it is saved once anyway)
+  /* v6.8 ⚡ the speed meter: every call is timed here (how long the person waited · how long the server worked) */
+  var SPD = window.__SPD = window.__SPD || {};
+  function rec(fn, ms, srv, bad){
+    var a = SPD[fn] || (SPD[fn] = { n: 0, sum: 0, max: 0, srv: 0, srvN: 0, slow: 0, to: 0, fail: 0 });
+    a.n++; a.sum += ms; if (ms > a.max) a.max = ms; if (ms > 5000) a.slow++;
+    if (srv != null && isFinite(+srv)) { a.srv += +srv; a.srvN++; }
+    if (bad === 'to') a.to++; else if (bad) a.fail++;
+  }
+  function takeRid(){ var r = window.__RID || ''; window.__RID = ''; return r; }
   function call(fn, args, ok, fail){
+    var t0 = Date.now(), rid = arguments[5] != null ? arguments[5] : takeRid();
+    var ok0 = ok, fail0 = fail;
+    ok = function(x, ms){ rec(fn, Date.now() - t0, ms); ok0 && ok0(x); };
+    fail = function(e, ms){ rec(fn, Date.now() - t0, ms, /Timed out/.test(String(e && e.message)) ? 'to' : 'fail'); fail0 && fail0(e); };
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var tm = setTimeout(function(){ try { ctl && ctl.abort(); } catch(e){} }, SLOW[fn] || (/Upload|Media|Photo|Xray/i.test(fn) ? 180000 : 60000));
     var body;
-    try { body = JSON.stringify({ fn: fn, args: args }); } catch (e) { fail && fail(new Error(String(e))); return; }
+    try { body = JSON.stringify(rid ? { fn: fn, args: args, rid: rid } : { fn: fn, args: args }); } catch (e) { fail && fail(new Error(String(e))); return; }
     var url = arguments[4] || pick(fn);
     fetch(url, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function(r){ return r.text(); })
       .then(function(tx){
         clearTimeout(tm);
-        var j; if (url !== URLX && (!tx || tx.charAt(0) === '<')) { markBusy(url); return call(fn, args, ok, fail, URLX); }   // a helper not ready → the main server
+        var j; if (url !== URLX && (!tx || tx.charAt(0) === '<')) { markBusy(url); return call(fn, args, ok0, fail0, URLX, rid); }   // a helper not ready → the main server
         try { j = tx ? JSON.parse(tx) : { r: null }; } catch (e) { var er = new Error('The hospital server is still the old version (paste the new .gs files) — opening the usual way'); er.oldServer = true; oldServer(); throw er; }
-        if (j && j.__e != null) { if (BUSY.test(String(j.__e))) markBusy(url); fail && fail(new Error(String(j.__e))); return; }
-        ok && ok(j ? (j.r === undefined ? null : j.r) : null);
+        if (j && j.__e != null) { if (BUSY.test(String(j.__e))) markBusy(url); fail(new Error(String(j.__e)), j.ms); return; }
+        ok(j ? (j.r === undefined ? null : j.r) : null, j && j.ms);
       })
-      .catch(function(e){ clearTimeout(tm); if (url !== URLX) markBusy(url); fail && fail(e && e.name === 'AbortError' ? new Error('Timed out') : (e instanceof Error ? e : new Error(String(e)))); });
+      .catch(function(e){ clearTimeout(tm); if (url !== URLX) markBusy(url); fail(e && e.name === 'AbortError' ? new Error('Timed out') : (e instanceof Error ? e : new Error(String(e)))); });
   }
   /* the server has not been updated yet (it answers with a page, not data) → the installed app opens the usual way for now */
   var told = false;
@@ -71,8 +84,9 @@
   var Q = [], QT = 0, SOLO = /Upload|Media|Photo|Xray|Image|Doc(Add|Save)|^apiStats$|^apiAdminData$|^apiPerf$|^apiResearch|^apiExport|^apiExpertise$|^apiDxGet$|^apiPatientFile$|^apiA4Report$|^apiRegister$/;   // v6.3: heavy reads travel alone (a slow one no longer holds the others)
   function batchMax(){ try { return +(JSON.parse(localStorage.getItem('ter.boot') || '{}').batch) || 0; } catch (e) { return 0; } }
   function send(fn, args, ok, fail){
-    if (SOLO.test(fn) || batchMax() < 2) return call(fn, args, ok, fail);
-    Q.push({ fn: fn, args: args, ok: ok, fail: fail });
+    var rid = takeRid();
+    if (SOLO.test(fn) || batchMax() < 2) return call(fn, args, ok, fail, undefined, rid);
+    Q.push({ fn: fn, args: args, ok: ok, fail: fail, rid: rid });
     if (!QT) QT = setTimeout(flush, 30);
   }
   function flush(){
@@ -81,10 +95,11 @@
     for (var i = 0; i < all.length; i += max) group(all.slice(i, i + max));
   }
   function group(g){
-    if (g.length === 1) return call(g[0].fn, g[0].args, g[0].ok, g[0].fail);
+    if (g.length === 1) return call(g[0].fn, g[0].args, g[0].ok, g[0].fail, undefined, g[0].rid);
+    var t0 = Date.now();
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var tm = setTimeout(function(){ try { ctl && ctl.abort(); } catch(e){} }, 70000), body;
-    try { body = JSON.stringify({ batch: g.map(function(x){ return { fn: x.fn, args: x.args }; }) }); } catch (e) { g.forEach(function(x){ call(x.fn, x.args, x.ok, x.fail); }); return; }
+    try { body = JSON.stringify({ batch: g.map(function(x){ return x.rid ? { fn: x.fn, args: x.args, rid: x.rid } : { fn: x.fn, args: x.args }; }) }); } catch (e) { g.forEach(function(x){ call(x.fn, x.args, x.ok, x.fail, undefined, x.rid); }); return; }
     var url = pick(g[0].fn);
     fetch(url, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function(r){ return r.text(); })
@@ -93,11 +108,12 @@
         var j = null; try { j = JSON.parse(tx); } catch (e) {}
         if (url !== URLX && !j) { markBusy(url); g.forEach(function(x){ call(x.fn, x.args, x.ok, x.fail, URLX); }); return; }   // a helper not ready → the main server
         if (!j || !Array.isArray(j.b)) { g.forEach(function(x){ call(x.fn, x.args, x.ok, x.fail); }); return; }   // the server can't batch → one by one
-        g.forEach(function(x, i){ var a = j.b[i] || {}; if (a.__e != null) { if (BUSY.test(String(a.__e))) markBusy(url); x.fail && x.fail(new Error(String(a.__e))); } else { x.ok && x.ok(a.r === undefined ? null : a.r); } });
+        var tt = Date.now() - t0;
+        g.forEach(function(x, i){ var a = j.b[i] || {}; if (a.__e != null) { rec(x.fn, tt, a.ms, 'fail'); if (BUSY.test(String(a.__e))) markBusy(url); x.fail && x.fail(new Error(String(a.__e))); } else { rec(x.fn, tt, a.ms); x.ok && x.ok(a.r === undefined ? null : a.r); } });
       })
-      .catch(function(e){ clearTimeout(tm); var er = e && e.name === 'AbortError' ? new Error('Timed out') : (e instanceof Error ? e : new Error(String(e))); g.forEach(function(x){ x.fail && x.fail(er); }); });
+      .catch(function(e){ clearTimeout(tm); var er = e && e.name === 'AbortError' ? new Error('Timed out') : (e instanceof Error ? e : new Error(String(e))); var tt = Date.now() - t0; g.forEach(function(x){ rec(x.fn, tt, null, er.message === 'Timed out' ? 'to' : 'fail'); x.fail && x.fail(er); }); });
   }
-  window.ghOld = function(){ oldServer(); };
+  window.ghOld = function(sv){ window.GH_SRV_OLD = sv || true; try { window.dispatchEvent(new Event('gh-srv-old')); } catch (e) {} };   // v6.8: different versions → STAY fast (only new parts wait for the deploy)
   function runner(ok, fail, uo){
     return new Proxy({}, { get: function(_, k){
       if (k === 'withSuccessHandler') return function(f){ return runner(f, fail, uo); };
@@ -2704,6 +2720,8 @@ function busy(on){ S.busy += on?1:-1; if(S.busy<0) S.busy=0; $('#busy').classLis
 var API_WRITE = /Save|Set|Add|Del|Remove|Register|Upload|Mark|Order|Ask|Decide|Post|Book|Toggle|Start|End|Send|Printed|Change|Edit|Update|Create|Approve|Reject|Cancel|Move|Transfer|Accept|Report|Login|Join|Signup|Media|Photo|Duty|Done|Call|Pass|Logout|Note|Assign/;
 function api(fn){
   var args = Array.prototype.slice.call(arguments, 1), second = !!window.__netRetry;   // v6.3: a reading call that times out is sent once more, quietly
+  var wq = typeof wqWants === 'function' && wqWants(fn);                                  // v6.8: a change → an id (done once) + the phone's outbox
+  if (wq && typeof wqSend === 'function') return wqSend(fn, args);
   busy(true);
   return new Promise(function(res, rej){
     var r = google.script.run.withSuccessHandler(function(x){ busy(false); res(x); })
@@ -6666,6 +6684,14 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
   ml_cName:'الاسم · السن', ml_cComorb:'الأمراض المزمنة', ml_cTodo:'المطلوب', ml_cLabs:'التحاليل', ml_cCodes:'الأشعة · رقم الطوارئ',
   ld_t:'المستشفى دلوقتي', ft_upd:'آخر تحديث', ld_stats:'الإحصائيات والرسوم', ld_sub:'ابحث عن أي مريض — الطوارئ والأدوار — من المربع تحت. عرض فقط.', ld_ward:'في الأدوار', ld_er:'سجلات الطوارئ',
   st_byHour:'الوصول حسب ساعة اليوم', st_resp:'سرعة كشف كل تخصص (متوسط الدقائق من النداء للكشف)', st_byMot:'طريقة الإصابة', r_Leader:'إدارة', lgAdm:'أدمن / إدارة' });
+
+
+
+
+
+
+
+
 
 
 
@@ -13389,46 +13415,46 @@ Object.assign(I18N.en, {
   rg_qBar:'⏳ {n} registration(s) waiting on this phone — sending by itself', rg_qNeed:'⚠ A registration needs you — tap', rg_qSent:'✓ Sent: {s} (it was waiting on this phone)',
   ERR_COMORB:'Comorbidities: choose at least one, or "None".', secComorb:'Comorbidities', comorbReq:'Must be answered — tap "None" if he has none.',
   sg_t:'💡 Suggested from what you wrote — tap to add:', sg_from:'“{w}”',
-  cd_t:'“{w}” is a DIAGNOSIS, not a complaint. Is it sure, or a suspicion?', cd_x:'✓ Sure — he has an X-ray', cd_r:'✓ Sure — came with a referral', cd_s:'? A suspicion',
-  cd_sH:'Moved to “Suspicion”. Now write what he complains of (pain, swelling, cannot walk…).', ERR_CC_DX:'A diagnosis is written as a complaint — answer: sure or a suspicion?',
+  ccd_t:'“{w}” is a DIAGNOSIS, not a complaint. Is it sure, or a suspicion?', ccd_x:'✓ Sure — he has an X-ray', ccd_r:'✓ Sure — came with a referral', ccd_s:'? A suspicion',
+  ccd_sH:'Moved to “Suspicion”. Now write what he complains of (pain, swelling, cannot walk…).', ERR_CC_DX:'A diagnosis is written as a complaint — answer: sure or a suspicion?',
   ds_q:'How is it known?', ds_x:'🩻 Has an X-ray', ds_r:'📄 Came with a referral', ERR_DX_SRC:'The diagnosis is sure — tap: has an X-ray, or came with a referral.',
   ug_tap2:'👆 Not confirmed yet — tap the highlighted button (or choose another).',
   nv_er:'ER', nv_now:'Now', pt_new:'🔄 New details — tap to show',
-  ph_show:'📞 Show number', ph_hiddenH:'Numbers are hidden — every view is recorded.',
-  pr_t:'Where photos are kept', pr_sub:'For each kind of upload. Telegram = one PRIVATE channel (the bot is admin; type /archive in it).',
-  pr_img:'X-rays · CT · MRI · ultrasound · post-op films', pr_clin:'Clinical & wound photos · dressings', pr_paper:'Labs & papers (fitness, serology, replies…)',
-  pr_drive:'Google Drive (as now)', pr_both:'Drive + copy in Telegram', pr_tg:'Telegram only (no Drive)',
-  pr_chat:'Telegram archive', pr_chatNone:'Not linked yet: make a private channel, add the bot as admin, type /archive in it.', pr_chatOk:'Linked: {t}',
-  pr_pc:'🖥 Download to the hospital PC (manager\'s office)', pr_pcS:'A small script on that PC fetches new files every 10 minutes into: folder \\ month \\ patient \\.',
-  pr_folder:'Folder on that PC', pr_key:'⬇ Make the PC script (new key)', pr_keyQ:'Make a NEW key? The old PC script stops working.', pr_keyDone:'Downloaded. Copy it to the hospital PC and double-click it once (it then runs every 10 minutes by itself). It holds the PC key — keep it only on that PC.',
-  pr_last:'Last time the PC asked: {t}', pr_never:'The PC has not asked yet.',
-  pr_del:'Delete the Drive copy after the PC has it', pr_delS:'Only once the Telegram archive has it too (so the app can still show it).', pr_days:'after',
-  pr_stats:'{f} files · {mb} MB · {tg} in Telegram · {pc} on the PC · {g} no longer in Drive', ERR_PR_CHAT:'Link the Telegram archive first (type /archive in the private channel).',
+  phv_show:'📞 Show number', phv_hiddenH:'Numbers are hidden — every view is recorded.',
+  prt_t:'Where photos are kept', prt_sub:'For each kind of upload. Telegram = one PRIVATE channel (the bot is admin; type /archive in it).',
+  prt_img:'X-rays · CT · MRI · ultrasound · post-op films', prt_clin:'Clinical & wound photos · dressings', prt_paper:'Labs & papers (fitness, serology, replies…)',
+  prt_drive:'Google Drive (as now)', prt_both:'Drive + copy in Telegram', prt_tg:'Telegram only (no Drive)',
+  prt_chat:'Telegram archive', prt_chatNone:'Not linked yet: make a private channel, add the bot as admin, type /archive in it.', prt_chatOk:'Linked: {t}',
+  prt_pc:'🖥 Download to the hospital PC (manager\'s office)', prt_pcS:'A small script on that PC fetches new files every 10 minutes into: folder \\ month \\ patient \\.',
+  prt_folder:'Folder on that PC', prt_key:'⬇ Make the PC script (new key)', prt_keyQ:'Make a NEW key? The old PC script stops working.', prt_keyDone:'Downloaded. Copy it to the hospital PC and double-click it once (it then runs every 10 minutes by itself). It holds the PC key — keep it only on that PC.',
+  prt_last:'Last time the PC asked: {t}', prt_never:'The PC has not asked yet.',
+  prt_del:'Delete the Drive copy after the PC has it', prt_delS:'Only once the Telegram archive has it too (so the app can still show it).', prt_days:'after',
+  prt_stats:'{f} files · {mb} MB · {tg} in Telegram · {pc} on the PC · {g} no longer in Drive', ERR_PR_CHAT:'Link the Telegram archive first (type /archive in the private channel).',
   ERR_ON_PC:'This file is kept on the hospital PC only.', ERR_PC_KEY:'Wrong PC key.', ERR_PC_OFF:'PC download is off.',
-  ph_t:'Mobile numbers in the app', ph_on:'Hide numbers — show on tap (recorded)', ph_onS:'Off = everyone sees them as now. On = "📞 Show number"; you see who looked.', ph_list:'Who looked (newest first)', ph_none:'Nobody yet.'
+  phv_t:'Mobile numbers in the app', phv_on:'Hide numbers — show on tap (recorded)', phv_onS:'Off = everyone sees them as now. On = "📞 Show number"; you see who looked.', phv_list:'Who looked (newest first)', phv_none:'Nobody yet.'
 });
 Object.assign(I18N.ar, {
   rg_try:'بيتسجل… (محاولة {n} من 3 — النت بطيء)', rg_qT:'📥 اتحفظ على الموبايل ده', rg_qS:'النت وحش، فالتسجيل ده مستني على الموبايل ده وهيتبعت لوحده أول ما النت يرجع. ما تسجلوش تاني. تقدر تكمل شغلك.',
   rg_qBar:'⏳ {n} تسجيل مستني على الموبايل — هيتبعت لوحده', rg_qNeed:'⚠ تسجيل محتاجك — دوس', rg_qSent:'✓ اتبعت: {s} (كان مستني على الموبايل)',
   ERR_COMORB:'الأمراض المزمنة: اختار واحد على الأقل، أو "لا يوجد".', secComorb:'الأمراض المزمنة', comorbReq:'لازم تجاوب — دوس "لا يوجد" لو مفيش.',
   sg_t:'💡 مقترح من اللي كتبته — دوس عشان تضيف:', sg_from:'“{w}”',
-  cd_t:'“{w}” ده تشخيص مش شكوى. هو أكيد ولا اشتباه؟', cd_x:'✓ أكيد — معاه أشعة', cd_r:'✓ أكيد — جاي بتحويل', cd_s:'? اشتباه',
-  cd_sH:'اتنقل لـ "الاشتباه". اكتب بقى هو بيشتكي من إيه (ألم، ورم، مش قادر يمشي…).', ERR_CC_DX:'فيه تشخيص مكتوب كشكوى — جاوب: أكيد ولا اشتباه؟',
+  ccd_t:'“{w}” ده تشخيص مش شكوى. هو أكيد ولا اشتباه؟', ccd_x:'✓ أكيد — معاه أشعة', ccd_r:'✓ أكيد — جاي بتحويل', ccd_s:'? اشتباه',
+  ccd_sH:'اتنقل لـ "الاشتباه". اكتب بقى هو بيشتكي من إيه (ألم، ورم، مش قادر يمشي…).', ERR_CC_DX:'فيه تشخيص مكتوب كشكوى — جاوب: أكيد ولا اشتباه؟',
   ds_q:'عرفت منين؟', ds_x:'🩻 معاه أشعة', ds_r:'📄 جاي بتحويل', ERR_DX_SRC:'التشخيص أكيد — دوس: معاه أشعة، ولا جاي بتحويل.',
   ug_tap2:'👆 لسه ما اتأكدش — دوس على الزرار المعلَّم (أو اختار غيره).',
   nv_er:'الطوارئ', nv_now:'دلوقتي', pt_new:'🔄 فيه بيانات جديدة — دوس تشوفها',
-  ph_show:'📞 اظهر الرقم', ph_hiddenH:'الأرقام مخفية — كل مرة حد يشوفها بتتسجل.',
-  pr_t:'الصور بتتحفظ فين', pr_sub:'لكل نوع رفع. تليجرام = قناة واحدة خاصة (البوت أدمن فيها؛ اكتب /archive فيها).',
-  pr_img:'أشعة عادية · مقطعية · رنين · سونار · أشعة بعد العملية', pr_clin:'صور إكلينيكية وجروح · غيارات', pr_paper:'تحاليل وأوراق (لياقة، فيروسات، ردود…)',
-  pr_drive:'جوجل درايف (زي دلوقتي)', pr_both:'درايف + نسخة في تليجرام', pr_tg:'تليجرام بس (من غير درايف)',
-  pr_chat:'أرشيف تليجرام', pr_chatNone:'لسه مش متوصل: اعمل قناة خاصة، ضيف البوت أدمن، اكتب /archive فيها.', pr_chatOk:'متوصل: {t}',
-  pr_pc:'🖥 تنزيل على كمبيوتر المستشفى (مكتب المدير)', pr_pcS:'سكريبت صغير على الكمبيوتر ده بيجيب الملفات الجديدة كل 10 دقايق في: الفولدر \\ الشهر \\ المريض \\.',
-  pr_folder:'الفولدر على الكمبيوتر ده', pr_key:'⬇ اعمل سكريبت الكمبيوتر (مفتاح جديد)', pr_keyQ:'نعمل مفتاح جديد؟ السكريبت القديم هيبطل يشتغل.', pr_keyDone:'اتنزل. انقله لكمبيوتر المستشفى ودوس عليه دبل كليك مرة واحدة (بعد كده بيشتغل لوحده كل 10 دقايق). فيه مفتاح الكمبيوتر — خليه على الكمبيوتر ده بس.',
-  pr_last:'آخر مرة الكمبيوتر سأل: {t}', pr_never:'الكمبيوتر لسه ما سألش.',
-  pr_del:'امسح نسخة الدرايف بعد ما الكمبيوتر ياخدها', pr_delS:'بس لما أرشيف تليجرام ياخدها كمان (عشان التطبيق يفضل يعرضها).', pr_days:'بعد',
-  pr_stats:'{f} ملف · {mb} ميجا · {tg} في تليجرام · {pc} على الكمبيوتر · {g} مش في الدرايف', ERR_PR_CHAT:'وصّل أرشيف تليجرام الأول (اكتب /archive في القناة الخاصة).',
+  phv_show:'📞 اظهر الرقم', phv_hiddenH:'الأرقام مخفية — كل مرة حد يشوفها بتتسجل.',
+  prt_t:'الصور بتتحفظ فين', prt_sub:'لكل نوع رفع. تليجرام = قناة واحدة خاصة (البوت أدمن فيها؛ اكتب /archive فيها).',
+  prt_img:'أشعة عادية · مقطعية · رنين · سونار · أشعة بعد العملية', prt_clin:'صور إكلينيكية وجروح · غيارات', prt_paper:'تحاليل وأوراق (لياقة، فيروسات، ردود…)',
+  prt_drive:'جوجل درايف (زي دلوقتي)', prt_both:'درايف + نسخة في تليجرام', prt_tg:'تليجرام بس (من غير درايف)',
+  prt_chat:'أرشيف تليجرام', prt_chatNone:'لسه مش متوصل: اعمل قناة خاصة، ضيف البوت أدمن، اكتب /archive فيها.', prt_chatOk:'متوصل: {t}',
+  prt_pc:'🖥 تنزيل على كمبيوتر المستشفى (مكتب المدير)', prt_pcS:'سكريبت صغير على الكمبيوتر ده بيجيب الملفات الجديدة كل 10 دقايق في: الفولدر \\ الشهر \\ المريض \\.',
+  prt_folder:'الفولدر على الكمبيوتر ده', prt_key:'⬇ اعمل سكريبت الكمبيوتر (مفتاح جديد)', prt_keyQ:'نعمل مفتاح جديد؟ السكريبت القديم هيبطل يشتغل.', prt_keyDone:'اتنزل. انقله لكمبيوتر المستشفى ودوس عليه دبل كليك مرة واحدة (بعد كده بيشتغل لوحده كل 10 دقايق). فيه مفتاح الكمبيوتر — خليه على الكمبيوتر ده بس.',
+  prt_last:'آخر مرة الكمبيوتر سأل: {t}', prt_never:'الكمبيوتر لسه ما سألش.',
+  prt_del:'امسح نسخة الدرايف بعد ما الكمبيوتر ياخدها', prt_delS:'بس لما أرشيف تليجرام ياخدها كمان (عشان التطبيق يفضل يعرضها).', prt_days:'بعد',
+  prt_stats:'{f} ملف · {mb} ميجا · {tg} في تليجرام · {pc} على الكمبيوتر · {g} مش في الدرايف', ERR_PR_CHAT:'وصّل أرشيف تليجرام الأول (اكتب /archive في القناة الخاصة).',
   ERR_ON_PC:'الملف ده محفوظ على كمبيوتر المستشفى بس.', ERR_PC_KEY:'مفتاح الكمبيوتر غلط.', ERR_PC_OFF:'التنزيل على الكمبيوتر مقفول.',
-  ph_t:'أرقام الموبايل في التطبيق', ph_on:'اخفي الأرقام — تظهر بالضغط (بيتسجل)', ph_onS:'مقفول = الكل يشوفها زي دلوقتي. مفتوح = "📞 اظهر الرقم" وإنت تشوف مين شافها.', ph_list:'مين شاف (الأحدث الأول)', ph_none:'محدش لسه.'
+  phv_t:'أرقام الموبايل في التطبيق', phv_on:'اخفي الأرقام — تظهر بالضغط (بيتسجل)', phv_onS:'مقفول = الكل يشوفها زي دلوقتي. مفتوح = "📞 اظهر الرقم" وإنت تشوف مين شافها.', phv_list:'مين شاف (الأحدث الأول)', phv_none:'محدش لسه.'
 });
 
 /* =====================================================================
@@ -13687,7 +13713,7 @@ function ccDxDraw(){
   var box = $('#ccDx'); if (!box) { help.insertAdjacentHTML('afterend', '<div id="ccDx"></div>'); box = $('#ccDx'); }
   var L = ccDxLines(), w = L[0];
   var sig = JSON.stringify([w, S.lang, !!(S.tried)]); if (box.getAttribute('data-sig') === sig) return; box.setAttribute('data-sig', sig);
-  box.innerHTML = w ? '<div class="ccdx"><b>🩺 ' + esc(t('cd_t', { w: w })) + '</b><div class="btns"><button type="button" class="btn" data-ccdx="x">' + esc(t('cd_x')) + '</button><button type="button" class="btn" data-ccdx="r">' + esc(t('cd_r')) + '</button><button type="button" class="btn ghost" data-ccdx="s">' + esc(t('cd_s')) + '</button></div></div>' : '';
+  box.innerHTML = w ? '<div class="ccdx"><b>🩺 ' + esc(t('ccd_t', { w: w })) + '</b><div class="btns"><button type="button" class="btn" data-ccdx="x">' + esc(t('ccd_x')) + '</button><button type="button" class="btn" data-ccdx="r">' + esc(t('ccd_r')) + '</button><button type="button" class="btn ghost" data-ccdx="s">' + esc(t('ccd_s')) + '</button></div></div>' : '';
 }
 function linesMove(line, to){
   var rest = linesOf(F.diagnosis).filter(function(l){ return l !== line; });
@@ -13700,7 +13726,7 @@ document.addEventListener('click', function(e){
   var a = b.getAttribute('data-ccdx'), w = ccDxLines()[0]; if (!w) return;
   F.ccDxAns = F.ccDxAns || {};
   if (a === 'x' || a === 'r') { F.dxSure = true; F.dxSrc = a === 'x' ? 'xray' : 'referral'; linesMove(w); }
-  else { F.ccDxAns[w] = 's'; linesMove(w); toast(t('cd_sH'), 'ok', 6000); setTimeout(function(){ var ta = $('#v-register [data-k="diagnosis"]'); if (ta) ta.focus(); }, 60); }
+  else { F.ccDxAns[w] = 's'; linesMove(w); toast(t('ccd_sH'), 'ok', 6000); setTimeout(function(){ var ta = $('#v-register [data-k="diagnosis"]'); if (ta) ta.focus(); }, 60); }
   try { dxSureApply(); ccHelpAll(); } catch (er) {}
   refreshForm(); saveDraft();
 });
@@ -13801,7 +13827,7 @@ var _v65Rec = recordHTML;
 recordHTML = function(r){
   var h = _v65Rec(r), sp = (r.rec && r.rec.nvSpec) || [];
   if (r.rec && r.rec.phHidden) h = h.replace(/(<span class="rl">[^<]*<\/span><span class="rv" dir="auto">)(<a href="tel:[^"]*"[\s\S]*?)(<\/span><\/div>)/, function(m, a, b, c){
-    return a + b.replace(/href="tel:[^"]*"/g, 'href="#"').replace(/href="https:\/\/wa\.me[^"]*"/g, 'href="#"') + ' <button class="chip" data-phshow="' + esc(r.id) + '" style="min-height:30px;padding:2px 10px">' + esc(t('ph_show')) + '</button>' + c; });
+    return a + b.replace(/href="tel:[^"]*"/g, 'href="#"').replace(/href="https:\/\/wa\.me[^"]*"/g, 'href="#"') + ' <button class="chip" data-phshow="' + esc(r.id) + '" style="min-height:30px;padding:2px 10px">' + esc(t('phv_show')) + '</button>' + c; });
   if (!sp.length) return h;
   var re = /(<div class="rr"><span class="rl">NV<\/span><span class="rv" dir="auto">)([\s\S]*?)(<\/span><\/div>)/;
   if (re.test(h)) return h.replace(re, function(m, a, b, c){ return a + '<span class="nvold">' + esc(t('nv_er')) + ': ' + b + '</span>' + nvSpecHTML(sp) + c; });
@@ -13830,22 +13856,22 @@ var PRT = null, PHV = null;
 function prtPaint(){
   var el = $('#prtCard'); if (!el || !PRT) return;
   var c = PRT.cfg, st = PRT.stats || {};
-  var sel = function(g){ return '<select data-prg="' + g + '">' + [['drive', 'pr_drive'], ['both', 'pr_both'], ['tg', 'pr_tg']].map(function(o){ return '<option value="' + o[0] + '"' + (c[g] === o[0] ? ' selected' : '') + '>' + esc(t(o[1])) + '</option>'; }).join('') + '</select>'; };
+  var sel = function(g){ return '<select data-prg="' + g + '">' + [['drive', 'prt_drive'], ['both', 'prt_both'], ['tg', 'prt_tg']].map(function(o){ return '<option value="' + o[0] + '"' + (c[g] === o[0] ? ' selected' : '') + '>' + esc(t(o[1])) + '</option>'; }).join('') + '</select>'; };
   var folder = store('prFolder') || 'D:\\Trauma Photos';
-  el.innerHTML = '<div class="sh"><span class="n">📷</span><span>' + esc(t('pr_t')) + '</span></div><div class="hint">' + esc(t('pr_sub')) + '</div>' +
-    '<div class="hint" style="margin-top:6px">✈️ ' + esc(t('pr_chat')) + ': <b>' + esc(c.chat ? t('pr_chatOk', { t: c.chatTitle || c.chat }) : t('pr_chatNone')) + '</b></div>' +
-    '<div class="pr8"><div class="g3" style="margin-top:8px">' + ['img', 'clin', 'paper'].map(function(g){ return '<div><label class="l" style="margin-top:0">' + esc(t('pr_' + g)) + '</label>' + sel(g) + '</div>'; }).join('') + '</div></div>' +
-    '<label class="tog" style="margin-top:12px"><input type="checkbox" data-prpc="1" ' + (c.pc ? 'checked' : '') + '><span class="sw"></span><span><b>' + esc(t('pr_pc')) + '</b><small>' + esc(t('pr_pcS')) + '</small></span></label>' +
-    (c.pc ? '<div style="margin:8px 0 0 4px"><label class="l">' + esc(t('pr_folder')) + '</label><input id="prFolder" dir="ltr" class="mono" value="' + esc(folder) + '">' +
-      '<button class="btn ghost sm" data-prkey="1" style="margin-top:8px;width:auto">' + esc(t('pr_key')) + '</button>' +
-      '<div class="hint">' + esc(PRT.pcLast ? t('pr_last', { t: PRT.pcLast }) : t('pr_never')) + '</div>' +
-      '<label class="l">' + esc(t('pr_del')) + '</label><div class="hint" style="margin-top:-2px">' + esc(t('pr_delS')) + '</div><div class="chips">' + ['img', 'clin', 'paper'].map(function(g){ return '<label class="chip' + (c.del[g] ? ' on' : '') + '" style="cursor:pointer"><input type="checkbox" data-prdel="' + g + '" ' + (c.del[g] ? 'checked' : '') + ' style="display:none">' + esc(t('pr_' + g).split(' · ')[0]) + '</label>'; }).join('') + '</div>' +
-      '<div class="hint" style="display:flex;gap:6px;align-items:center;margin-top:6px">' + esc(t('pr_days')) + ' <select id="prDays" style="width:auto">' + [0, 1, 3, 7, 14, 30].map(function(n){ return '<option value="' + n + '"' + (n === c.delDays ? ' selected' : '') + '>' + n + ' ' + esc(S.lang === 'ar' ? 'يوم' : 'days') + '</option>'; }).join('') + '</select></div></div>' : '') +
-    '<div class="hint" style="margin-top:10px">📊 ' + esc(t('pr_stats', { f: st.files || 0, mb: st.mb || 0, tg: st.tg || 0, pc: st.pc || 0, g: st.gone || 0 })) + '</div>';
+  el.innerHTML = '<div class="sh"><span class="n">📷</span><span>' + esc(t('prt_t')) + '</span></div><div class="hint">' + esc(t('prt_sub')) + '</div>' +
+    '<div class="hint" style="margin-top:6px">✈️ ' + esc(t('prt_chat')) + ': <b>' + esc(c.chat ? t('prt_chatOk', { t: c.chatTitle || c.chat }) : t('prt_chatNone')) + '</b></div>' +
+    '<div class="pr8"><div class="g3" style="margin-top:8px">' + ['img', 'clin', 'paper'].map(function(g){ return '<div><label class="l" style="margin-top:0">' + esc(t('prt_' + g)) + '</label>' + sel(g) + '</div>'; }).join('') + '</div></div>' +
+    '<label class="tog" style="margin-top:12px"><input type="checkbox" data-prpc="1" ' + (c.pc ? 'checked' : '') + '><span class="sw"></span><span><b>' + esc(t('prt_pc')) + '</b><small>' + esc(t('prt_pcS')) + '</small></span></label>' +
+    (c.pc ? '<div style="margin:8px 0 0 4px"><label class="l">' + esc(t('prt_folder')) + '</label><input id="prFolder" dir="ltr" class="mono" value="' + esc(folder) + '">' +
+      '<button class="btn ghost sm" data-prkey="1" style="margin-top:8px;width:auto">' + esc(t('prt_key')) + '</button>' +
+      '<div class="hint">' + esc(PRT.pcLast ? t('prt_last', { t: PRT.pcLast }) : t('prt_never')) + '</div>' +
+      '<label class="l">' + esc(t('prt_del')) + '</label><div class="hint" style="margin-top:-2px">' + esc(t('prt_delS')) + '</div><div class="chips">' + ['img', 'clin', 'paper'].map(function(g){ return '<label class="chip' + (c.del[g] ? ' on' : '') + '" style="cursor:pointer"><input type="checkbox" data-prdel="' + g + '" ' + (c.del[g] ? 'checked' : '') + ' style="display:none">' + esc(t('prt_' + g).split(' · ')[0]) + '</label>'; }).join('') + '</div>' +
+      '<div class="hint" style="display:flex;gap:6px;align-items:center;margin-top:6px">' + esc(t('prt_days')) + ' <select id="prDays" style="width:auto">' + [0, 1, 3, 7, 14, 30].map(function(n){ return '<option value="' + n + '"' + (n === c.delDays ? ' selected' : '') + '>' + n + ' ' + esc(S.lang === 'ar' ? 'يوم' : 'days') + '</option>'; }).join('') + '</select></div></div>' : '') +
+    '<div class="hint" style="margin-top:10px">📊 ' + esc(t('prt_stats', { f: st.files || 0, mb: st.mb || 0, tg: st.tg || 0, pc: st.pc || 0, g: st.gone || 0 })) + '</div>';
   var p = $('#phvCard'); if (!p || !PHV) return;
-  p.innerHTML = '<div class="sh"><span class="n">📞</span><span>' + esc(t('ph_t')) + '</span></div>' +
-    '<label class="tog"><input type="checkbox" data-phhide="1" ' + (PHV.on ? 'checked' : '') + '><span class="sw"></span><span><b>' + esc(t('ph_on')) + '</b><small>' + esc(t('ph_onS')) + '</small></span></label>' +
-    '<label class="l">' + esc(t('ph_list')) + '</label>' + (PHV.list.length ? PHV.list.slice(0, 50).map(function(x){ return '<div class="xp-row" style="font-size:13px"><b>' + esc(x.by) + '</b> <small class="hint" style="margin:0">' + esc(x.role) + '</small> → <bdi>' + esc(x.pt) + '</bdi> <small class="hint" style="margin:0">' + esc(x.sys) + ' · ' + esc(whenL ? whenL(x.at) : String(x.at)) + '</small></div>'; }).join('') : '<div class="hint">' + esc(t('ph_none')) + '</div>');
+  p.innerHTML = '<div class="sh"><span class="n">📞</span><span>' + esc(t('phv_t')) + '</span></div>' +
+    '<label class="tog"><input type="checkbox" data-phhide="1" ' + (PHV.on ? 'checked' : '') + '><span class="sw"></span><span><b>' + esc(t('phv_on')) + '</b><small>' + esc(t('phv_onS')) + '</small></span></label>' +
+    '<label class="l">' + esc(t('phv_list')) + '</label>' + (PHV.list.length ? PHV.list.slice(0, 50).map(function(x){ return '<div class="xp-row" style="font-size:13px"><b>' + esc(x.by) + '</b> <small class="hint" style="margin:0">' + esc(x.role) + '</small> → <bdi>' + esc(x.pt) + '</bdi> <small class="hint" style="margin:0">' + esc(x.sys) + ' · ' + esc(whenL ? whenL(x.at) : String(x.at)) + '</small></div>'; }).join('') : '<div class="hint">' + esc(t('phv_none')) + '</div>');
 }
 function prtSave(d){ api('apiPhotoRouteSave', A(), d).then(function(r){ if (r && r.ok) { PRT.cfg = r.cfg; prtPaint(); toast(t('xc_saved')); } else { toast(t((r && r.code) || 'ERR_NET'), 'err'); prtPaint(); } }).catch(function(){}); }
 document.addEventListener('change', function(e){
@@ -13892,13 +13918,13 @@ function pcScript(url, key, folder){
 }
 document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-prkey]'); if (!b || !PRT) return;
-  if (!confirm(t('pr_keyQ'))) return;
+  if (!confirm(t('prt_keyQ'))) return;
   api('apiPcKeyNew', A()).then(function(r){
     if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err');
     var folder = ($('#prFolder') && $('#prFolder').value.trim()) || store('prFolder') || 'D:\\Trauma Photos';
     var blob = new Blob(['\ufeff' + pcScript(r.url, r.key, folder)], { type: 'text/plain' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'Trauma photos to PC.ps1'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-    modal('<h3>🖥 ' + esc(t('pr_pc').replace(/^🖥 /, '')) + '</h3><div class="hint" style="font-size:14px;line-height:1.6">' + esc(t('pr_keyDone')) + '</div><div class="btns"><button class="btn" data-act="modalClose">' + esc(t('ad_ok')) + '</button></div>');
+    modal('<h3>🖥 ' + esc(t('prt_pc').replace(/^🖥 /, '')) + '</h3><div class="hint" style="font-size:14px;line-height:1.6">' + esc(t('prt_keyDone')) + '</div><div class="btns"><button class="btn" data-act="modalClose">' + esc(t('ad_ok')) + '</button></div>');
   }).catch(function(){});
 });
 var _v65RenderAdmin = renderAdmin;
@@ -13954,25 +13980,25 @@ Object.assign(I18N.en, {
   ovQ:'Change the stability category by hand (Stable / Borderline / Unstable / Peri-arrest)',
   rg_sending:'⏳ Saving… the number and the card come in a second. You can register the next one.', rg_cardSoon:'The card appears here in a second…', rg_queuedD:'📥 Saved on this phone — it is sent by itself when the internet is back. Do NOT register him again.',
   sg_yes:'✓ Yes, add', sg_no:'✕ No', sg_q:'Does he need {s}?', ERR_SUG:'Answer the suggested specialty: yes or no.',
-  ug_E:'Emergent', ug_U:'Urgent', ug_R:'Routine', u8_see:'see within {n} min', u8_left:'{n} min left', u8_late:'LATE {n} min',
+  u8_see:'see within {n} min', u8_left:'{n} min left', u8_late:'LATE {n} min',
   al_t:'New patient for {s}', al_open:'Open now', al_later:'Later', al_more:'+{n} more waiting',
   xs_t:'Previous surgeries', xs_h:'Ask him: any operation before? (Must be answered)', xs_no:'No previous surgery', xs_yes:'Yes', xs_n:'How many?', xs_what:'What operation (e.g. ORIF Rt femur)', xs_when:'When (year / months ago)',
   xs_before:'Answered before by {by} ({s}) — correct it if needed.', ERR_DX_PSX:'Previous surgeries: answer none, or how many / what / when.', pf_psx:'Previous surgeries',
-  bk_t:'🗂 What is backed up', bk_sub:'Month → week → day → patient → files. ✓ = on the hospital PC. You choose what to delete from Drive (only files the PC already has).',
-  bk_w:'Week {n}', bk_pc:'✓ PC', bk_nopc:'⏳ not on PC yet', bk_tg:'✈️', bk_drive:'☁️ Drive', bk_gone:'🗑 not in Drive', bk_allDay:'Select all backed-up of this day', bk_del:'🗑 Delete {n} Drive copies', bk_delQ:'Delete the Drive copies of {n} files? The hospital PC keeps them{tg}.', bk_delTg:' (and the app still shows those in Telegram)',
-  bk_done:'Deleted {n} Drive copies.', bk_none:'Nothing uploaded yet.', bk_files:'{n} files · {p} on the PC'
+  bk8_t:'🗂 What is backed up', bk8_sub:'Month → week → day → patient → files. ✓ = on the hospital PC. You choose what to delete from Drive (only files the PC already has).',
+  bk8_w:'Week {n}', bk8_pc:'✓ PC', bk8_nopc:'⏳ not on PC yet', bk8_tg:'✈️', bk8_drive:'☁️ Drive', bk8_gone:'🗑 not in Drive', bk8_allDay:'Select all backed-up of this day', bk8_del:'🗑 Delete {n} Drive copies', bk8_delQ:'Delete the Drive copies of {n} files? The hospital PC keeps them{tg}.', bk8_delTg:' (and the app still shows those in Telegram)',
+  bk8_done:'Deleted {n} Drive copies.', bk8_none:'Nothing uploaded yet.', bk8_files:'{n} files · {p} on the PC'
 });
 Object.assign(I18N.ar, {
   ovQ:'غيّر فئة الاستقرار بإيدك (مستقر / حدّي / غير مستقر / على وشك التوقف)',
   rg_sending:'⏳ بيتحفظ… الرقم والكارت هييجوا في ثانية. تقدر تسجل اللي بعده.', rg_cardSoon:'الكارت هيظهر هنا في ثانية…', rg_queuedD:'📥 اتحفظ على الموبايل — هيتبعت لوحده لما النت يرجع. ما تسجلوش تاني.',
   sg_yes:'✓ أيوه، ضيف', sg_no:'✕ لأ', sg_q:'محتاج {s}؟', ERR_SUG:'جاوب على التخصص المقترح: أيوه ولا لأ.',
-  ug_E:'طارئ', ug_U:'عاجل', ug_R:'روتيني', u8_see:'يتشاف خلال {n} دقيقة', u8_left:'فاضل {n} دقيقة', u8_late:'متأخر {n} دقيقة',
+  u8_see:'يتشاف خلال {n} دقيقة', u8_left:'فاضل {n} دقيقة', u8_late:'متأخر {n} دقيقة',
   al_t:'مريض جديد لـ {s}', al_open:'افتح دلوقتي', al_later:'بعدين', al_more:'+{n} كمان مستنيين',
   xs_t:'عمليات سابقة', xs_h:'اسأله: عمل عمليات قبل كده؟ (لازم تجاوب)', xs_no:'ما عملش عمليات', xs_yes:'أيوه', xs_n:'كام عملية؟', xs_what:'العملية إيه (مثلاً تثبيت كسر فخذ يمين)', xs_when:'إمتى (السنة / من كام شهر)',
   xs_before:'اتجاوب قبل كده من {by} ({s}) — صحّحه لو محتاج.', ERR_DX_PSX:'العمليات السابقة: جاوب مفيش، أو كام / إيه / إمتى.', pf_psx:'عمليات سابقة',
-  bk_t:'🗂 إيه اللي اتنسخ', bk_sub:'الشهر ← الأسبوع ← اليوم ← المريض ← الملفات. ✓ = على كمبيوتر المستشفى. إنت تختار تمسح إيه من الدرايف (بس الملفات اللي الكمبيوتر خدها).',
-  bk_w:'الأسبوع {n}', bk_pc:'✓ الكمبيوتر', bk_nopc:'⏳ لسه مش على الكمبيوتر', bk_tg:'✈️', bk_drive:'☁️ درايف', bk_gone:'🗑 مش في الدرايف', bk_allDay:'اختار كل المنسوخ في اليوم ده', bk_del:'🗑 امسح {n} من الدرايف', bk_delQ:'نمسح نسخ الدرايف لـ {n} ملف؟ كمبيوتر المستشفى محتفظ بيها{tg}.', bk_delTg:' (والتطبيق لسه بيعرض اللي في تليجرام)',
-  bk_done:'اتمسح {n} من الدرايف.', bk_none:'لسه مفيش حاجة اترفعت.', bk_files:'{n} ملف · {p} على الكمبيوتر'
+  bk8_t:'🗂 إيه اللي اتنسخ', bk8_sub:'الشهر ← الأسبوع ← اليوم ← المريض ← الملفات. ✓ = على كمبيوتر المستشفى. إنت تختار تمسح إيه من الدرايف (بس الملفات اللي الكمبيوتر خدها).',
+  bk8_w:'الأسبوع {n}', bk8_pc:'✓ الكمبيوتر', bk8_nopc:'⏳ لسه مش على الكمبيوتر', bk8_tg:'✈️', bk8_drive:'☁️ درايف', bk8_gone:'🗑 مش في الدرايف', bk8_allDay:'اختار كل المنسوخ في اليوم ده', bk8_del:'🗑 امسح {n} من الدرايف', bk8_delQ:'نمسح نسخ الدرايف لـ {n} ملف؟ كمبيوتر المستشفى محتفظ بيها{tg}.', bk8_delTg:' (والتطبيق لسه بيعرض اللي في تليجرام)',
+  bk8_done:'اتمسح {n} من الدرايف.', bk8_none:'لسه مفيش حاجة اترفعت.', bk8_files:'{n} ملف · {p} على الكمبيوتر'
 });
 try { SPEC_KW.forEach(function(k){ if (k[0] === 'UR') k[0] = 'URO'; }); } catch (e) {}
 
@@ -14110,7 +14136,7 @@ function alarmShow(fresh, total){
   ring(k);
   clearInterval(ALR.timer); ALR.until = Date.now() + (k === 'E' ? 120000 : k === 'U' ? 12000 : 0);
   if (ALR.until > Date.now()) ALR.timer = setInterval(function(){ if (!$('#alarm8') || Date.now() > ALR.until) return clearInterval(ALR.timer); ring(k); }, k === 'E' ? 3500 : 6000);
-  try { if (document.hidden && window.Notification && Notification.permission === 'granted') new Notification('🚨 ' + t('al_t', { s: specName(sp) }), { body: top.name + ' · ' + (t('ug_' + k) || '') + (top.nv ? ' · ⚠ ' + top.nv : ''), tag: 'todo-' + top.id, requireInteraction: k === 'E' }); } catch (e) {}
+  try { if (document.hidden && window.Notification && Notification.permission === 'granted') new Notification('🚨 ' + t('al_t', { s: specName(sp) }), { body: top.name + ' · ' + String(t('ug_' + k) || '').replace(/^\S+\s/, '') + (top.nv ? ' · ⚠ ' + top.nv : ''), tag: 'todo-' + top.id, requireInteraction: k === 'E' }); } catch (e) {}
 }
 document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('#alarm8 [data-al]'); if (!b) return;
@@ -14124,7 +14150,7 @@ document.addEventListener('click', function(e){
 function urgChip(sp, u, since){
   if (!u) return '';
   var min = urgMin(sp, u), w = Math.floor((Date.now() - (since || Date.now())) / 60000), left = min - w;
-  return '<span class="ug8 ' + esc(u) + (left < 0 ? ' late' : '') + '">' + ({ E: '🔴', U: '🟠', R: '🟢' }[u]) + ' ' + esc(t('ug_' + u)) + ' · ' + esc(left < 0 ? t('u8_late', { n: -left }) : t('u8_see', { n: min }) + ' · ' + t('u8_left', { n: left })) + '</span>';
+  return '<span class="ug8 ' + esc(u) + (left < 0 ? ' late' : '') + '">' + esc(t('ug_' + u)) + ' · ' + esc(left < 0 ? t('u8_late', { n: -left }) : t('u8_see', { n: min }) + ' · ' + t('u8_left', { n: left })) + '</span>';
 }
 function urgMap(s){ var U = {}; String(s || '').split(',').forEach(function(x){ var m = /^([A-Z]+):([EUR])$/.exec(x); if (m) U[m[1]] = m[2]; }); return U; }
 function nvW(p){
@@ -14265,25 +14291,25 @@ function bk8Paint(){
   var c = $('#prtCard'); if (!c) return;
   var host = $('#bk8'); if (!host) { c.insertAdjacentHTML('beforeend', '<div id="bk8" class="bk8" style="margin-top:14px"></div>'); host = $('#bk8'); }
   var d = BK8.data; if (!d) { host.innerHTML = ''; return; }
-  if (!d.months.length) { host.innerHTML = '<label class="l">' + esc(t('bk_t')) + '</label><div class="hint">' + esc(t('bk_none')) + '</div>'; return; }
+  if (!d.months.length) { host.innerHTML = '<label class="l">' + esc(t('bk8_t')) + '</label><div class="hint">' + esc(t('bk8_none')) + '</div>'; return; }
   var weeks = {}; d.list.forEach(function(f){ var day = +f.day.slice(8, 10), w = Math.min(5, Math.ceil(day / 7)); var W = weeks[w] || (weeks[w] = {}); var D = W[f.day] || (W[f.day] = {}); (D[f.iid] || (D[f.iid] = [])).push(f); });
-  var cnt = function(arr){ return t('bk_files', { n: arr.length, p: arr.filter(function(f){ return f.pc; }).length }); };
+  var cnt = function(arr){ return t('bk8_files', { n: arr.length, p: arr.filter(function(f){ return f.pc; }).length }); };
   var flat = function(o){ var a = []; Object.keys(o).forEach(function(k){ var v = o[k]; a = a.concat(Array.isArray(v) ? v : flat(v)); }); return a; };
-  var h = '<label class="l">' + esc(t('bk_t')) + '</label><div class="hint">' + esc(t('bk_sub')) + '</div>' +
-    '<select id="bkMonth" style="width:auto;margin:6px 0">' + d.months.map(function(m){ return '<option value="' + esc(m.m) + '"' + (m.m === d.month ? ' selected' : '') + '>' + esc(m.m) + ' — ' + esc(t('bk_files', { n: m.n, p: m.pc })) + '</option>'; }).join('') + '</select>';
+  var h = '<label class="l">' + esc(t('bk8_t')) + '</label><div class="hint">' + esc(t('bk8_sub')) + '</div>' +
+    '<select id="bkMonth" style="width:auto;margin:6px 0">' + d.months.map(function(m){ return '<option value="' + esc(m.m) + '"' + (m.m === d.month ? ' selected' : '') + '>' + esc(m.m) + ' — ' + esc(t('bk8_files', { n: m.n, p: m.pc })) + '</option>'; }).join('') + '</select>';
   Object.keys(weeks).sort().forEach(function(w){
-    h += '<details><summary>' + esc(t('bk_w', { n: w })) + '<small>' + esc(cnt(flat(weeks[w]))) + '</small></summary>';
+    h += '<details><summary>' + esc(t('bk8_w', { n: w })) + '<small>' + esc(cnt(flat(weeks[w]))) + '</small></summary>';
     Object.keys(weeks[w]).sort().forEach(function(day){
       var D = weeks[w][day];
-      h += '<details><summary>📅 ' + esc(day) + '<small>' + esc(cnt(flat(D))) + '</small></summary><button class="chip" data-bkday="' + esc(day) + '" style="margin:4px 0">' + esc(t('bk_allDay')) + '</button>';
+      h += '<details><summary>📅 ' + esc(day) + '<small>' + esc(cnt(flat(D))) + '</small></summary><button class="chip" data-bkday="' + esc(day) + '" style="margin:4px 0">' + esc(t('bk8_allDay')) + '</button>';
       Object.keys(D).forEach(function(iid){
         var fs = D[iid];
         h += '<details><summary><bdi>' + esc(fs[0].pt) + '</bdi> <small>' + esc(fs[0].sys) + ' · ' + esc(cnt(fs)) + '</small></summary>' + fs.map(function(f){
           var can = f.pc && f.drive;
           return '<div class="f8">' + (can ? '<input type="checkbox" data-bkf="' + esc(f.id) + '"' + (BK8.sel[f.id] ? ' checked' : '') + '>' : '<span style="width:16px"></span>') +
             '<span class="k">' + esc(f.kind) + (f.cap ? ' · ' + esc(f.cap) : '') + ' <small class="hint" style="margin:0">' + esc(f.spec) + '</small></span>' +
-            '<span class="' + (f.pc ? 'ok' : 'no') + '">' + esc(f.pc ? t('bk_pc') : t('bk_nopc')) + '</span>' + (f.tg ? '<span>' + esc(t('bk_tg')) + '</span>' : '') +
-            '<span>' + esc(f.drive ? t('bk_drive') : t('bk_gone')) + '</span></div>';
+            '<span class="' + (f.pc ? 'ok' : 'no') + '">' + esc(f.pc ? t('bk8_pc') : t('bk8_nopc')) + '</span>' + (f.tg ? '<span>' + esc(t('bk8_tg')) + '</span>' : '') +
+            '<span>' + esc(f.drive ? t('bk8_drive') : t('bk8_gone')) + '</span></div>';
         }).join('') + '</details>';
       });
       h += '</details>';
@@ -14291,7 +14317,7 @@ function bk8Paint(){
     h += '</details>';
   });
   var n = Object.keys(BK8.sel).filter(function(k){ return BK8.sel[k]; }).length;
-  h += '<div class="bar"><button class="btn sm" data-bkdel="1" ' + (n ? '' : 'disabled') + ' style="width:auto">' + esc(t('bk_del', { n: n })) + '</button></div>';
+  h += '<div class="bar"><button class="btn sm" data-bkdel="1" ' + (n ? '' : 'disabled') + ' style="width:auto">' + esc(t('bk8_del', { n: n })) + '</button></div>';
   var open = $$('#bk8 details').map(function(x){ return x.open; });
   host.innerHTML = h;
   $$('#bk8 details').forEach(function(x, i){ if (open[i]) x.open = true; });
@@ -14307,8 +14333,8 @@ document.addEventListener('click', function(e){
   if (b.hasAttribute('data-bkday')) { var day = b.getAttribute('data-bkday'); BK8.data.list.forEach(function(f){ if (f.day === day && f.pc && f.drive) BK8.sel[f.id] = true; }); return bk8Paint(); }
   var ids = Object.keys(BK8.sel).filter(function(k){ return BK8.sel[k]; }); if (!ids.length) return;
   var tg = BK8.data.list.some(function(f){ return BK8.sel[f.id] && f.tg; });
-  if (!confirm(t('bk_delQ', { n: ids.length, tg: tg ? t('bk_delTg') : '' }))) return;
-  api('apiPhotoDriveDel', A(), ids).then(function(r){ if (r && r.ok) { toast(t('bk_done', { n: r.n }), 'ok'); bk8Load(BK8.month); } else toast(t((r && r.code) || 'ERR_NET'), 'err'); }).catch(function(){});
+  if (!confirm(t('bk8_delQ', { n: ids.length, tg: tg ? t('bk8_delTg') : '' }))) return;
+  api('apiPhotoDriveDel', A(), ids).then(function(r){ if (r && r.ok) { toast(t('bk8_done', { n: r.n }), 'ok'); bk8Load(BK8.month); } else toast(t((r && r.code) || 'ERR_NET'), 'err'); }).catch(function(){});
 });
 var _v66Prt = prtPaint;
 prtPaint = function(){ var keep = $('#bk8'); _v66Prt.apply(this, arguments); if (BK8.data) bk8Paint(); else if ($('#prtCard') && !BK8.loading) { BK8.loading = true; bk8Load(''); } };
@@ -14713,6 +14739,312 @@ liveRefresh = function(){
   }
 };
 
+/* =====================================================================================
+   v6.8 (10 Dec 2026) — SPEED (the 5 steps) · tidy Settings · reports in 2 groups
+     1) Different versions of server and screens → the app STAYS fast (only a new part waits for the deploy).
+     2) ⚡ Speed meter: every call is timed on the phone; summaries go to the owner (Settings → ⚡ Speed).
+     3) 🗄 Archive: old activity-log lines move to "Trauma ER — Archive" at night (owner: keep 60–365 days).
+     4) Home from a ready copy: the server answers from its copy while nothing changed; phones ask only when
+        "something changed" (the 10-second live check) — the timed refresh is now only a safety net.
+     5) Every change is saved ON THE PHONE first when the internet is bad: sent by itself, done once (no double).
+     • Admin console → Settings and the Me page: grouped, folded sections with a search box.
+     • ⚑ Report: first "📱 About the app" or "🏥 About a patient / the hospital".
+   ===================================================================================== */
+(function(){ var st = document.createElement('style'); st.textContent = [
+  /* the settings hub */
+  '#admHub,#meHub{margin:0 0 12px}.hub8s{display:flex;gap:8px;align-items:center;margin:0 0 10px}.hub8s input{flex:1}',
+  '.hub8{border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:0 0 8px;overflow:hidden}.hub8[open]{box-shadow:0 4px 18px rgba(0,0,0,.06)}',
+  '.hub8>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;user-select:none}.hub8>summary::-webkit-details-marker{display:none}',
+  '.hub8>summary .i{width:38px;height:38px;border-radius:12px;background:var(--acc-s);display:inline-flex;align-items:center;justify-content:center;font-size:19px;flex:none}',
+  '.hub8>summary .tx{flex:1;min-width:0}.hub8>summary b{display:block;font-size:15.5px}.hub8>summary small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.hub8>summary .chev{color:var(--mut);transition:transform .2s}.hub8[open]>summary .chev{transform:rotate(90deg)}',
+  '.hub8 .hb{padding:0 10px 10px;display:flex;flex-direction:column;gap:8px}.hub8 .hb>.card{margin:0!important;box-shadow:none!important;border:1px solid var(--line);border-radius:12px;padding:12px!important}',
+  '.hub8 .hb>.card .sh{font-size:14.5px;margin-bottom:6px}.hub8 .hb>.card .sh .n{width:26px;height:26px;font-size:14px}.hub8.dim{display:none}',
+  '@media(min-width:900px){#admHub .hb{display:grid;grid-template-columns:1fr 1fr;align-items:start}}',
+  /* the speed meter */
+  '.spd8 table{width:100%;border-collapse:collapse;font-size:12.5px}.spd8 th,.spd8 td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:end}.spd8 th:first-child,.spd8 td:first-child{text-align:start}.spd8 th{color:var(--mut);font-weight:700}',
+  '.spd8 .bad{color:#B71C1C;font-weight:800}.spd8 .mid{color:#9A4D00;font-weight:700}.spd8 .ok{color:#1B5E20;font-weight:700}.spd8 .seg{display:flex;gap:6px;margin:6px 0}',
+  /* write outbox bar · old server note */
+  '#wqBar{position:fixed;left:12px;right:12px;bottom:130px;z-index:998;background:#37474F;color:#fff;font-size:13.5px;padding:9px 12px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}#wqBar.need{background:#B71C1C}',
+  '#srvOld{background:#FFF3E0;color:#7A3E00;border:1px solid #FFB74D;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13px}',
+  /* report: step 1 */
+  '.rc8{display:flex;flex-direction:column;gap:10px;margin-top:10px}.rc8 button{display:flex;gap:12px;align-items:center;text-align:start;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--surface);font-size:15px;font-weight:700;cursor:pointer}.rc8 button small{display:block;color:var(--mut);font-weight:600;font-size:12.5px}.rc8 button span.i{font-size:26px}'
+].join('\n'); document.head.appendChild(st); })();
+Object.assign(I18N.en, {
+  ERR_SRV_OLD:'This part needs the new server version — the owner pastes the files and deploys.', srv_old:'⚠ The server is {s} · the screens are {g}. The app stays fast; only the new parts wait. Paste the files and deploy.',
+  wq_saved:'📥 Saved on this phone — it is sent by itself when the internet is back (don’t do it again).', wq_bar:'⏳ {n} change(s) waiting on this phone — sending by itself', wq_need:'⚠ {n} change(s) were refused — tap', wq_sent:'✓ Sent (it was waiting on this phone)', wq_t:'Waiting on this phone', wq_del:'Delete', wq_retry:'Try again now',
+  hub_find:'Search settings…', hub_acct:'My account', hub_acctS:'Name, sign-in, owner code', hub_flow:'Patients flow & card', hub_flowS:'How fast · print card · refresh · pictures rule · Ahwal computers', hub_spec:'Specialty page', hub_specS:'X-ray code · drug lists · AO/OTA',
+  hub_photo:'Photos & backups', hub_photoS:'Photo size · where kept · hospital PC · backups', hub_tg:'Telegram', hub_tgS:'Channels · what is sent · numbers', hub_priv:'Privacy & permissions', hub_privS:'Who may do what · mobile numbers · who looked', hub_vids:'Patient videos', hub_vidsS:'The videos behind the QR on the FU card',
+  hub_speed:'Speed, servers & archive', hub_speedS:'Speed meter · archive · helper servers · usage', hub_other:'Other',
+  me_prof:'Profile & sign-in', me_profS:'Name, grade, email, password', me_alert:'Alerts', me_alertS:'This phone · Telegram', me_app:'App', me_appS:'Language, look, this device', me_own:'Owner rules', me_ownS:'Switches · duty limits · units',
+  spd_t:'⚡ Speed meter', spd_sub:'How long people wait, per action (measured on the phones). Red = slow. Timeouts = the phone gave up.', spd_today:'Today', spd_7:'7 days', spd_30:'30 days',
+  spd_fn:'Action', spd_n:'Times', spd_avg:'Wait', spd_max:'Slowest', spd_srv:'Server', spd_to:'Timeouts', spd_none:'No measurements yet — they come from the phones every 5 minutes.',
+  arc_t:'🗄 Archive (old activity log)', arc_sub:'At night, activity-log lines older than this move to the file "Trauma ER — Archive". Nothing is deleted. Smaller sheet = faster saving and faster files.',
+  arc_keep:'Keep in the daily sheet', arc_off:'Off (keep everything)', arc_days:'{n} days', arc_rows:'{n} lines in the daily sheet · oldest {d}', arc_now:'Move now', arc_open:'Open the archive', arc_last:'Last move: {t}', arc_moved:'{n} lines moved to the archive.',
+  rc_q:'What is it about?', rc_app:'About the app', rc_appS:'A bug, slow, a wrong screen, an idea', rc_hosp:'About a patient or the hospital', rc_hospS:'A call without reason, late, unsafe, behaviour, equipment', rc_back:'← change'
+});
+Object.assign(I18N.ar, {
+  ERR_SRV_OLD:'الجزء ده محتاج نسخة السيرفر الجديدة — المالك يلزق الملفات ويعمل Deploy.', srv_old:'⚠ السيرفر {s} · الشاشات {g}. التطبيق فاضل سريع؛ الأجزاء الجديدة بس مستنية. الزق الملفات واعمل Deploy.',
+  wq_saved:'📥 اتحفظ على الموبايل — هيتبعت لوحده لما النت يرجع (ما تعملوش تاني).', wq_bar:'⏳ {n} تغيير مستني على الموبايل — هيتبعت لوحده', wq_need:'⚠ {n} تغيير اترفض — دوس', wq_sent:'✓ اتبعت (كان مستني على الموبايل)', wq_t:'مستني على الموبايل', wq_del:'امسح', wq_retry:'جرّب تاني دلوقتي',
+  hub_find:'دوّر في الإعدادات…', hub_acct:'حسابي', hub_acctS:'الاسم، الدخول، كود المالك', hub_flow:'مسار المرضى والكارت', hub_flowS:'السرعة · طباعة الكارت · التحديث · قاعدة الصور', hub_spec:'صفحة التخصص', hub_specS:'كود الأشعة · الأدوية · AO/OTA',
+  hub_photo:'الصور والنسخ', hub_photoS:'حجم الصورة · تتحفظ فين · كمبيوتر المستشفى · النسخ الاحتياطي', hub_tg:'تليجرام', hub_tgS:'القنوات · بيتبعت إيه · الأرقام', hub_priv:'الخصوصية والصلاحيات', hub_privS:'مين يعمل إيه · أرقام الموبايل · مين شاف', hub_vids:'فيديوهات المرضى', hub_vidsS:'الفيديوهات اللي ورا الـ QR في كارت المتابعة',
+  hub_speed:'السرعة والسيرفرات والأرشيف', hub_speedS:'مقياس السرعة · الأرشيف · السيرفرات المساعدة · الاستهلاك', hub_other:'أخرى',
+  me_prof:'البيانات والدخول', me_profS:'الاسم، الدرجة، الإيميل، الباسورد', me_alert:'التنبيهات', me_alertS:'الموبايل ده · تليجرام', me_app:'التطبيق', me_appS:'اللغة، الشكل، الجهاز ده', me_own:'قواعد المالك', me_ownS:'المفاتيح · حدود النوبتجية · الوحدات',
+  spd_t:'⚡ مقياس السرعة', spd_sub:'الناس بتستنى قد إيه في كل خطوة (متقاسة على الموبايلات). الأحمر = بطيء. Timeouts = الموبايل زهق.', spd_today:'النهارده', spd_7:'٧ أيام', spd_30:'٣٠ يوم',
+  spd_fn:'الخطوة', spd_n:'مرات', spd_avg:'انتظار', spd_max:'أبطأ', spd_srv:'السيرفر', spd_to:'Timeouts', spd_none:'لسه مفيش قياسات — بتيجي من الموبايلات كل ٥ دقايق.',
+  arc_t:'🗄 الأرشيف (سجل النشاط القديم)', arc_sub:'بالليل، سطور سجل النشاط الأقدم من كده بتتنقل لملف "Trauma ER — Archive". مفيش حاجة بتتمسح. شيت أصغر = حفظ أسرع وملفات أسرع.',
+  arc_keep:'خلّي في الشيت اليومي', arc_off:'مقفول (خلّي كله)', arc_days:'{n} يوم', arc_rows:'{n} سطر في الشيت اليومي · الأقدم {d}', arc_now:'انقل دلوقتي', arc_open:'افتح الأرشيف', arc_last:'آخر نقل: {t}', arc_moved:'اتنقل {n} سطر للأرشيف.',
+  rc_q:'الموضوع عن إيه؟', rc_app:'عن التطبيق', rc_appS:'عطل، بطء، شاشة غلط، فكرة', rc_hosp:'عن مريض أو المستشفى', rc_hospS:'استدعاء من غير سبب، تأخير، خطر، سلوك، أجهزة', rc_back:'← غيّر'
+});
+
+/* =====================================================================
+   1) different versions → stay fast; tell the owner
+   ===================================================================== */
+function srvOldShow(){
+  if (!window.GH_SRV_OLD || !S.auth || S.auth.role !== 'Owner' || $('#srvOld')) return;
+  var host = $('#homeBody') || $('#v-home'); if (!host) return;
+  host.insertAdjacentHTML('afterbegin', '<div id="srvOld">' + esc(t('srv_old', { s: 'v' + (window.GH_SRV_OLD === true ? '?' : window.GH_SRV_OLD), g: 'v' + (window.GH_V || (typeof GH_V !== 'undefined' ? GH_V : '')) })) + '</div>');
+}
+window.addEventListener('gh-srv-old', srvOldShow);
+
+/* =====================================================================
+   2) ⚡ the speed meter: the phone sends its timings every 5 minutes
+   ===================================================================== */
+function spdSend(){
+  var m = window.__SPD; if (!m || !S.auth || !navigator.onLine) return;
+  var rows = Object.keys(m).filter(function(k){ return k !== 'apiSpeedLog'; }).map(function(k){ var a = m[k]; return { fn: k, n: a.n, sum: a.sum, max: a.max, srv: a.srv, srvN: a.srvN, slow: a.slow, to: a.to, fail: a.fail }; });
+  if (!rows.length) return;
+  window.__SPD = {}; Object.keys(m).forEach(function(k){ delete m[k]; });
+  try { google.script.run.withFailureHandler(function(){}).apiSpeedLog(A(), rows); } catch (e) {}
+}
+setInterval(spdSend, 5 * 60000);
+document.addEventListener('visibilitychange', function(){ if (document.hidden) spdSend(); });
+var SPN = { apiHome:'Home', apiPatient:'Open a patient', apiPatientFile:'Patient file (summary)', apiDxGet:'Specialty page', apiDxSave:'Save assessment', apiRegister:'Register', apiUpload:'Upload a photo', apiPulse:'Live check (10 s)',
+  apiBoot:'App start', apiPatients:'Patients list', apiBoard:'Board', apiStats:'Stats', apiDuty:'On duty', apiPhoto:'Show a photo', apiRegAfter:'Telegram after registering', apiAdminData:'Admin console', apiMe:'Me page', apiSearch:'Search', apiDutySet:'Start / end duty' };
+var SPD8 = { days: 1, r: null };
+function spdPaint(){
+  var c = $('#spdCard'); if (!c) return; var r = SPD8.r;
+  var cls = function(ms){ return ms >= 6000 ? 'bad' : ms >= 2500 ? 'mid' : 'ok'; }, s = function(ms){ return ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : ms + ' ms'; };
+  c.innerHTML = '<div class="sh"><span class="n">⚡</span><span>' + esc(t('spd_t')) + '</span></div><div class="hint">' + esc(t('spd_sub')) + '</div>' +
+    '<div class="seg chips">' + [[1, 'spd_today'], [7, 'spd_7'], [30, 'spd_30']].map(function(o){ return '<button class="chip' + (SPD8.days === o[0] ? ' on' : '') + '" data-spdd="' + o[0] + '">' + esc(t(o[1])) + '</button>'; }).join('') + '</div>' +
+    (!r ? '<div class="hint">…</div>' : !r.list.length ? '<div class="hint">' + esc(t('spd_none')) + '</div>' :
+      '<div class="spd8" style="overflow-x:auto"><table><tr><th>' + esc(t('spd_fn')) + '</th><th>' + esc(t('spd_n')) + '</th><th>' + esc(t('spd_avg')) + '</th><th>' + esc(t('spd_max')) + '</th><th>' + esc(t('spd_srv')) + '</th><th>' + esc(t('spd_to')) + '</th></tr>' +
+      r.list.slice(0, 25).map(function(x){ return '<tr><td title="' + esc(x.fn) + '">' + esc(SPN[x.fn] || x.fn.replace(/^api/, '')) + '</td><td>' + x.n + '</td><td class="' + cls(x.avg) + '">' + s(x.avg) + '</td><td class="' + cls(x.max) + '">' + s(x.max) + '</td><td>' + (x.srv ? s(x.srv) : '—') + '</td><td class="' + (x.to ? 'bad' : '') + '">' + (x.to || '') + '</td></tr>'; }).join('') + '</table></div>');
+}
+function spdLoad(){ apiQuiet('apiSpeed', A(), SPD8.days).then(function(r){ if (r && r.ok) { SPD8.r = r; spdPaint(); } }); }
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-spdd]'); if (!b) return; SPD8.days = +b.getAttribute('data-spdd'); SPD8.r = null; spdPaint(); spdLoad(); });
+
+/* =====================================================================
+   3) 🗄 the archive card
+   ===================================================================== */
+var ARC8 = null;
+function arcPaint(){
+  var c = $('#arcCard'); if (!c || !ARC8) return; var a = ARC8;
+  c.innerHTML = '<div class="sh"><span class="n">🗄</span><span>' + esc(t('arc_t')) + '</span></div><div class="hint">' + esc(t('arc_sub')) + '</div>' +
+    '<label class="l">' + esc(t('arc_keep')) + '</label><select id="arcDays" style="width:auto">' + [0, 60, 90, 120, 180, 365].map(function(n){ return '<option value="' + n + '"' + (a.days === n ? ' selected' : '') + '>' + esc(n ? t('arc_days', { n: n }) : t('arc_off')) + '</option>'; }).join('') + '</select>' +
+    '<div class="hint">' + esc(t('arc_rows', { n: a.rows, d: a.oldest || '—' })) + (a.last ? ' · ' + esc(t('arc_last', { t: a.last })) : '') + '</div>' +
+    '<div class="btns" style="justify-content:flex-start;gap:8px"><button class="btn ghost sm" data-arcnow="1" style="width:auto">' + esc(t('arc_now')) + '</button>' + (a.url ? '<a class="btn ghost sm" style="width:auto" href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(t('arc_open')) + '</a>' : '') + '</div>';
+}
+document.addEventListener('change', function(e){ if (e.target && e.target.id === 'arcDays') api('apiArchiveSave', A(), +e.target.value).then(function(r){ if (r && r.ok) { ARC8 = r; arcPaint(); toast(t('xc_saved')); } }).catch(function(){}); });
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-arcnow]'); if (!b) return; b.disabled = true; api('apiArchiveNow', A()).then(function(r){ if (r && r.ok) { ARC8 = r; arcPaint(); toast(t('arc_moved', { n: r.moved || 0 }), 'ok'); } }).catch(function(){}); });
+
+/* =====================================================================
+   4) Home: ask only when something changed; the clock on the cards moves by itself
+   ===================================================================== */
+var _v68rf = rfMs;
+rfMs = function(){ var live = typeof PL !== 'undefined' && PL.init && Date.now() - PL.at < 45000; return live ? Math.max(_v68rf(), 300000) : _v68rf(); };
+setInterval(function(){
+  if (S.view !== 'home' || document.hidden || !S.home) return;
+  var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+  if ($('#modal.on')) return;
+  var y = window.scrollY; try { renderHome(); window.scrollTo(0, y); } catch (e) {}
+}, 60000);
+
+/* =====================================================================
+   5) every change: on the phone first when the internet is bad · sent once
+   ===================================================================== */
+var WQ_EX = /^api(Register|Upload|MediaAdd|DxUpload|Login|Logout|Signup|Join|Owner|Pass|Pin|Week|PcKey|PhoneShow|SpeedLog|RegAfter|Pulse|Print|ReportPic|Boot)/;
+function wqLoad(){ try { return JSON.parse(localStorage.getItem('ter.wq') || '[]') || []; } catch (e) { return []; } }
+function wqSave(q){ try { if (q.length) localStorage.setItem('ter.wq', JSON.stringify(q)); else localStorage.removeItem('ter.wq'); } catch (e) {} wqBar(); }
+function wqBar(){
+  var q = wqLoad(), b = $('#wqBar');
+  if (!q.length || !S.auth) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'wqBar'; document.body.appendChild(b); }
+  var need = q.filter(function(x){ return x.need; }).length;
+  b.classList.toggle('need', !!need); b.textContent = need ? t('wq_need', { n: need }) : t('wq_bar', { n: q.length });
+}
+function wqSig(fn, args){ try { return fn + '|' + JSON.stringify(args.slice(1)); } catch (e) { return fn + '|' + Math.random(); } }
+function wqCall(fn, args, rid){
+  return new Promise(function(res, rej){
+    try { window.__RID = rid; var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej); r[fn].apply(r, args); } catch (e) { window.__RID = ''; rej(e); }
+  });
+}
+function wqWants(fn){ return !!window.GH_FAST && API_WRITE.test(fn) && !WQ_EX.test(fn); }
+/* called by api() for a change: sent with an id (done once on the server), retried quietly, then kept on the phone */
+function wqSend(fn, args){
+  var rid = rid65();
+  return new Promise(function(res, rej){
+    var n = 0;
+    (function attempt(){
+      n++; busy(true);
+      wqCall(fn, args, rid).then(function(r){ busy(false); res(r); }, function(e){
+        busy(false);
+        var m = (e && e.message) || String(e);
+        if (/AUTH:/.test(m)) { authFail(m.replace(/.*AUTH:/, '')); rej({ auth: true }); return; }
+        if (!regNetErr(m)) { var key = m.replace(/^(Exception|Error):\s*/, '').trim(); toast(I18N.en[key] ? t(key) : t('ERR_NET') + ' (' + m.slice(0, 120) + ')', 'err'); rej(e); return; }
+        if (n < 3) return setTimeout(attempt, n === 1 ? 1500 : 4000);
+        var q = wqLoad(), sig = wqSig(fn, args);
+        if (!q.some(function(x){ return x.sig === sig; })) q.push({ fn: fn, args: args, rid: rid, sig: sig, at: Date.now(), view: S.view, id: S.id || '' });
+        wqSave(q); toast(t('wq_saved'), 'ok', 7000);
+        setTimeout(wqFlush, 15000);
+        res({ ok: false, code: 'Q_WAIT', queued: true });
+      });
+    })();
+  });
+}
+I18N.en.Q_WAIT = I18N.en.wq_saved; I18N.ar.Q_WAIT = I18N.ar.wq_saved;
+var wqBusy = false;
+function wqFlush(){
+  var q = wqLoad(); if (!q.length || wqBusy || !navigator.onLine || !S.auth) return;
+  var x = q.filter(function(i){ return !i.need; })[0]; if (!x) return;
+  wqBusy = true; x.args[0] = A();
+  wqCall(x.fn, x.args, x.rid).then(function(r){
+    wqBusy = false; var q2 = wqLoad(), i = q2.findIndex(function(y){ return y.rid === x.rid; });
+    if (r && r.ok === false && r.code) { if (i >= 0) q2[i].need = r.code; wqSave(q2); return; }
+    if (i >= 0) q2.splice(i, 1); wqSave(q2);
+    toast(t('wq_sent'), 'ok', 4000); try { ptDropArgs(x.args); liveRefresh(); } catch (e) {}
+    setTimeout(wqFlush, 600);
+  }, function(e){
+    wqBusy = false; var m = (e && e.message) || String(e);
+    if (!regNetErr(m) && !/AUTH:/.test(m)) { var q2 = wqLoad(), i = q2.findIndex(function(y){ return y.rid === x.rid; }); if (i >= 0) { q2[i].need = m.replace(/^(Exception|Error):\s*/, '').slice(0, 80); wqSave(q2); } }
+  });
+}
+setInterval(wqFlush, 15000);
+window.addEventListener('online', function(){ setTimeout(wqFlush, 1500); });
+setTimeout(function(){ wqBar(); wqFlush(); }, 3000);
+document.addEventListener('click', function(e){
+  if (e.target.closest && e.target.closest('#wqBar')) {
+    var q = wqLoad();
+    modal('<h3>⏳ ' + esc(t('wq_t')) + '</h3>' + q.map(function(x, i){ return '<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>' + esc(SPN[x.fn] || x.fn.replace(/^api/, '')) + '</b> <small class="hint" style="margin:0">' + esc(new Date(x.at).toLocaleTimeString()) + '</small>' +
+      (x.need ? '<div class="hint" style="color:var(--err);font-weight:700;margin:2px 0 0">' + esc(t(x.need) !== x.need ? t(x.need) : x.need) + '</div>' : '') + ' <button class="chip" data-wqdel="' + i + '" style="min-height:28px;padding:2px 10px">' + esc(t('wq_del')) + '</button></div>'; }).join('') +
+      '<div class="btns"><button class="btn ghost" data-act="modalClose">' + esc(t('ad_ok')) + '</button><button class="btn" data-wqretry="1">' + esc(t('wq_retry')) + '</button></div>');
+    return;
+  }
+  var d = e.target.closest && e.target.closest('[data-wqdel]'); if (d) { var q3 = wqLoad(); q3.splice(+d.getAttribute('data-wqdel'), 1); wqSave(q3); closeModal(); return; }
+  if (e.target.closest && e.target.closest('[data-wqretry]')) { var q4 = wqLoad(); q4.forEach(function(x){ delete x.need; }); wqSave(q4); closeModal(); wqFlush(); }
+});
+
+/* =====================================================================
+   SETTINGS: grouped, folded, searchable
+   ===================================================================== */
+var ADM_G = [
+  ['acct', '👑', ['admMe', 'v4Fb']], ['flow', '🚑', ['urgCard', 'prCard', 'xdsCard', 'v4Place']], ['spec', '🦴', ['xcsCard', 'aorCard', 'aosCard']],
+  ['photo', '📷', ['psCard', 'prtCard', 'bkCard']], ['tg', '✈️', ['tsCard']], ['priv', '🔒', ['phvCard', 'v4Perms']], ['vids', '🎬', ['v4Vids']],
+  ['speed', '⚡', ['spdCard', 'arcCard', 'spCard', 'svCard', 'usCard']], ['other', '⋯', []]
+];
+var HUB_OPEN = {};
+function hubBuild(host, groups, prefix, before){
+  var hub = host.querySelector('#' + prefix + 'Hub');
+  if (!hub) {
+    hub = document.createElement('div'); hub.id = prefix + 'Hub';
+    hub.innerHTML = '<div class="hub8s"><input type="search" data-hubq="' + prefix + '" placeholder="' + esc(t('hub_find')) + '"></div>' + groups.map(function(g){
+      return '<details class="hub8" data-g="' + g[0] + '"' + (HUB_OPEN[prefix + g[0]] || window.__HUB_ALL ? ' open' : '') + '><summary><span class="i">' + g[1] + '</span><span class="tx"><b>' + esc(t(g[3] || ('hub_' + g[0]))) + '</b><small>' + esc(t(g[4] || ('hub_' + g[0] + 'S')) !== (g[4] || ('hub_' + g[0] + 'S')) ? t(g[4] || ('hub_' + g[0] + 'S')) : '') + '</small></span><span class="chev">›</span></summary><div class="hb"></div></details>';
+    }).join('');
+    if (before && before.parentNode === host) host.insertBefore(hub, before); else host.insertBefore(hub, host.firstChild);
+  }
+  return hub;
+}
+function hubPlace(host, hub, groups, pick, extra){
+  var L = Array.prototype.slice.call(host.querySelectorAll(':scope > .card'));
+  if (extra) L = L.concat(Array.prototype.slice.call(extra.querySelectorAll(':scope > [id]')));
+  L.forEach(function(c){
+    var g = pick(c); if (!g) return;
+    var box = hub.querySelector('.hub8[data-g="' + g + '"] .hb'); if (!box || c.parentNode === box) return;
+    if (c.id) Array.prototype.slice.call(hub.querySelectorAll('[id="' + c.id + '"]')).forEach(function(o){ if (o !== c) o.remove(); });   // re-drawn → the new one replaces the old
+    box.appendChild(c);
+  });
+  hub.querySelectorAll('.hub8').forEach(function(d){
+    var box = d.querySelector('.hb'), g = groups.filter(function(x){ return x[0] === d.getAttribute('data-g'); })[0], order = (g && g[2]) || [];
+    Array.prototype.slice.call(box.children).sort(function(a, b){ var i = order.indexOf(a.id), j = order.indexOf(b.id); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); }).forEach(function(c){ if (box.lastElementChild !== c) box.appendChild(c); });
+    d.style.display = box.children.length ? '' : 'none';
+  });
+}
+function admHub(){
+  var host = $('#admBody'); if (!host || !S.adm || !S.adm.me || S.adm.me.role !== 'Owner') return;
+  var hub = $('#admHub');
+  if (S.admTab !== 'set') { if (hub) hub.style.display = 'none'; return; }
+  if (!$('#spdCard')) { var a = document.createElement('div'); a.className = 'card'; a.id = 'spdCard'; host.appendChild(a); spdPaint(); spdLoad(); }
+  if (!$('#arcCard')) { var b = document.createElement('div'); b.className = 'card'; b.id = 'arcCard'; host.appendChild(b); apiQuiet('apiArchive', A()).then(function(r){ if (r && r.ok) { ARC8 = r; arcPaint(); } }); }
+  var firstCard = Array.prototype.slice.call(host.querySelectorAll(':scope > .card')).filter(function(c){ return !c.classList.contains('hide'); })[0];
+  hub = hubBuild(host, ADM_G, 'adm', firstCard); hub.style.display = '';
+  var v4 = $('#v4Admin');
+  hubPlace(host, hub, ADM_G, function(c){ if (c.classList.contains('hide')) return null; var g = ADM_G.filter(function(x){ return x[2].indexOf(c.id) >= 0; })[0]; return g ? g[0] : 'other'; }, v4);
+  if (v4 && !v4._hubObs) { v4._hubObs = 1; HUB_MO.observe(v4, { childList: true }); }
+}
+var _v68Adm = renderAdmin;
+renderAdmin = function(){ _v68Adm.apply(this, arguments); try { admHub(); } catch (e) { console.error(e); } };
+var HUB_MO = new MutationObserver(function(){ clearTimeout(HUB_MO.t); HUB_MO.t = setTimeout(function(){ try { if (S.view === 'admin') admHub(); if (S.view === 'me') meHub(); } catch (e) {} }, 120); });
+setTimeout(function(){ var a = $('#admBody'), m = $('#meBody'); if (a) HUB_MO.observe(a, { childList: true }); if (m) HUB_MO.observe(m, { childList: true }); }, 500);
+document.addEventListener('toggle', function(e){ var d = e.target; if (!d || !d.classList || !d.classList.contains('hub8')) return; var p = d.closest('#admHub') ? 'adm' : 'me'; HUB_OPEN[p + d.getAttribute('data-g')] = d.open;
+  if (d.open && !window.__HUB_ALL) $$('#' + p + 'Hub .hub8[open]').forEach(function(x){ if (x !== d && !$('#' + p + 'Hub input').value) { x.open = false; HUB_OPEN[p + x.getAttribute('data-g')] = false; } }); }, true);
+document.addEventListener('input', function(e){
+  var p = e.target && e.target.getAttribute && e.target.getAttribute('data-hubq'); if (!p) return;
+  var q = e.target.value.trim().toLowerCase();
+  $$('#' + p + 'Hub .hub8').forEach(function(d){
+    if (!d.querySelector('.hb').children.length) return;
+    var hit = !q || d.textContent.toLowerCase().indexOf(q) >= 0;
+    d.classList.toggle('dim', !hit); if (q) d.open = hit;
+    $$('.hb > .card', d).forEach(function(c){ c.style.display = !q || c.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; });
+  });
+});
+/* the Me page */
+var ME_G = [['prof', '🪪', [], 'me_prof', 'me_profS'], ['alert', '🔔', [], 'me_alert', 'me_alertS'], ['app', '⚙️', [], 'me_app', 'me_appS'], ['own', '👑', [], 'me_own', 'me_ownS']];
+function mePick(c){
+  if (c.id === 'xpCard') return null;
+  var head = (c.textContent || '').trim().slice(0, 30);
+  if (/^meAlerts$|^meTg$/.test(c.id) || /^🔔|^✈️/.test(head)) return 'alert';
+  if (/^meSw$|^meDutyLim$|^meUnits$/.test(c.id) || /^🔒|^🩺|^🔄/.test(head)) return 'own';
+  if (/^⚙️/.test(head)) return 'app';
+  return 'prof';
+}
+function meHub(){
+  var host = $('#meBody'); if (!host) return;
+  var first = Array.prototype.slice.call(host.querySelectorAll(':scope > .card')).filter(function(c){ return c.id !== 'xpCard'; })[0];
+  if (!first && !$('#meHub')) return;
+  var hub = hubBuild(host, ME_G, 'me', first);
+  hubPlace(host, hub, ME_G, mePick);
+  if (!Object.keys(HUB_OPEN).some(function(k){ return /^me/.test(k); })) { var d = hub.querySelector('.hub8[data-g="prof"]'); if (d) d.open = true; }
+}
+var _v68Me = renderMe;
+renderMe = function(){ var r = _v68Me.apply(this, arguments); setTimeout(function(){ try { meHub(); } catch (e) {} }, 0); return r; };
+
+/* =====================================================================
+   ⚑ REPORT: first "about the app" or "about a patient / the hospital"
+   ===================================================================== */
+var _v68RpOpen = rpOpen;
+rpOpen = function(pid){ var r = _v68RpOpen.apply(this, arguments); if (RP) { RP.cat = pid ? 'hosp' : ''; RP.kind = ''; rpPaint(); } return r; };
+var _v68RpPaint = rpPaint;
+rpPaint = function(){
+  if (!RP) return _v68RpPaint.apply(this, arguments);
+  if (!RP.cat) {
+    $('#modalBox').innerHTML = '<div class="bf8"><div class="sh"><span>' + esc(t('rp_t')) + '</span><button class="x" onclick="closeModal()">✕</button></div><h4>' + esc(t('rc_q')) + '</h4><div class="rc8">' +
+      '<button type="button" data-rcat="app"><span class="i">📱</span><span>' + esc(t('rc_app')) + '<small>' + esc(t('rc_appS')) + '</small></span></button>' +
+      '<button type="button" data-rcat="hosp"><span class="i">🏥</span><span>' + esc(t('rc_hosp')) + '<small>' + esc(t('rc_hospS')) + '</small></span></button></div></div>';
+    return;
+  }
+  var keep = RP_K.slice();
+  if (RP.cat === 'app') { RP.kind = 'app'; RP_K.length = 0; RP_K.push('app'); }
+  else { var i = RP_K.indexOf('app'); if (i >= 0) RP_K.splice(i, 1); if (RP.kind === 'app') RP.kind = ''; }
+  try { _v68RpPaint.apply(this, arguments); } finally { RP_K.length = 0; keep.forEach(function(k){ RP_K.push(k); }); }
+  var box = $('#modalBox .bf8'); if (!box) return;
+  var sh = box.querySelector('.sh span'); if (sh) sh.insertAdjacentHTML('afterend', ' <button type="button" class="chip" data-rcat="" style="min-height:28px;padding:2px 10px">' + esc(t('rc_back')) + '</button>');
+  if (RP.cat === 'app') {
+    $$('#modalBox .bf8 > h4').forEach(function(h){ var nx = h.nextElementSibling; if (nx && (nx.classList.contains('cq') || nx.id === 'rpAbout')) { h.remove(); nx.remove(); } });
+    var hd = $('#rpHide'); if (hd) hd.closest('label').remove();
+  }
+};
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-rcat]'); if (!b || !RP) return; e.preventDefault(); e.stopImmediatePropagation(); rpKeep && $('#rpText') && rpKeep(); RP.cat = b.getAttribute('data-rcat'); RP.kind = RP.cat === 'app' ? 'app' : ''; rpPaint(); }, true);
+
 /* V4-END */
 /* =====================================================================
    BOOT
@@ -14783,7 +15115,7 @@ liveRefresh = function(){
         try { sessionStorage.setItem('gh.reload', String(Date.now())); } catch (e) {}
         return fetch('app.html?fresh=1', { cache: 'no-store' }).then(function(){ try { (window.top || window).location.reload(); } catch (e) { location.reload(); } });
       }
-      if (window.ghOld) window.ghOld();
+      if (window.ghOld) window.ghOld(sv);
     }).catch(function(){});
   }
   function boot(){
