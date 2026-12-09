@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '6.2';
+<script>var GH_V = '6.3';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -68,7 +68,7 @@
   function oldServer(){ if (told) return; told = true; try { if (window.parent !== window) window.parent.postMessage({ t: 'tdy-old' }, location.origin); } catch (e) {} }
   /* v5.2 ⚡ calls made at the same moment (opening a screen fires 3–6) travel together in ONE request:
      one start-up of the server instead of several, and the sheets are read once for all of them. */
-  var Q = [], QT = 0, SOLO = /Upload|Media|Photo|Xray|Image|Doc(Add|Save)|^apiStats$|^apiAdminData$|^apiPerf$|^apiResearch|^apiExport/;
+  var Q = [], QT = 0, SOLO = /Upload|Media|Photo|Xray|Image|Doc(Add|Save)|^apiStats$|^apiAdminData$|^apiPerf$|^apiResearch|^apiExport|^apiExpertise$|^apiDxGet$|^apiPatientFile$|^apiA4Report$/;   // v6.3: heavy reads travel alone (a slow one no longer holds the others)
   function batchMax(){ try { return +(JSON.parse(localStorage.getItem('ter.boot') || '{}').batch) || 0; } catch (e) { return 0; } }
   function send(fn, args, ok, fail){
     if (SOLO.test(fn) || batchMax() < 2) return call(fn, args, ok, fail);
@@ -2701,8 +2701,9 @@ function toast(msg, kind, ms){ var el=$('#toast'); el.textContent=msg; el.classN
 function busy(on){ S.busy += on?1:-1; if(S.busy<0) S.busy=0; $('#busy').classList.toggle('on', S.busy>0); }
 
 /* google.script.run → Promise.  AUTH errors send you back to sign-in. */
+var API_WRITE = /Save|Set|Add|Del|Remove|Register|Upload|Mark|Order|Ask|Decide|Post|Book|Toggle|Start|End|Send|Printed|Change|Edit|Update|Create|Approve|Reject|Cancel|Move|Transfer|Accept|Report|Login|Join|Signup|Media|Photo|Duty|Done|Call|Pass|Logout|Note|Assign/;
 function api(fn){
-  var args = Array.prototype.slice.call(arguments, 1);
+  var args = Array.prototype.slice.call(arguments, 1), second = !!window.__netRetry;   // v6.3: a reading call that times out is sent once more, quietly
   busy(true);
   return new Promise(function(res, rej){
     var r = google.script.run.withSuccessHandler(function(x){ busy(false); res(x); })
@@ -2713,6 +2714,7 @@ function api(fn){
         if (/too many|simultaneous|invoked too many|try again later/i.test(m)) { rej(e); return; }   // v5.6: busy — retried quietly (r_speed50)
         var key = m.replace(/^(Exception|Error):\s*/,'').trim();
         if (I18N.en[key]) { toast(t(key), 'err'); rej(e); return; }
+        if (!second && !API_WRITE.test(fn) && /Timed out|Failed to fetch|NetworkError|Load failed|network/i.test(m)) { var q = e instanceof Error ? e : new Error(m); q.netRetry = true; rej(q); return; }
         toast(t('ERR_NET')+' ('+m.slice(0,120)+')', 'err'); rej(e);
       });
     r[fn].apply(r, args);
@@ -6801,6 +6803,9 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
 
 
 
+
+
+
 /* V4-START (generated from v4/*.js — edit those files) */
 /* =====================================================================
    v4.0 — SIGN-IN RULES · AHWAL DESK · TEST COPY  (server: Rules.gs)
@@ -10183,7 +10188,10 @@ function busyRetry(go, n){
 }
 api = function(fn){
   var args = arguments, view = LD_FN[fn], tries = 0;
-  var go = function(){ return busyRetry(function(){ return _v50Api.apply(null, args); }, 0); };
+  var go = function(){ return busyRetry(function(){ return _v50Api.apply(null, args); }, 0).catch(function(e){
+    if (!e || !e.netRetry) throw e;                                      // v6.3: a reading call timed out → once more after 2 s, quietly
+    return new Promise(function(res){ setTimeout(res, 2000); }).then(function(){ window.__netRetry = true; try { return _v50Api.apply(null, args); } finally { window.__netRetry = false; } });
+  }); };
   if (!view) return go();
   return go().catch(function(e){
     if (tries++ === 0) return new Promise(function(res){ setTimeout(res, 1500); }).then(go);   // one quiet retry
@@ -12528,6 +12536,299 @@ document.addEventListener('change', function(e){
   if (e.target && e.target.id === 'xpWho') { XP.who = e.target.value; xpLoad(); }
   if (e.target && e.target.id === 'xpDays') { XP.days = +e.target.value; xpLoad(); }
 });
+
+/* =====================================================================================
+   v6.3 THE ASSESSMENT AS NUMBERED STEPS
+     • One step open at a time (the others fold into one line with ✓ and a summary) · "Next ›" · the bar stays on top
+       while scrolling, says which step you are on, and a tap takes you to the next step that still needs an answer
+     • Diagnosis = one step in two columns (wide screens): left what YOU write, right the app's lines to confirm
+     • Closed or open must be answered for every fracture (unless the text says it: open / closed / OG I-III / Gustilo …)
+       → open: Gustilo grade · X-ray code = 6–7 numbers by default (owner setting) and stops flashing once right
+     • Consultations: Micro · Pediatrics · Pelvis · Arthroplasty
+     • Treatment: 💊 drugs by group (the common Egyptian brands; the owner can change every list) + 🩹 care & advice
+     • A senior written by hand once is in the list next time
+   ===================================================================================== */
+Object.assign(I18N.en, {
+  xc_dx:'Diagnosis', xc_dxH:'Left: write what you think. Right: the app turns it into lines — confirm each one.', xc_you:'✍️ What you think', xc_app:'🤖 The app’s lines — confirm each',
+  xc_next:'Next ›', xc_now:'Now', xc_goNext:'Next to answer', xc_allOk:'All ready — tap Save at the end', xc_edit:'✎', xc_asEr:'As the ER wrote', xc_changed:'Corrected',
+  xc_none:'—', xc_openQ:'Closed or open?', xc_og:'Gustilo grade (open)', xc_xrayH:'{a}–{b} numbers',
+  xc_consH:'e.g. Micro, Pediatrics, Pelvis, Arthroplasty', dx_PELV:'Pelvis', dx_ARTH:'Arthroplasty',
+  xc_drugs:'💊 Drugs', xc_care:'🩹 Care & advice', xc_pickDrug:'Tap a drug to add it', xc_hand:'written before',
+  xc_c_ANALG:'Analgesics', xc_c_NSAID:'Anti-inflammatory', xc_c_TOPIC:'Topical', xc_c_ABX:'Antibiotics', xc_c_NEURO:'Neurotonics', xc_c_VIT:'Vitamins & calcium',
+  xc_c_SPASM:'Antispasmodics', xc_c_LAX:'Laxatives', xc_c_EMET:'Antiemetics', xc_c_ACID:'Stomach protection',
+  xc_setT:'🦴 Assessment settings', xc_setXray:'X-ray code length (numbers)', xc_from:'from', xc_to:'to', xc_setDrugs:'💊 Quick drug lists', xc_setDrugsH:'One drug per line. Empty = the app’s own list.',
+  xc_saveList:'Save this list', xc_reset:'Back to the app’s list', xc_saved:'Saved.',
+  ERR_DX_OPEN:'Closed or open? Answer it for each fracture.'
+});
+Object.assign(I18N.ar, {
+  xc_dx:'التشخيص', xc_dxH:'الشمال: اكتب اللي شايفه. اليمين: التطبيق بيحوله لسطور — أكد كل واحد.', xc_you:'✍️ اللي إنت شايفه', xc_app:'🤖 سطور التطبيق — أكد كل واحد',
+  xc_next:'التالي ›', xc_now:'دلوقتي', xc_goNext:'اللي بعده محتاج إجابة', xc_allOk:'كله جاهز — دوس حفظ في الآخر', xc_edit:'✎', xc_asEr:'زي ما الطوارئ كتبت', xc_changed:'اتصحح',
+  xc_none:'—', xc_openQ:'مقفول ولا مفتوح؟', xc_og:'درجة Gustilo (مفتوح)', xc_xrayH:'{a}–{b} أرقام',
+  xc_consH:'مثلاً ميكرو، أطفال، حوض، مفاصل صناعية', dx_PELV:'حوض', dx_ARTH:'مفاصل صناعية',
+  xc_drugs:'💊 أدوية', xc_care:'🩹 رعاية ونصايح', xc_pickDrug:'دوس على الدوا عشان يتضاف', xc_hand:'اتكتب قبل كده',
+  xc_c_ANALG:'مسكنات', xc_c_NSAID:'مضادات التهاب', xc_c_TOPIC:'موضعي', xc_c_ABX:'مضادات حيوية', xc_c_NEURO:'مقويات أعصاب', xc_c_VIT:'فيتامينات وكالسيوم',
+  xc_c_SPASM:'مضادات تقلص', xc_c_LAX:'ملينات', xc_c_EMET:'مضادات قيء', xc_c_ACID:'حماية المعدة',
+  xc_setT:'🦴 إعدادات التقييم', xc_setXray:'طول كود الأشعة (أرقام)', xc_from:'من', xc_to:'لحد', xc_setDrugs:'💊 قوايم الأدوية السريعة', xc_setDrugsH:'دوا في كل سطر. فاضي = قايمة التطبيق.',
+  xc_saveList:'احفظ القايمة', xc_reset:'رجّع قايمة التطبيق', xc_saved:'اتحفظ.',
+  ERR_DX_OPEN:'مقفول ولا مفتوح؟ جاوب لكل كسر.'
+});
+(function(){ var st = document.createElement('style'); st.textContent =
+  '#asCard.as-card{overflow:visible}.as-top{position:sticky;top:var(--astop,112px);z-index:15;border-radius:20px 20px 0 0;box-shadow:0 6px 16px rgba(0,0,0,.08)}'+
+  '.as-top.mini .as-head .hint{display:none}.as-top.mini .as-t{font-size:16px}.as-top.mini{padding-top:10px;padding-bottom:10px}'+
+  '.as-nx{display:flex;gap:8px;align-items:center;margin-top:8px;width:100%;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:700;text-align:start;cursor:pointer}'+
+  '.as-nx span{flex:1}.acc{border:1px solid var(--line);border-radius:16px;margin:12px 0;background:var(--surface);overflow:hidden}.acc.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-s)}'+
+  '.acc-h{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}.acc-h .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc-s);color:var(--acc);font-weight:800;flex:none}'+
+  '.acc-h .n.ok{background:#16a34a;color:#fff}.acc-h .n.no{background:var(--err-s);color:var(--err)}.acc-h b{display:block;font-size:15.5px}.acc-h small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}'+
+  '.acc-h .tt{flex:1;min-width:0}.acc-h .ch{color:var(--mut)}.acc-b{padding:0 14px 14px}.acc-b>.hint:first-child{margin-top:0}.acc-nx{display:flex;justify-content:flex-end;margin-top:12px}.acc-nx .btn{width:auto}'+
+  '.dx2{display:grid;gap:14px}@media(min-width:900px){.dx2{grid-template-columns:1fr 1.25fr}}.dx2>div>h4{margin:4px 0 8px;font-size:14px;color:var(--acc)}'+
+  '.dpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding:8px;border:1px dashed var(--acc);border-radius:12px;background:var(--acc-s)}.dpick .chip{background:var(--surface)}';
+  document.head.appendChild(st); })();
+
+/* ---------- the drug lists (common Egyptian brands — generic in brackets) · the owner can replace any list ---------- */
+var XC_DRUGS = {
+  ANALG: ['Panadol (paracetamol)','Abimol (paracetamol)','Cetal (paracetamol)','Perfalgan IV (paracetamol)','Ketolac (ketorolac)','Tramal (tramadol)'],
+  NSAID: ['Cataflam (diclofenac K)','Voltaren (diclofenac Na)','Olfen (diclofenac)','Brufen (ibuprofen)','Celebrex (celecoxib)','Arcoxia (etoricoxib)','Mobic (meloxicam)','Feldene (piroxicam)','Airtal (aceclofenac)','Profenid (ketoprofen)'],
+  TOPIC: ['Voltaren Emulgel','Olfen gel','Reparil gel','Mobilat','Fastum gel','Hirudoid'],
+  ABX: ['Augmentin (amoxicillin/clavulanate)','Hibiotic (amoxicillin/clavulanate)','Curam (amoxicillin/clavulanate)','Unictam (ampicillin/sulbactam)','Cefaxone (ceftriaxone)','Zinnat (cefuroxime)','Velosef (cephradine)','Ciprobay (ciprofloxacin)','Tavanic (levofloxacin)','Flagyl (metronidazole)','Dalacin C (clindamycin)'],
+  NEURO: ['Milga (B1/B6)','Neurobion (B1/B6/B12)','Neuroton (B1/B6/B12)','Thiotacid (alpha lipoic acid)','Depovit B12 (cyanocobalamin)','Methylcobalamin'],
+  VIT: ['Calcium + vitamin D3 (Calcimate / Osteocare)','Devarol-S (vitamin D3)','Vidrop (vitamin D)','C-Retard (vitamin C)','Zinc'],
+  SPASM: ['Buscopan (hyoscine)','Visceralgine (tiemonium)','Duspatalin (mebeverine)','Alverinspasm (alverine/simethicone)'],
+  LAX: ['Duphalac (lactulose)','Agiolax','Dulcolax (bisacodyl)','Microlax (enema)','Liquid paraffin'],
+  EMET: ['Motilium (domperidone)','Primperan (metoclopramide)','Danset (ondansetron)','Zofran (ondansetron)'],
+  ACID: ['Controloc (pantoprazole)','Nexium (esomeprazole)','Antodine (famotidine)','Gaviscon','Maalox']
+};
+var XC_CARE = { en: ['Tetanus toxoid','Wound dressing','Ice & elevation','Arm sling','Crepe bandage','Rest','Follow up in the outpatient clinic'], ar: ['حقنة تيتانوس','غيار على الجرح','ثلج ورفع الطرف','حمّالة دراع','رباط ضاغط','راحة','متابعة في العيادة'] };
+function xcCats(sp){ return sp === 'ORT' ? ['ANALG','NSAID','TOPIC','ABX','NEURO','VIT'] : sp === 'GS' ? ['ANALG','SPASM','LAX','EMET','ACID','ABX'] : ['ANALG','NSAID','ABX','ACID','EMET','VIT']; }
+function xcDrugs(cat){ var o = (S.DXG && S.DXG.drugs) || {}; return (o[cat] && o[cat].length) ? o[cat] : (XC_DRUGS[cat] || []); }
+
+/* ---------- open / closed must be answered; Gustilo grade ---------- */
+var _v63AsParse = asParse;
+asParse = function(txt){
+  var L = _v63AsParse(txt), segs = String(txt||'').toLowerCase().split(/\s*(?:\+|;|\n|\/|,|&|\band\b|\bwith\b| و)\s*/);
+  L.forEach(function(x){
+    var seg = segs.filter(function(s){ var p = AS_PARTS.filter(function(q){ return q[0] === x.part; })[0]; return p && p[1].test(s); })[0] || '';
+    var og = seg.match(/\b(?:og|gustilo(?:\s*grade)?)\s*-?\s*(iii\s*[abc]|3\s*[abc]|iii|ii|i|[123])\b/);
+    if (og) { x.open = 'Open'; x.og = og[1].replace(/\s+/g,'').toUpperCase().replace(/^1$/,'I').replace(/^2$/,'II').replace(/^3/,'III'); }
+    x.openSet = !!og || /\bopen\b|compound|مفتوح|\bclosed\b|مقفول|مغلق/.test(seg);
+  });
+  return L;
+};
+var _v63LineNeed = xbLineNeed;
+xbLineNeed = function(l){
+  var n = _v63LineNeed(l);
+  if (DX && DX.spec === 'ORT' && dxPart(l.part) && l.kind && l.kind !== 'Soft' && !l.openOk) n.push('open');
+  return n;
+};
+var _v63AsStart = asStart;
+asStart = function(){
+  _v63AsStart(); if (!DX) return;
+  DX.lines.forEach(function(l){ if (l.id) { l.openOk = true; var m = String(l.note||'').match(/\bOG\s*(I{1,3}[ABC]?)\b/i); if (m) l.og = m[1].toUpperCase(); } });
+  DX.open = null; DX.dcat = '';
+};
+var _v63SugApply = asSugApply;
+asSugApply = function(){
+  var L = asParse(DX.prov);
+  _v63SugApply();
+  L.forEach(function(x){ DX.lines.forEach(function(l){ if (l.part === x.part && (l.side||'') === (x.side||'')) { if (x.openSet) l.openOk = true; if (x.og) l.og = x.og; } }); });
+  asDraw();
+};
+var _v63LineHtml = xbLineHtml;
+xbLineHtml = function(l, i){
+  var h = _v63LineHtml(l, i);
+  if (DX.spec !== 'ORT' || !dxPart(l.part) || l.kind === 'Soft' || !(DX.lopen[i] != null ? DX.lopen[i] : !!xbLineNeed(l).length)) return h;
+  // replace the closed/open buttons: nothing chosen until he answers · open → Gustilo grade
+  var need = !l.openOk, seg = '<label class="l req">'+esc(t('xc_openQ'))+(need?'<span class="needtag">← '+esc(t('xb_need'))+'</span>':'')+'</label>'+
+    '<div class="seg'+(need?' need':'')+'" data-xli="'+i+'" data-xlk="open">'+[['',t('dx_closed')],['Open',t('dx_open')]].map(function(v){ return '<button type="button" data-v="'+v[0]+'" class="'+(l.openOk && String(l.open||'')===v[0]?'on':'')+'">'+esc(v[1])+'</button>'; }).join('')+'</div>'+
+    (l.openOk && l.open === 'Open' ? '<label class="l">'+esc(t('xc_og'))+'</label>'+'<div class="seg" data-xli="'+i+'" data-xlk="og" style="display:grid;grid-template-columns:repeat(5,1fr)">'+['I','II','IIIA','IIIB','IIIC'].map(function(g){ return '<button type="button" data-v="'+g+'" class="'+(l.og===g?'on':'')+'">'+g+'</button>'; }).join('')+'</div>' : '');
+  return h.replace(/<div style="margin-top:6px"><div class="seg" data-xli="\d+" data-xlk="open">[\s\S]*?<\/div><\/div>/, seg);
+};
+window.addEventListener('click', function(e){                       // window: before the page's own handlers
+  var b = e.target.closest && e.target.closest('#asCard [data-xlk="open"] button'); if (!b || !DX) return;
+  var i = +b.parentNode.getAttribute('data-xli'); if (DX.lines[i]) DX.lines[i].openOk = true;
+}, true);
+/* the text → lines summary shows the grade */
+var _v63LineText = xbLineText;
+xbLineText = function(l){ var s = _v63LineText(l); return l.open === 'Open' && l.og ? s.replace(/\bopen\b/, 'open (OG ' + l.og + ')') : s; };
+
+/* ---------- steps ---------- */
+xbSteps = function(){
+  var g = S.DXG, p = S.P, ort = DX.spec === 'ORT', st = [], R = g.xrayRange || [6,7];
+  var xr = String(DX.xray||'').replace(/\D/g,''), ph2ok = !!(DX.phone2 || g.phone2 || p.Phone2 || p.Unidentified === 'Yes' || !g.phone1);
+  st.push(['codes', DX.decision === 'NotAdmit' || (xr.length >= R[0] && xr.length <= R[1])]);
+  st.push(['er', ph2ok && !!(DX.motOk || DX.motNew || DX.dotNew || DX.totNew)]);
+  st.push(['dx', DX.decision === 'NotAdmit' || (DX.lines.length > 0 && DX.lines.every(function(l){ return !xbLineNeed(l).length; }))]);
+  if (ort) st.push(['skin', DX.decision === 'NotAdmit' || !!DX.skin]);
+  var snrOk = DX.snrMode === 'me' || (DX.snrMode === 'other' && String(DX.senior||'').trim() && (DX.seniorCode || /^01[0125]\d{8}$/.test(String(DX.seniorPhone||'').replace(/\D/g,'')) || (g.me||{}).seniorOk) && DX.seniorSaw);
+  st.push(['snr', !!snrOk]);
+  if (ort) st.push(['cons', !!DX.consNeed]);
+  st.push(['dec', !!DX.decision && (DX.decision !== 'NotAdmit' || String(DX.why||'').trim().length >= 3) && (DX.decision !== 'Medical' || String(DX.treat||'').trim().length >= 2) && (DX.decision !== 'Conservative' || !!String(DX.cast||'').trim())]);
+  return st;
+};
+var XC_TITLE = { codes:['xb_codes','xb_codesH'], er:['xa_er','xb_erH'], dx:['xc_dx','xc_dxH'], skin:['dx_skin','xb_skinH'], snr:['xa_snr','xb_snrH'], cons:['xb_consQ','xc_consH'], dec:['xa_dec','xb_decH'] };
+function xcSum(k){
+  var g = S.DXG;
+  if (k === 'codes') return [DX.xray ? 'X-ray ' + DX.xray : '', DX.ticket ? 'Ticket ' + DX.ticket : ''].filter(Boolean).join(' · ') || t('xc_none');
+  if (k === 'er') { var ch = [!DX.motOk ? DX.motNew : '', !DX.motOk ? DX.dotNew : '', !DX.motOk ? DX.totNew : '', DX.phone2 && DX.phone2 !== g.phone2 ? '☎ ' + DX.phone2 : ''].filter(Boolean); return ch.length ? t('xc_changed') + ': ' + ch.join(' · ') : t('xc_asEr'); }
+  if (k === 'dx') return DX.lines.map(function(l, i){ return (DX.spec==='ORT'?'D':'')+(i+1)+' '+xbSum(l); }).join(' | ');
+  if (k === 'skin') return DX.skin ? t(DX.skin === 'Wound' ? 'xb_skinW' : 'xb_skinOk') : t('xc_none');
+  if (k === 'snr') return DX.snrMode === 'me' ? t('xb_snrMe') : DX.senior ? DX.senior + (DX.seniorSaw ? ' · ' + t(DX.seniorSaw === 'Saw' ? 'xa_snrSaw' : 'xa_snrNot') : '') : t('xc_none');
+  if (k === 'cons') return DX.consNeed === 'yes' ? DX.consults.map(function(c){ return t('dx_'+c); }).join(', ') || t('xb_yes') : DX.consNeed === 'no' ? t('xb_no') : t('xc_none');
+  if (k === 'dec') return DX.decision ? t({Admit:'xa_dAdmit',Conservative:'xa_dCons',Medical:'xa_dMed',NotAdmit:'xa_dNot'}[DX.decision]) + (DX.why ? ' — ' + DX.why : '') : t('xc_none');
+  return '';
+}
+
+/* ---------- the page ---------- */
+asDraw = function(){
+  var c = $('#asCard'), g = S.DXG; if (!c) return;
+  if (!g || !g.canWrite) { c.innerHTML = ''; return; }
+  var sp = g.canWrite, p = S.P, ort = sp === 'ORT';
+  c.classList.add('as-card');
+  if (!asDutyOk()) {
+    c.innerHTML = '<div class="as-top" style="position:static"><div class="as-t">'+asIcon(sp)+' '+esc(t('xa_title',{s:specName(sp)}))+'</div></div><div class="as-in">'+
+      '<div class="alert red" style="margin-top:12px"><span>🔒</span><span><b>'+esc(t('xa_lock'))+'</b><br>'+esc(t('xa_lockSub'))+'</span></div><button class="btn" data-act="dutyToggle" style="margin:10px 0 14px">🩺 '+esc(t('du_start'))+'</button></div>';
+    return;
+  }
+  if (!DX || DX.pid !== String(p.InternalID)) asStart();
+  var a = g.admits[sp] || {}, reg = g.regMs || asRegMs(p), steps = xbSteps(), ok = {}, order = steps.map(function(x){ return x[0]; });
+  steps.forEach(function(x){ ok[x[0]] = x[1]; });
+  var done = steps.filter(function(x){ return x[1]; }).length, firstBad = order.filter(function(k){ return !ok[k]; })[0];
+  // auto-advance: a one-tap step just became complete
+  if (DX._ok && DX.open && /^(skin|cons|snr)$/.test(DX.open) && !DX._ok[DX.open] && ok[DX.open] && !(DX.open === 'cons' && DX.consNeed === 'yes') && !(DX.open === 'snr' && DX.snrMode !== 'me') && !(DX.open === 'skin' && DX.skin === 'Wound')) DX.open = order.filter(function(k){ return !ok[k]; })[0] || null;
+  DX._ok = ok;
+  if (DX.open === undefined || DX.open === null && !DX._opened) { DX.open = firstBad || 'dec'; DX._opened = true; }
+  var cur = DX.open, nxt = firstBad;
+  var h = '<div class="as-top" id="asTop"><div class="as-head" style="margin:0"><div style="flex:1;min-width:0"><div class="as-t">'+asIcon(sp)+' '+esc(t('xa_title',{s:specName(sp)}))+'</div>'+
+    '<div class="hint" style="margin:3px 0 0"><bdi>'+esc(p.Name)+'</bdi> · '+(a.decision ? esc(t('xa_editing')) : '⏳ '+esc(t('xa_waiting',{d:dur(Date.now()-reg)})))+'</div></div>'+
+    '<button class="ib" data-as="close" title="'+esc(t('xa_close'))+'">✕</button></div>'+
+    '<div class="as-pg"><i style="width:'+Math.round(100*done/steps.length)+'%"></i></div><div class="as-pgt">'+esc(t('xb_prog',{d:done,n:steps.length}))+(cur ? ' · '+esc(t('xc_now'))+': '+(order.indexOf(cur)+1)+' '+esc(t(XC_TITLE[cur][0])) : '')+'</div>'+
+    '<button class="as-nx" data-acc-go="'+(nxt||'')+'"><span>'+(nxt ? esc(t('xc_goNext'))+': '+(order.indexOf(nxt)+1)+' · '+esc(t(XC_TITLE[nxt][0])) : '✓ '+esc(t('xc_allOk')))+'</span>'+(nxt?'›':'')+'</button></div><div class="as-in">';
+  var body = {};
+  var R = g.xrayRange || [6,7], xrNeed = DX.decision !== 'NotAdmit';
+  body.codes = '<div class="g2"><div><label class="l'+(xrNeed?' req':'')+'">'+esc(t('xb_xray'))+' <small class="hint" style="margin:0">'+esc(xrNeed ? t('xc_xrayH',{a:R[0],b:R[1]}) : t('xb_xrayNA'))+'</small></label><input id="asXray" data-dxm="xray" class="mono'+(xrNeed&&!ok.codes?' need':'')+'" dir="ltr" inputmode="numeric" maxlength="'+R[1]+'" value="'+esc(DX.xray||'')+'"></div>'+
+    '<div><label class="l">'+esc(t('xb_ticket'))+'</label><input id="asTicket" data-dxm="ticket" class="mono" dir="ltr" value="'+esc(DX.ticket||'')+'"></div></div><div class="hint" style="margin-top:4px">'+esc(t('xb_ticketH'))+'</div>';
+  body.er = xbErHtml();
+  body.dx = '<div class="dx2"><div><h4>'+esc(t('xc_you'))+'</h4><textarea data-dxm="prov" id="asProv" class="grow8" rows="3" dir="auto" placeholder="'+esc(t('xa_provPh'))+'">'+esc(DX.prov||'')+'</textarea>'+
+      (p.PossibleDx || p.CC ? '<div class="hint" style="margin-top:6px">'+esc(t('xa_erThought'))+': <b>'+esc(p.PossibleDx ? '? '+p.PossibleDx : p.CC)+'</b> <button class="chip" data-as="useEr" style="margin-inline-start:6px">'+esc(t('xa_use'))+'</button></div>' : '')+
+      '<div id="asSug">'+asSugHtml()+'</div></div>'+
+    '<div><h4>'+esc(t('xc_app'))+'</h4><div id="dxLines">'+DX.lines.map(xbLineHtml).join('')+'</div><button class="btn ghost" data-xl="add" style="width:100%">'+esc(t('dx_add'))+'</button></div></div>';
+  if (ort) { body.skin = '<div class="'+(!DX.skin && DX.decision !== 'NotAdmit'?'need':'')+'">'+asSeg('skin',[['Intact',t('xb_skinOk')],['Wound',t('xb_skinW')]],DX.skin)+'</div>';
+    if (DX.skin === 'Wound') body.skin += '<div class="hint" style="margin-top:6px">📷 '+esc(t('xb_skinWH'))+'</div><div class="as-ups" style="margin-top:6px">'+asUpBtn('clinical','Wound · whole limb','📷 '+t('xa_upWhole'))+asUpBtn('clinical','Wound · close-up','🔍 '+t('xa_upClose'))+'</div>'; }
+  body.snr = xbSnrHtml();
+  if (ort) body.cons = '<div class="'+(!DX.consNeed?'need':'')+'">'+asSeg('consNeed',[['no',t('xb_no')],['yes',t('xb_yes')]],DX.consNeed||'')+'</div>'+
+    (DX.consNeed === 'yes' ? '<div class="chips" style="margin-top:8px">'+['MICRO','PED','PELV','ARTH'].map(function(cc){ return '<button class="chip'+(DX.consults.indexOf(cc)>=0?' on':'')+'" data-dxcons="'+cc+'">'+esc(t('dx_'+cc))+'</button>'; }).join('')+'</div>' : '');
+  body.dec = xbDecHtml() + '<label class="l">'+esc(t('xa_note'))+'</label><input data-dxm="note" dir="auto" value="'+esc(DX.note||'')+'">';
+  order.forEach(function(k, ix){
+    var o = ok[k], open = cur === k, n = ix + 1;
+    h += '<div class="acc'+(open?' on':'')+'" data-xs="'+k+'"><div class="acc-h" data-acc="'+k+'"><span class="n'+(o?' ok':(DX.tried?' no':''))+'">'+(o?'✓':n)+'</span><span class="tt"><b>'+n+' · '+esc(t(XC_TITLE[k][0]))+'</b>'+
+      '<small>'+esc(open ? t(XC_TITLE[k][1]) : xcSum(k))+'</small></span><span class="ch">'+(open?'▴':'▾')+'</span></div>'+
+      (open ? '<div class="acc-b">'+body[k]+(k !== 'dec' ? '<div class="acc-nx"><button class="btn sm" data-acc-next="'+k+'">'+esc(t('xc_next'))+'</button></div>' : '')+'</div>' : '')+'</div>';
+  });
+  h += '<div class="alert red hide" id="mErr" style="margin-top:10px"></div><div class="as-foot"><button class="btn ghost" data-as="close" style="flex:0 0 auto;width:auto">'+esc(t('xa_close'))+'</button><button class="btn" data-dx="save">'+esc(t('xa_save'))+'</button></div></div>';
+  var y = window.scrollY, fid = document.activeElement && document.activeElement.id; c.innerHTML = h; window.scrollTo(0, y);
+  if (fid && $('#'+fid)) { try { var fe = $('#'+fid); fe.focus(); var L = fe.value.length; fe.setSelectionRange(L, L); } catch(e){} }
+  try { dxPh2(); } catch(e){} try { growAll(); } catch(e){}
+  try { var top = ($('#top') ? $('#top').offsetHeight : 60) + ($('#ptMenu') ? $('#ptMenu').offsetHeight : 50); c.style.setProperty('--astop', top + 'px'); } catch(e){}
+  var det = c.querySelector('details.as-er'); if (det) det.addEventListener('toggle', function(){ DX.erOpen = det.open; });
+  xcMini();
+};
+function xcGo(k){
+  if (!DX) return; DX.open = k || null; asDraw();
+  var el = k && $('#asCard [data-xs="'+k+'"]'), top = $('#asTop');
+  if (el) { var off = (parseInt(getComputedStyle($('#asCard')).getPropertyValue('--astop'), 10) || 110) + (top ? top.offsetHeight : 120) + 8; window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' }); }
+}
+document.addEventListener('click', function(e){
+  if (!DX || !e.target.closest) return;
+  var h = e.target.closest('#asCard [data-acc]'), n = e.target.closest('#asCard [data-acc-next]'), g = e.target.closest('#asCard [data-acc-go]');
+  if (!h && !n && !g) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (h) { var k = h.getAttribute('data-acc'); return xcGo(DX.open === k ? null : k); }
+  var order = xbSteps(), ok = {}; order.forEach(function(x){ ok[x[0]] = x[1]; });
+  var keys = order.map(function(x){ return x[0]; });
+  if (n) { var from = keys.indexOf(n.getAttribute('data-acc-next')); var nx = keys.slice(from + 1).filter(function(k){ return !ok[k]; })[0] || keys[from + 1] || 'dec'; return xcGo(nx); }
+  if (g) { var tgt = g.getAttribute('data-acc-go'); if (tgt) return xcGo(tgt); var sv = $('#asCard [data-dx="save"]'); if (sv) sv.scrollIntoView({ block:'center', behavior:'smooth' }); }
+}, true);
+/* the bar gets smaller once you scroll down */
+function xcMini(){ var t0 = $('#asTop'), c = $('#asCard'); if (!t0 || !c) return; t0.classList.toggle('mini', c.getBoundingClientRect().top < 0); }
+window.addEventListener('scroll', function(){ if (S.ptSec === 'task') xcMini(); }, { passive: true });
+/* X-ray code: right length → the step is done at once (no waiting to leave the box) */
+document.addEventListener('input', function(e){
+  if (!DX || !e.target || e.target.id !== 'asXray') return;
+  DX.xray = e.target.value; var R = (S.DXG && S.DXG.xrayRange) || [6,7], d = DX.xray.replace(/\D/g,''), v = d.length >= R[0] && d.length <= R[1];
+  if (v !== DX._xrV) { DX._xrV = v; asDraw(); }
+});
+/* the save button opens the step with the problem */
+var _v63DxSave = dxSave;
+dxSave = function(){
+  DX.lines.forEach(function(l){ if (l.open === 'Open' && l.og) l.note = 'OG ' + l.og + String(l.note||'').replace(/^OG\s*I{1,3}[ABC]?\s*·?\s*/i, '').replace(/^/, ' · ').replace(/^ · $/, ''); else if (l.open !== 'Open') l.note = String(l.note||'').replace(/^OG\s*I{1,3}[ABC]?\s*·?\s*/i, ''); });
+  var st = xbSteps(), bad = st.filter(function(x){ return !x[1]; })[0];
+  for (var i = 0; i < DX.lines.length; i++) if (DX.decision !== 'NotAdmit' && xbLineNeed(DX.lines[i]).indexOf('open') >= 0 && xbLineNeed(DX.lines[i]).length === 1) { DX.tried = true; DX.open = 'dx'; DX.lopen = {}; DX.lopen[i] = true; asDraw(); var e2 = $('#mErr'); if (e2) { e2.textContent = t('ERR_DX_OPEN'); e2.classList.remove('hide'); } return xcGo('dx'); }
+  if (bad) DX.open = bad[0];
+  _v63DxSave();
+};
+
+/* ---------- decision: drugs by group + care ---------- */
+var _v63DecHtml = xbDecHtml;
+xbDecHtml = function(){
+  var h = _v63DecHtml(), sp = DX.spec;
+  var pick = '<div class="hint" style="margin-top:8px"><b>'+esc(t('xc_drugs'))+'</b></div><div class="chips">'+xcCats(sp).map(function(c){ return '<button type="button" class="chip'+(DX.dcat===c?' on':'')+'" data-dcat="'+c+'">'+esc(t('xc_c_'+c))+' ▾</button>'; }).join('')+'</div>'+
+    (DX.dcat ? '<div class="dpick"><div class="hint" style="width:100%;margin:0 0 2px">'+esc(t('xc_pickDrug'))+'</div>'+xcDrugs(DX.dcat).map(function(d){ return '<button type="button" class="chip" data-as="trq" data-v="'+esc(d)+'">＋ '+esc(d)+'</button>'; }).join('')+'</div>' : '')+
+    '<div class="hint" style="margin-top:8px"><b>'+esc(t('xc_care'))+'</b></div><div class="chips">'+XC_CARE[S.lang==='ar'?'ar':'en'].map(function(x){ return '<button type="button" class="chip" data-as="trq" data-v="'+esc(x)+'">＋ '+esc(x)+'</button>'; }).join('')+'</div>';
+  return h.replace(/<div class="hint" style="margin-top:6px">[^<]*<\/div><div class="chips">(?:<button type="button" class="chip" data-as="trq"[^>]*>[^<]*<\/button>)+<\/div>/, pick);
+};
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('#asCard [data-dcat]'); if (!b || !DX) return;
+  e.preventDefault(); e.stopImmediatePropagation(); var c = b.getAttribute('data-dcat'); DX.dcat = DX.dcat === c ? '' : c; asDraw();
+}, true);
+
+/* ---------- seniors written by hand before → in the list ---------- */
+xbSnrList = function(){
+  var q = xbNorm(DX.senior); if (q.length < 2) return '';
+  var L = (S.DXG.seniors||[]).filter(function(s){ var n = xbNorm(s.name); return n.indexOf(q) >= 0 || q.split(' ').every(function(w){ return n.indexOf(w) >= 0; }) || (s.phone && s.phone.indexOf(q.replace(/\D/g,'')) >= 0 && q.replace(/\D/g,'').length >= 4); }).slice(0, 8);
+  return L.length ? '<div class="snr-l">'+L.map(function(s){ return s.hand
+      ? '<button data-as="snrHand" data-ph="'+esc(s.phone)+'" data-nm="'+esc(s.name)+'"><span style="flex:1"><b>'+esc(s.name)+'</b><br><small class="hint" style="margin:0" dir="ltr">📞 '+esc(s.phone)+'</small></span><span class="pill">'+esc(t('xc_hand'))+'</span></button>'
+      : '<button data-as="snrPick" data-code="'+esc(s.code)+'"><span style="flex:1"><b>'+esc(s.name)+'</b></span><span class="pill">'+esc(s.grade)+'</span></button>'; }).join('')+'</div>' : '';
+};
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('#asCard [data-as="snrHand"]'); if (!b || !DX) return;
+  e.preventDefault(); e.stopImmediatePropagation(); DX.senior = b.getAttribute('data-nm'); DX.seniorPhone = b.getAttribute('data-ph'); DX.seniorCode = ''; asDraw();
+}, true);
+
+/* ---------- owner: Admin console → Settings → 🦴 Assessment settings ---------- */
+var XCS = null, XCcat = 'ANALG';
+function xcsPaint(){
+  var el = $('#xcsCard'); if (!el || !XCS) return;
+  var R = XCS.xray || [6,7], cats = Object.keys(XC_DRUGS), cur = (XCS.drugs[XCcat] && XCS.drugs[XCcat].length) ? XCS.drugs[XCcat] : XC_DRUGS[XCcat];
+  var opt = function(v){ var o = ''; for (var n = 3; n <= 15; n++) o += '<option value="'+n+'"'+(n===v?' selected':'')+'>'+n+'</option>'; return o; };
+  el.innerHTML = '<div class="sh"><span class="n">🦴</span><span>'+esc(t('xc_setT').replace(/^🦴 /,''))+'</span></div>'+
+    '<label class="l">'+esc(t('xc_setXray'))+'</label><div style="display:flex;gap:8px;align-items:center">'+esc(t('xc_from'))+' <select id="xcsA" style="width:auto">'+opt(R[0])+'</select> '+esc(t('xc_to'))+' <select id="xcsB" style="width:auto">'+opt(R[1])+'</select></div>'+
+    '<label class="l" style="margin-top:14px">'+esc(t('xc_setDrugs'))+'</label><div class="hint">'+esc(t('xc_setDrugsH'))+'</div>'+
+    '<select id="xcsCat" style="margin-top:6px">'+cats.map(function(c){ return '<option value="'+c+'"'+(c===XCcat?' selected':'')+'>'+esc(t('xc_c_'+c))+(XCS.drugs[c]?' ✎':'')+'</option>'; }).join('')+'</select>'+
+    '<textarea id="xcsList" rows="8" dir="auto" style="margin-top:6px">'+esc(cur.join('\n'))+'</textarea>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" style="width:auto" data-xcs="save">'+esc(t('xc_saveList'))+'</button><button class="btn ghost sm" style="width:auto" data-xcs="reset">'+esc(t('xc_reset'))+'</button></div>';
+}
+document.addEventListener('change', function(e){
+  if (!XCS || !e.target) return;
+  if (e.target.id === 'xcsCat') { XCcat = e.target.value; return xcsPaint(); }
+  if (e.target.id === 'xcsA' || e.target.id === 'xcsB') api('apiXrayDigitsSave', A(), +$('#xcsA').value, +$('#xcsB').value).then(function(r){ if (r && r.ok) { XCS.xray = r.range; toast(t('xc_saved')); } else toast(t((r && r.code) || 'ERR_NET'), 'err'); xcsPaint(); });
+});
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-xcs]'); if (!b || !XCS) return;
+  e.preventDefault();
+  var list = b.getAttribute('data-xcs') === 'reset' ? [] : String($('#xcsList').value || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+  api('apiDrugListSave', A(), XCcat, list).then(function(r){ if (r && r.ok) { XCS.drugs = r.lists; toast(t('xc_saved')); xcsPaint(); } else toast(t((r && r.code) || 'ERR_NET'), 'err'); });
+});
+var _v63RenderAdmin = renderAdmin;
+renderAdmin = function(){
+  _v63RenderAdmin.apply(this, arguments);
+  var host = $('#admBody'); if (!host || !S.adm || !S.adm.me || S.adm.me.role !== 'Owner' || $('#xcsCard')) return;
+  var el = document.createElement('div'); el.className = 'card'; el.id = 'xcsCard';
+  var pr = $('#prCard'); if (pr) pr.after(el); else host.appendChild(el);
+  el.classList.toggle('hide', S.admTab !== 'set');
+  if (S.admTab === 'set') apiQuiet('apiAsSettings', A()).then(function(r){ if (r && r.ok) { XCS = r; xcsPaint(); } });
+};
+/* a line whose closed / open is not answered yet must not read "Closed" in its summary */
+var _v63Sum = xbSum;
+xbSum = function(l){ var s = _v63Sum(l); if (DX && DX.spec === 'ORT' && l.kind && l.kind !== 'Soft' && !l.openOk) s = s.replace(t('dx_closed'), t('xc_openQ')); else if (l.open === 'Open' && l.og) s = s.replace(t('dx_open'), t('dx_open') + ' (OG ' + l.og + ')'); return s; };
 
 /* V4-END */
 /* =====================================================================

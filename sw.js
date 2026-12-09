@@ -1,5 +1,5 @@
 /* Trauma ER — service worker: shows the alerts (even when the app is closed) and keeps the app shell offline-ready */
-const V = 'tdy-fast-6.2';
+const V = 'tdy-fast-6.3';
 /* v5.1 ⚡ the app's screens (app.html) are kept on the phone: it opens at once, even with weak internet.
    A new version on GitHub = a new V here → the phone takes all the files again (fresh) and uses them from the next opening;
    the app also checks version.json and offers "Update now". Data always comes from the hospital server (never kept here). */
