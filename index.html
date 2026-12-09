@@ -333,7 +333,8 @@ function getToken(loud){
 
 /* ---------- start ---------- */
 var q0 = new URLSearchParams(location.search);
-if (mobile && !standalone && q0.get('page') !== 'qr') { if (location.search) { try { localStorage.setItem('tdy.pending', JSON.stringify({ q: location.search, at: Date.now() })); } catch(e){} } $('#guide').hidden = false; drawGuide(); }
+/* v6.4: a patient link (Telegram) opens straight away */
+if (mobile && !standalone && q0.get('page') !== 'qr' && q0.get('page') !== 'patient') { if (location.search) { try { localStorage.setItem('tdy.pending', JSON.stringify({ q: location.search, at: Date.now() })); } catch(e){} } $('#guide').hidden = false; drawGuide(); }
 else openApp();
 window.TDY_DEBUG = { device: device, standalone: standalone, iosSafari: iosSafari, androidChrome: androidChrome };
 })();
