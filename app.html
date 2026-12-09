@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '6.6';
+<script>var GH_V = '6.7';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -6666,6 +6666,7 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
   ml_cName:'الاسم · السن', ml_cComorb:'الأمراض المزمنة', ml_cTodo:'المطلوب', ml_cLabs:'التحاليل', ml_cCodes:'الأشعة · رقم الطوارئ',
   ld_t:'المستشفى دلوقتي', ft_upd:'آخر تحديث', ld_stats:'الإحصائيات والرسوم', ld_sub:'ابحث عن أي مريض — الطوارئ والأدوار — من المربع تحت. عرض فقط.', ld_ward:'في الأدوار', ld_er:'سجلات الطوارئ',
   st_byHour:'الوصول حسب ساعة اليوم', st_resp:'سرعة كشف كل تخصص (متوسط الدقائق من النداء للكشف)', st_byMot:'طريقة الإصابة', r_Leader:'إدارة', lgAdm:'أدمن / إدارة' });
+
 
 
 
@@ -14535,6 +14536,182 @@ document.addEventListener('click', function(e){
   if (!e.target.closest || !e.target.closest('[data-uqretry]')) return;
   UPQ.items.forEach(function(x){ if ((x.st === 'fail' || x.st === 'hold') && x.data) { x.st = 'wait'; x.tries = 0; } }); UPQ.failed = 0; closeModal(); upqRun();
 });
+
+/* =====================================================================================
+   v6.7 (9 Dec 2026, 22:48)
+     • SCIC = supracondylar-intercondylar: distal femur or distal humerus (never femoral neck) — by the word in the
+       line, otherwise the app asks.
+     • 2+ specialties: the ER puts them IN ORDER (most severe first). No. 1 = the main specialty (it follows the case
+       and answers "previous surgeries").
+     • ⚑ Report → "📱 A problem in the app" (goes to the owner) + screenshots (any report) + the app's context.
+     • 🏠 a Home button above the ⚑ button, on every screen.
+   ===================================================================================== */
+(function(){ var st = document.createElement('style'); st.textContent = [
+  '#homeFab{position:fixed;inset-inline-start:10px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:40;border-radius:50%;width:44px;height:44px;min-height:0;padding:0;font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:.92}',
+  '@media print{#homeFab{display:none!important}}',
+  '.ord8{border:2px solid var(--acc);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--acc-s)}.ord8.bad{border-color:var(--err)}.ord8 b.t{display:block;margin-bottom:6px}',
+  '.ord8 .r{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}.ord8 .r:last-of-type{border:0}.ord8 .n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800}',
+  '.ord8 .r .nm{flex:1;font-weight:700}.ord8 .r small{color:var(--mut);font-weight:600}.ord8 .r button{width:auto;min-height:32px;padding:2px 10px}.ord8 .ok{margin-top:8px;width:100%}',
+  '.rp8pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.rp8pics img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.rp8pics .add{width:84px;height:84px;border:2px dashed var(--line2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;background:var(--surface)}'
+].join('\n'); document.head.appendChild(st); })();
+Object.assign(I18N.en, {
+  home_btn:'Home', ord_t:'🏁 Put the specialties in order — the most severe first', ord_sub:'No. 1 = the main specialty: it mostly follows the case (and records previous surgeries).', ord_up:'↑ Up', ord_main:'main', ord_ok:'✓ This order is right', ord_done:'✓ Order confirmed', ERR_ORDER:'Put the specialties in order (most severe first) and confirm.',
+  rk_app:'📱 A problem in the app (bug, slow, wrong screen…)', rp_pics:'📷 Screenshots (up to 3) — take a screenshot, then add it here', rp_appSub:'Goes to the owner, with the screen you were on, the app version and your phone.',
+  xd_scic:'SCIC — of which bone?'
+});
+Object.assign(I18N.ar, {
+  home_btn:'الرئيسية', ord_t:'🏁 رتّب التخصصات — الأخطر الأول', ord_sub:'رقم ١ = التخصص الرئيسي: هو اللي غالبًا هيتابع الحالة (وبيسجل العمليات السابقة).', ord_up:'↑ فوق', ord_main:'رئيسي', ord_ok:'✓ الترتيب ده صح', ord_done:'✓ الترتيب اتأكد', ERR_ORDER:'رتّب التخصصات (الأخطر الأول) وأكّد.',
+  rk_app:'📱 مشكلة في التطبيق (عطل، بطء، شاشة غلط…)', rp_pics:'📷 صور الشاشة (لحد ٣) — خد سكرين شوت وضيفها هنا', rp_appSub:'بتروح للمالك، ومعاها الشاشة اللي كنت فيها ونسخة التطبيق والموبايل.',
+  xd_scic:'SCIC — أنهي عضمة؟'
+});
+
+/* ---------- SCIC: distal femur or distal humerus ---------- */
+(function(){ var f = AS_PARTS.filter(function(x){ return x[0] === 'FNE'; })[0]; if (f) f[1] = new RegExp(f[1].source.replace(/\|\\bscic\\b/, '')); XD_CUE.FNE = new RegExp(XD_CUE.FNE.source.replace(/\|scic/, '')); })();
+var _v67Parse = xdParse;
+xdParse = function(txt){
+  var out = _v67Parse(txt);
+  String(txt || '').split('\n').forEach(function(row, k){
+    var r = row.toLowerCase(); if (!/\bscic\b|supra ?-?condylar[ -]?inter ?-?condylar/.test(r)) return;
+    var part = /femur|femoral|فخذ/.test(r) ? 'DFE' : /humer|عضد/.test(r) ? 'DHU' : '';
+    var side = /\b(rt|right)\b|يمين/.test(r) ? 'Rt' : /\b(lt|left)\b|شمال|يسار/.test(r) ? 'Lt' : '';
+    out = out.filter(function(x){ return x.row !== k; });
+    out.push({ part: part, ask: part ? null : ['DHU', 'DFE'], fam: part ? '' : 'scic', side: side, kind: 'Fx', open: /\bopen\b|مفتوح/.test(r) ? 'Open' : '', row: k, key: row.trim().toLowerCase() + '#0' });
+  });
+  return out.sort(function(a, b){ return a.row - b.row; });
+};
+
+/* ---------- 2+ specialties: in order, most severe first ---------- */
+function ordList(){
+  var a = allSpecs(), o = (F.specOrder || []).filter(function(c){ return a.indexOf(c) >= 0; });
+  a.forEach(function(c){ if (o.indexOf(c) < 0) o.push(c); });
+  if (!F.specOrder || !F.specOrder.length) { var U = F.urg || {}, rk = { E: 0, U: 1, R: 2 }; o.sort(function(x, y){ return (rk[U[x]] != null ? rk[U[x]] : 3) - (rk[U[y]] != null ? rk[U[y]] : 3); }); }   // a first guess: by how fast
+  return o;
+}
+mainSpecs = function(){ var o = ordList(); return o.slice(0, 1); };
+function ordDraw(){
+  var box = $('#whyBox'); if (!box) return;
+  var o = ordList(), el = $('#ord8');
+  if (o.length < 2) { if (el) el.remove(); F.orderOk = false; return; }
+  var sig = o.join(',') + '|' + !!F.orderOk + '|' + S.lang + '|' + !!S.tried;
+  if (el && el.getAttribute('data-sig') === sig) return;
+  if (!el) { box.insertAdjacentHTML('beforebegin', '<div id="ord8" class="ord8"></div>'); el = $('#ord8'); }
+  el.setAttribute('data-sig', sig); el.classList.toggle('bad', !!S.tried && !F.orderOk);
+  var U = F.urg || {};
+  el.innerHTML = '<b class="t">' + (F.orderOk ? '' : '<i class="hand8">👉</i> ') + esc(t('ord_t')) + '</b><div class="hint" style="margin:0 0 4px">' + esc(t('ord_sub')) + '</div>' +
+    o.map(function(c, i){ return '<div class="r"><span class="n">' + (i + 1) + '</span><span class="nm">' + esc(specName(c)) + (i === 0 ? ' <small>★ ' + esc(t('ord_main')) + '</small>' : '') + (U[c] ? ' <small>· ' + esc(t('ug_' + U[c])) + '</small>' : '') + '</span>' + (i ? '<button type="button" class="btn ghost sm" data-ordup="' + c + '">' + esc(t('ord_up')) + '</button>' : '') + '</div>'; }).join('') +
+    '<button type="button" class="btn ' + (F.orderOk ? 'ghost' : '') + ' sm ok" data-ordok="1">' + esc(t(F.orderOk ? 'ord_done' : 'ord_ok')) + '</button>';
+}
+document.addEventListener('click', function(e){
+  var u = e.target.closest && e.target.closest('[data-ordup]'), k = e.target.closest && e.target.closest('[data-ordok]'); if (!u && !k) return;
+  e.preventDefault();
+  if (u) { var o = ordList(), c = u.getAttribute('data-ordup'), i = o.indexOf(c); if (i > 0) { o.splice(i, 1); o.splice(i - 1, 0, c); } F.specOrder = o; F.orderOk = false; }
+  if (k) { F.specOrder = ordList(); F.orderOk = true; }
+  S.whySig = ''; refreshForm(); saveDraft();
+});
+var _v67Refresh = refreshForm;
+refreshForm = function(){ _v67Refresh.apply(this, arguments); try { ordDraw(); $$('#whyBox [data-wmain]').forEach(function(b){ b.style.display = 'none'; }); } catch (e) {} };
+var _v67Validate = validate;
+validate = function(){ var E = _v67Validate(); if (allSpecs().length > 1 && !F.orderOk) E.push({ f: 'specialties', code: 'ERR_ORDER' }); return E; };
+var _v67Blank = blankForm;
+blankForm = function(){ var f = _v67Blank(); f.specOrder = []; f.orderOk = false; return f; };
+/* the payload: specialties in that order, the main one first */
+var _v67Api = api;
+api = function(fn){
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (fn === 'apiRegister' && args[1] && typeof args[1] === 'object') {
+    var o = ordList(), d = args[1];
+    if (o.length > 1) { d.specialties = o.concat((d.specialties || []).filter(function(c){ return o.indexOf(c) < 0; })); d.mainSpecs = o.slice(0, 1); }
+    d.orderOk = !!F.orderOk || o.length < 2; d.v67 = true;
+  }
+  return _v67Api.apply(this, [fn].concat(args));
+};
+
+/* ---------- previous surgeries: only the MAIN specialty answers ---------- */
+var _v67Steps = xbSteps;
+xbSteps = function(){ var st = _v67Steps(); if (S.DXG && S.DXG.isMain === false) st = st.filter(function(x){ return x[0] !== 'psx'; }); return st; };
+
+/* ---------- 🏠 Home, always ---------- */
+function homeFab(){
+  var showIt = !!(S.auth && ['login', 'pass', 'join', 'qr', 'setup'].indexOf(S.view) < 0 && $('#repFab'));
+  var b = $('#homeFab');
+  if (!showIt) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'homeFab'; b.className = 'btn ghost'; b.setAttribute('data-act', 'homeFab'); document.body.appendChild(b); }
+  b.textContent = '🏠'; b.title = t('home_btn'); b.setAttribute('aria-label', t('home_btn'));
+}
+var _v67Show = show;
+show = function(){ var r = _v67Show.apply(this, arguments); try { homeFab(); } catch (e) {} return r; };
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#homeFab'); if (!b) return; e.preventDefault(); closeModal(); go('home'); window.scrollTo(0, 0); });
+setTimeout(homeFab, 1500);
+
+/* ---------- ⚑ report: "a problem in the app" + screenshots + context ---------- */
+if (RP_K.indexOf('app') < 0) RP_K.unshift('app');
+var ERRLOG = [];
+window.addEventListener('error', function(e){ ERRLOG.push(new Date().toISOString().slice(11, 19) + ' ' + String(e.message || '').slice(0, 140)); if (ERRLOG.length > 8) ERRLOG.shift(); });
+window.addEventListener('unhandledrejection', function(e){ var m = e.reason && (e.reason.message || e.reason); ERRLOG.push(new Date().toISOString().slice(11, 19) + ' ' + String(m || '').slice(0, 140)); if (ERRLOG.length > 8) ERRLOG.shift(); });
+function rpCtx(){
+  return ['v' + (window.APP_V || (S.home && S.home.v) || ''), 'screen: ' + S.view + (S.id ? ' ' + S.id : ''), 'fast app: ' + (typeof FAST !== 'undefined' ? 'yes' : (location.hostname.indexOf('github.io') >= 0 ? 'github' : 'google page')),
+    'online: ' + navigator.onLine + (navigator.connection ? ' · ' + (navigator.connection.effectiveType || '') + ' ' + (navigator.connection.downlink || '') + 'Mb' : ''),
+    'size: ' + innerWidth + '×' + innerHeight, 'phone: ' + navigator.userAgent.slice(0, 160), ERRLOG.length ? 'errors: ' + ERRLOG.join(' | ') : ''].filter(Boolean).join('\n');
+}
+var _v67RpPaint = rpPaint;
+rpPaint = function(){
+  _v67RpPaint.apply(this, arguments);
+  if (!RP) return;
+  RP.pics = RP.pics || [];
+  var txt = $('#rpText'); if (!txt) return;
+  if (RP.kind === 'app') { var sub = $('#modalBox .hint'); if (sub) sub.textContent = t('rp_appSub'); }
+  txt.insertAdjacentHTML('afterend', '<h4>' + esc(t('rp_pics')) + '</h4><div class="rp8pics">' + RP.pics.map(function(p, i){ return '<img src="' + p + '" data-rppic="' + i + '" title="✕">'; }).join('') +
+    (RP.pics.length < 3 ? '<label class="add">＋<input type="file" accept="image/*" multiple id="rpPicIn" style="display:none"></label>' : '') + '</div>');
+};
+document.addEventListener('change', function(e){
+  if (!e.target || e.target.id !== 'rpPicIn' || !RP) return;
+  rpKeep();
+  var fs = Array.prototype.slice.call(e.target.files || [], 0, 3 - (RP.pics || []).length);
+  Promise.all(fs.map(function(f){ return shrinkImg(f, 1400); })).then(function(L){ RP.pics = (RP.pics || []).concat(L.filter(Boolean)).slice(0, 3); rpPaint(); });
+});
+document.addEventListener('click', function(e){ var im = e.target.closest && e.target.closest('[data-rppic]'); if (!im || !RP) return; rpKeep(); RP.pics.splice(+im.getAttribute('data-rppic'), 1); rpPaint(); });
+var _v67Api2 = api;
+api = function(fn){
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (fn === 'apiReportAdd' && args[1] && typeof args[1] === 'object') { args[1].ctx = rpCtx(); args[1].pics = (args[1].pics || []).slice(0, 3); }
+  return _v67Api2.apply(this, [fn].concat(args));
+};
+/* the reports list: "📷 n" opens the screenshots */
+var _v67RepPaint = repPaint;
+repPaint = function(){
+  _v67RepPaint.apply(this, arguments);
+  (REPS.list || []).forEach(function(r){
+    if (!r.pics && !r.ctx) return;
+    var row = $('#modalBox [data-repid="' + r.id + '"]') || null;
+    var add = (r.pics ? ' <button class="chip" data-reppic="' + esc(r.id) + '|' + r.pics + '">📷 ' + r.pics + '</button>' : '') + (r.ctx ? '<pre class="hint" style="white-space:pre-wrap;font-size:11px;margin:4px 0 0">' + esc(r.ctx) + '</pre>' : '');
+    if (row) row.insertAdjacentHTML('beforeend', add);
+    else { var rows = $$('#modalBox .rp8 .row'); var ix = REPS.list.filter(function(x){ return REPS.f === 'all' || x.st === REPS.f; }).indexOf(r); if (rows[ix]) rows[ix].insertAdjacentHTML('beforeend', add); }
+  });
+};
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-reppic]'); if (!b) return;
+  var q = b.getAttribute('data-reppic').split('|'), n = +q[1], i = 0;
+  (function next(){ if (i >= n) return; api('apiReportPic', A(), q[0], i).then(function(r){ if (r && r.ok) { var o = document.createElement('div'); o.id = 'aoZoom'; o.innerHTML = '<button class="btn sm" style="width:auto">✕</button><img src="' + r.data + '">'; document.body.appendChild(o); } i++; }); })();
+});
+
+/* ---------- ⚡ on a patient page: "something changed" refreshes the LIGHT patient call; the file only if HE changed ---------- */
+liveRefresh = function(){
+  if (document.hidden) return;
+  var v = S.view;
+  if (v === 'home') { if (!($('#q') && $('#q').value)) apiQuiet('apiHome', A()).then(function(d){ if (d && S.view === 'home') { S.home = d; renderHome(); } }).catch(function(){}); }
+  else if (v === 'board' && typeof drawBoard === 'function') drawBoard();
+  else if (v === 'patients' && typeof drawPatients === 'function') drawPatients();
+  else if (v === 'duty' && typeof drawDuty === 'function') drawDuty();
+  else if (v === 'patient' && S.id) {
+    var id = S.id, k = ptKey('apiPatient', id), c = ptGet(k);
+    ptNet('apiPatient', [A(), id]).then(function(x){
+      if (!ptOk(x) || (c && JSON.stringify(x) === c.j)) return;          // nothing new about HIM → nothing more is asked
+      S._ptOpenAt = Date.now() - 10000; ptChanged('apiPatient', id, k);
+      var kf = ptKey('apiPatientFile', id), cf = ptGet(kf);
+      ptNet('apiPatientFile', [A(), id]).then(function(f){ if (ptOk(f) && (!cf || JSON.stringify(f) !== cf.j)) ptChanged('apiPatientFile', id, kf); }, function(){});
+    }, function(){});
+  }
+};
 
 /* V4-END */
 /* =====================================================================
