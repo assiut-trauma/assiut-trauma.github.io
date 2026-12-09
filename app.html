@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '5.9';
+<script>var GH_V = '6.0';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -256,7 +256,7 @@ svg.ch .hit{fill:transparent}svg.ch .hit:hover{fill:var(--acc-s);fill-opacity:.5
 .evday{font-size:12px;font-weight:800;color:var(--mut);margin:6px 0 8px;letter-spacing:.03em}
 .evgrp{margin-bottom:8px}
 .rec .rh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.rec .rn{font-size:19px;font-weight:800}.rwhere{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--acc-s);color:var(--acc);font-weight:700}
-.rg{margin:6px 0 10px}.rr{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.rr .rl{color:var(--mut);font-size:12.5px;font-weight:700}
+.rg{margin:6px 0 10px}.rr{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.rr .rv{white-space:pre-line}.rr .rl{color:var(--mut);font-size:12.5px;font-weight:700}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.th{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:var(--txt)}.th .ph{display:block;aspect-ratio:1;border-radius:7px;background:var(--line) center/cover no-repeat}.th small{font-size:10.5px;color:var(--mut)}
 .pv img{max-width:100%;max-height:70vh;display:block;margin:0 auto;border-radius:10px}.seg.sm2 button{min-height:34px;font-size:13px}
 .fsum{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}.fs-cc{margin:2px 0 6px}
@@ -3408,7 +3408,8 @@ function printTicket(p){
       setTimeout(function(){ window.print(); }, 60);
     });
   };
-  api('apiPrinted', A(), p.InternalID).then(function(r){ go2(r && r.ok && r.n > 1 ? { n:r.n, at:r.at } : null); }).catch(function(){ go2(null); });
+  if (typeof printOk==='function' && !printOk(p)) return toast(t(printWhyNot(p)), 'err');
+  api('apiPrinted', A(), p.InternalID).then(function(r){ if (r && r.ok===false && /^ERR_PRINT/.test(r.code||'')) return toast(t(r.code), 'err'); go2(r && r.ok && r.n > 1 ? { n:r.n, at:r.at } : null); }).catch(function(){ go2(null); });
 }
 /* ---------- card settings (Ahwal nurse / owner / admins with "sponsor") ---------- */
 var CS = null;
@@ -3530,28 +3531,8 @@ function renderPatient(p){
   var vit = [p.SBP && ('BP '+p.SBP+(p.DBP?'/'+p.DBP:'')), p.HR && ('HR '+p.HR), p.RR && ('RR '+p.RR), p.SpO2 && ('SpO₂ '+p.SpO2+'%'), p.Temp && (p.Temp+'°C'), p.ShockIndex && ('SI '+p.ShockIndex)].filter(Boolean).join(' · ');
   var mot = motRow(p.MOT);
   var h = '';
-  h += '<div class="card pt-hero" style="--cat:var('+catVar+')">'+
-    '<div class="r1"><span class="mono" style="font-weight:700;color:var(--acc)">'+esc(p.SystemNumber)+'</span>'+
-    (p.PhysFinal?'<span class="cat c-'+esc(p.PhysFinal)+'">'+esc(catLabel(p.PhysFinal))+'</span>':'')+
-    (!p.Disposition && typeof erSince==='function' && regMsOf(p.RegisteredAt) ? '<span class="hint" style="margin:0;font-weight:700">– '+esc(erSince(regMsOf(p.RegisteredAt)))+'</span>' : '')+
-    '<span class="pill">'+esc(p.Disposition ? dispoLabel(p.Disposition) : t('inEr'))+'</span></div>'+
-    '<div class="nm">'+esc(p.Name)+'</div>'+
-    '<div class="hint" style="font-size:14px">'+esc(ageTxt(p.Age,p.AgeUnit))+(String(p.AgeEstimated)==='Yes'?' (≈)':'')+' · '+esc(sexTxt(p.Sex))+(p.Residence?' · '+esc(p.Residence):'')+(p.Ticket?' · #'+esc(p.Ticket):'')+'</div>'+
-    '<div class="phones">'+phoneLinks(p)+'</div>'+
-    '<div class="times"><div><small>'+esc(t('arrived'))+'</small><b>'+esc(String(p.RegisteredAt).slice(11)||'–')+'</b> <span class="hint">'+(p._regMs?'⏱ '+esc(dur(now-p._regMs)):'')+'</span></div>'+
-    '<div><small>'+esc(t('injured'))+'</small><b>'+esc(p.PickupTime||'–')+'</b> <span class="hint">'+(inj?'⏱ '+esc(dur(now-inj.getTime())):'')+'</span></div></div>'+
-    '<div class="btns">'+(isPC()?'<button class="btn ghost sm" data-act="printP">🖨 '+esc(t('printAgain'))+'</button>':'')+'</div></div>';   // v4.4: no "copy link" — links stay hidden inside the app
-
-  h += '<div class="card"><div class="sh"><span class="n">≡</span>'+esc(t('summary'))+'</div><dl class="kv">'+
-    '<dt>'+esc(t('mot_l'))+'</dt><dd>'+(mot?esc(mot.x1)+' ':'')+'<b>'+esc(p.MOT)+'</b> '+esc(mot?lkLabel(mot):'')+(p.MOTDetail?'<br><span class="hint">'+esc(p.MOTDetail)+'</span>':'')+'</dd>'+
-    '<dt>'+esc(t('gcs_l'))+'</dt><dd><b class="mono">'+esc(p.GCS_Total)+'</b> <span class="hint">E'+esc(p.GCS_E)+' V'+esc(p.GCS_V)+' M'+esc(p.GCS_M)+(p.Pupils?' · '+esc(t('pupils'))+': '+esc(p.Pupils)+(p.GCS_P!==''?' · GCS-P '+esc(p.GCS_P):''):'')+'</span></dd>'+
-    '<dt>'+esc(t('vit_l'))+'</dt><dd>'+(vit?esc(vit):(String(p.Ambulatory)==='Yes'?esc(t('ambulatory')):'–'))+(p.PhysReasons?'<br><span class="hint">'+esc(p.PhysReasons)+'</span>':'')+(p.PhysOverrideReason?'<br><span class="hint">✎ '+esc(p.PhysOverrideReason)+'</span>':'')+'</dd>'+
-    '<dt>'+esc(t('nv_l'))+'</dt><dd>'+esc(p.NeuroER||'–')+(p.NeuroDetail?' <small class="hint">('+esc(p.NeuroDetail)+')</small>':'')+' / '+esc(p.VascER||'–')+(p.VascDetail?' <small class="hint">('+esc(p.VascDetail)+')</small>':'')+'</dd>'+
-    '<dt>'+esc(t('dx_l'))+'</dt><dd><b>'+esc(p.Diagnosis)+'</b></dd>'+
-    (flags.length?'<dt>'+esc(t('flags_l'))+'</dt><dd>'+flags.join('<br>')+'</dd>':'')+
-    (p.NationalID?'<dt>ID</dt><dd class="mono">'+esc(p.NationalID)+'</dd>':'')+
-    (p.Notes?'<dt>'+esc(t('notes_l'))+'</dt><dd>'+esc(p.Notes)+'</dd>':'')+
-    '</dl></div>';
+  // v6.0: the patient file comes first (it already has the name, phones, times and the clinical details)
+  h += '<div class="card" id="fileCard"></div>';
 
   // specialty board
   var canAdd = S.auth && /^(ER Resident|Resident|Owner|Admin|Nurse|ER Nurse)$/.test(S.auth.role||'') && String(p.TransferStatus)!=='Accepted' && (!p.Disposition || p.Disposition==='Admit');
@@ -3575,8 +3556,6 @@ function renderPatient(p){
   h += '<div class="card" id="floorCard">'+floorInner(p)+'</div>';
   // disposition
   h += '<div class="card" id="dispoCard">'+dispoInner(p)+'</div>';
-  // the patient file: everything from arrival until now, by time or by specialty
-  h += '<div class="card" id="fileCard"></div>';
 
   $('#ptBody').innerHTML = h;
   if (!S.pfMode) S.pfMode = store('pfMode') || 'time'; if (!S.pfTab) S.pfTab = store('pfTab') || 'now'; if (!S.pfGroup) S.pfGroup = store('pfGroup') || 'kind';
@@ -3758,8 +3737,8 @@ function roleTxt(r){ var k = 'r_'+String(r||'').replace(/ /g,'_'); return I18N.e
 function fmtWk(s){ var d = new Date(String(s).slice(0,10)+'T12:00:00'); if (isNaN(d)) return s; return d.toLocaleDateString(S.lang==='ar'?'ar-EG':'en-GB', {weekday:'short', day:'numeric', month:'short'}); }
 function randWeek(){ var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789', a=new Uint8Array(6), s=''; crypto.getRandomValues(a); for (var i=0;i<6;i++) s+=A.charAt(a[i]%A.length); return s; }
 function weakPin(p){ p=String(p||''); return /^(.)\1+$/.test(p) || '0123456789012345678'.indexOf(p)>=0 || '9876543210987654321'.indexOf(p)>=0; }
-function modal(html){ $('#modalBox').classList.remove('a4box'); $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); }
-function closeModal(){ $('#modal').classList.remove('on'); }
+function modal(html){ delete $('#modal').dataset.lock; $('#modalBox').classList.remove('a4box'); $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); }
+function closeModal(){ delete $('#modal').dataset.lock; $('#modal').classList.remove('on'); }
 
 function loadAdmin(){
   if (S.adm) renderAdmin();
@@ -4529,7 +4508,7 @@ function onField(ev){
 document.addEventListener('input', onField);
 document.addEventListener('change', onField);
 document.addEventListener('keydown', function(e){
-  if (e.key==='Escape'){ $('#lb').classList.remove('on'); $('#modal').classList.remove('on'); closeMenus(); }
+  if (e.key==='Escape'){ $('#lb').classList.remove('on'); if (!$('#modal').dataset.lock) $('#modal').classList.remove('on'); closeMenus(); }
   if (e.key==='Enter' && S.view==='login' && (e.target.id==='lgR'||e.target.id==='lgW')){ e.target.id==='lgR' ? $('#lgW').focus() : doLogin(); }
 });
 setInterval(function(){ if (S.view==='home' && S.home) renderHome(); }, 30000);
@@ -6396,7 +6375,7 @@ var EVK = { cprin:['🫀','ev_cprin'], cprout:['🫀','ev_cprout'], cprlog:['�
   photo:['📷','ev_photo'], dispo:['🏁','ev_dispo'], floor:['🛏','ev_floor'], print:['🖨','ev_print'], edit:['✎','ev_edit'] };
 function loadFile(id){
   var c = $('#fileCard'); if (!c) return;
-  c.innerHTML = '<div class="sh"><span class="n">📁</span><span>'+esc(t('pf_t'))+'</span></div><div class="hint">'+esc(t('loading'))+'</div>';
+  c.innerHTML = '<div class="hint">'+esc(t('loading'))+'</div>';
   api('apiPatientFile', A(), id).then(function(r){ if (S.view!=='patient') return; S.pf = r; renderFile(); }).catch(function(){});
 }
 function relT(ms){ var m = Math.round(ms/60000); if (m < 60) return '+'+m+'m'; var h = Math.floor(m/60); return h < 48 ? '+'+h+'h '+(m%60)+'m' : '+'+Math.floor(h/24)+'d '+(h%24)+'h'; }
@@ -6498,7 +6477,9 @@ function renderFile(){
   var c = $('#fileCard'), r = S.pf; if (!c || !r) return;
   if (!r.ok) { c.innerHTML = '<div class="hint">'+esc(t(r.code))+'</div>'; return; }
   var tab = S.pfTab || 'now';
-  var x = '<div class="sh"><span class="n">📁</span><span>'+esc(t('pf_t'))+'</span>'+(r.rec && r.rec.updated ? '<span class="hint" style="margin-inline-start:auto;font-weight:500">'+esc(t('pf_upd'))+' '+esc(dur(Date.now()-r.rec.updated)||'0m')+'</span>' : '')+'</div>'+
+  var pr = isPC() && S.P && String(S.P.InternalID)===String(r.id) && (typeof printOk!=='function' || printOk(S.P));
+  var top = (pr ? '<button class="btn ghost sm" style="width:auto" data-act="printP">🖨 '+esc(t('printAgain'))+'</button>' : '')+(r.rec && r.rec.updated ? '<span class="hint" style="margin:0 0 0 auto;font-weight:500">'+esc(t('pf_upd'))+' '+esc(dur(Date.now()-r.rec.updated)||'0m')+'</span>' : '');
+  var x = (top ? '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">'+top+'</div>' : '')+
     '<div class="seg" style="margin-bottom:10px"><button data-pft="now" class="'+(tab==='now'?'on':'')+'">📋 '+esc(t('pf_now'))+'</button><button data-pft="files" class="'+(tab==='files'?'on':'')+'">📷 '+esc(t('pf_files'))+' '+(r.files||[]).length+'</button><button data-pft="hist" class="'+(tab==='hist'?'on':'')+'">⏱ '+esc(t('pf_hist'))+'</button></div>';
   if (tab==='now') x += recordHTML(r);
   else if (tab==='files') x += filesHTML(r);
@@ -6512,17 +6493,33 @@ function recordHTML(r){
   var where = p.dispo==='Admit' ? (t('dAdmit')+' → '+(p.floor||p.admitWard||'')+(p.bed?' · '+t('pf_bed')+' '+p.bed:'')) : p.floorStatus==='Waiting' ? '⏳ → '+floorName(p.floor) : p.dispo ? dispoLabel(p.dispo) : (t('inEr')+(p.room?' · '+t('roomShort',{n:p.room}):''));
   x += '<div class="rh"><div><div class="rn"><bdi>'+esc(p.name)+'</bdi></div><div class="hint">'+esc(sexTxt(p.sex))+' · '+esc(ageTxt(p.age,p.unit))+(p.residence?' · '+esc(p.residence):'')+'</div></div>'+
     (p.triage?'<span class="cat c-'+esc(p.triage)+'">'+esc(catLabel(p.triage))+'</span>':'')+'</div>';
-  x += '<div class="rwhere">📍 '+esc(where)+'</div>';
+  var P0 = (S.P && String(S.P.InternalID)===String(r.id)) ? S.P : null;   // v6.0: the full patient — what the old top card and "Clinical summary" showed
+  var inEr = !p.dispo && p.floorStatus!=='Waiting' && p.arrived;
+  x += '<div class="rwhere">📍 '+esc(where)+(inEr ? ' <span class="hint" style="margin:0;font-weight:600">· ⏱ '+esc(dur(Date.now()-new Date(p.arrived).getTime()))+'</span>' : '')+'</div>';
   if (p.spot==='CPR') x += '<div class="cprbox"><b>🫀 '+esc(t('cp_inSince',{t:whenL(p.spotAt,true)}))+' · '+esc(dur(Date.now()-p.spotAt))+'</b>'+(cprCanC()?'<span class="btns"><button class="btn sm" data-cplog="'+esc(r.id)+'" data-k="drug">＋ '+esc(t('cp_log'))+'</button><button class="btn ghost sm" data-cpout="'+esc(r.id)+'">'+esc(t('cp_out'))+'</button></span>':'')+'</div>';
   else if (!p.dispo && cprCanC()) x += '<button class="btn ghost sm cprin" data-cpin="'+esc(r.id)+'">🫀 '+esc(t('cp_bring1'))+'</button>';
   x += '<div class="rg">';
-  x += recRow(t('pf_phone'), p.phone ? '<a href="tel:'+esc(p.phone)+'" dir="ltr">📞 '+esc(p.phone)+'</a>'+(p.phone2?' · <a href="tel:'+esc(p.phone2)+'" dir="ltr">'+esc(p.phone2)+'</a>':'') : '', true);
+  var tel1 = function(n, ic){ return '<a href="tel:'+esc(n)+'" dir="ltr">'+(ic?'📞 ':'')+esc(n)+'</a> <a href="'+esc(waHref(n))+'" target="_blank" rel="noopener" title="WhatsApp" style="text-decoration:none">💬</a>'; };
+  x += recRow(t('pf_phone'), p.phone ? tel1(p.phone, true)+(p.phone2?' · '+tel1(p.phone2):'') : '', true);
   x += recRow(t('mot_l'), (p.mot ? (motRow(p.mot) ? lkLabel(motRow(p.mot)) : p.mot) : '')+(p.motDetail?' — '+p.motDetail:'')+(p.highRisk?' ⚠':''));
   x += recRow('DOT', injLine({ mot:'', dot:p.dot, tot:p.tot, phys:p.triage, vasc:p.vasc, dx:p.cc, poss:p.poss }).replace(/^<span class="inj[^>]*>(⚡ )?<b><\/b>\s*·?\s*/,'<span class="inj">'), true);
   x += recRow('DOA', p.arrived ? new Date(p.arrived).toLocaleString(S.lang==='ar'?'ar-EG':'en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(p.by?' · '+p.by:'') : '');
   x += recRow(t('pf_codes'), [p.xray?'X-ray '+p.xray:'', p.ticket?'🎫 '+p.ticket:'', r.sys].filter(Boolean).join(' · '));
-  x += recRow(t('vit_l'), [p.gcs?'GCS '+p.gcs:'', p.sbp?'BP '+p.sbp+'/'+p.dbp:'', p.hr?'HR '+p.hr:'', p.rr?'RR '+p.rr:'', p.spo2?'SpO₂ '+p.spo2+'%':''].filter(Boolean).join(' · '));
-  x += recRow('NV', [p.neuro?t('neuro')+': '+p.neuro:'', p.vasc?t('vasc')+': '+p.vasc:''].filter(Boolean).join(' · '));
+  var gcsX = P0 && P0.GCS_E!=='' && P0.GCS_E!=null ? ' (E'+P0.GCS_E+' V'+P0.GCS_V+' M'+P0.GCS_M+')' : '';
+  var pupX = P0 && P0.Pupils ? t('pupils')+': '+P0.Pupils+(P0.GCS_P!=='' && P0.GCS_P!=null ? ' · GCS-P '+P0.GCS_P : '') : '';
+  var vitL = [p.gcs?'GCS '+p.gcs+gcsX:'', pupX, p.sbp?'BP '+p.sbp+'/'+p.dbp:'', p.hr?'HR '+p.hr:'', p.rr?'RR '+p.rr:'', p.spo2?'SpO₂ '+p.spo2+'%':'', P0 && P0.Temp?P0.Temp+'°C':'', P0 && P0.ShockIndex?'SI '+P0.ShockIndex:''].filter(Boolean);
+  if (!(p.sbp||p.hr||p.rr||p.spo2) && P0 && String(P0.Ambulatory)==='Yes') vitL.push(t('ambulatory'));
+  x += recRow(t('vit_l'), vitL.join(' · ')+(P0 && P0.PhysReasons?'\n'+P0.PhysReasons:'')+(P0 && P0.PhysOverrideReason?'\n✎ '+P0.PhysOverrideReason:''));
+  x += recRow('NV', [p.neuro?t('neuro')+': '+p.neuro+(P0 && P0.NeuroDetail?' ('+P0.NeuroDetail+')':''):'', p.vasc?t('vasc')+': '+p.vasc+(P0 && P0.VascDetail?' ('+P0.VascDetail+')':''):''].filter(Boolean).join(' · '));
+  if (P0) {
+    var fl = [];
+    if (P0.HighRiskMech) fl.push('⚠ '+P0.HighRiskMech);
+    if (String(P0.Unidentified)==='Yes') fl.push('❔ '+t('unknown'));
+    if (P0.Intent) fl.push(P0.Intent);
+    if (P0.ArrivalMode) fl.push(P0.ArrivalMode+(P0.ReferredFrom?' ← '+P0.ReferredFrom:''));
+    x += recRow(t('flags_l'), fl.join(' · '));
+    if (P0.NationalID) x += recRow('ID', '<span class="mono">'+esc(P0.NationalID)+'</span>', true);
+  }
   x += recRow(t('comorb'), [p.comorb?comorbTxt(p.comorb):'', p.anticoag==='Yes'?'🩸 '+t('anticoag').replace(/[?؟]/g,''):'', p.pregnant==='Yes'?'🤰 '+t('pregnant').replace(/[?؟]/g,''):''].filter(Boolean).join(' · '));
   x += '</div>';
   x += fileSummary(r);
@@ -6670,6 +6667,8 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
   ml_cName:'الاسم · السن', ml_cComorb:'الأمراض المزمنة', ml_cTodo:'المطلوب', ml_cLabs:'التحاليل', ml_cCodes:'الأشعة · رقم الطوارئ',
   ld_t:'المستشفى دلوقتي', ft_upd:'آخر تحديث', ld_stats:'الإحصائيات والرسوم', ld_sub:'ابحث عن أي مريض — الطوارئ والأدوار — من المربع تحت. عرض فقط.', ld_ward:'في الأدوار', ld_er:'سجلات الطوارئ',
   st_byHour:'الوصول حسب ساعة اليوم', st_resp:'سرعة كشف كل تخصص (متوسط الدقائق من النداء للكشف)', st_byMot:'طريقة الإصابة', r_Leader:'إدارة', lgAdm:'أدمن / إدارة' });
+
+
 
 
 
@@ -7031,7 +7030,7 @@ renderPatient = function(p){
   if (p.readmit) {
     var r = p.readmit, b = document.createElement('div'); b.className = 'alert'; b.style.margin = '0 0 10px';
     b.innerHTML = '<span>↩︎</span><span>'+esc(t('rd_banner',{k:t(r.kind==='Same'?'rd_same':'rd_new'), o:r.oldSys, l:r.left||'—', b:r.back}))+'</span>';
-    var hero = body.querySelector('.pt-hero'); if (hero) hero.after(b);
+    var fc = $('#fileCard'); if (fc) fc.before(b); else body.prepend(b);   // v6.0: above the patient file (the old top card is gone)
   }
   dxLoad(p.InternalID);
 };
@@ -8242,7 +8241,8 @@ function drawDutyPlan(){
     '<div id="dpNew" class="hide"><label class="l req">'+esc(t('dp_nName'))+'</label><input id="dpNN" dir="auto">'+
       '<label class="l req">'+esc(t('dp_nPhone'))+'</label><input id="dpNP" inputmode="tel" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx"><div class="hint">'+esc(t('dp_nHint'))+'</div></div>'+
     '<div class="hint" style="margin-top:10px">'+esc(t('dp_rule'))+'</div>'+
-    '<div class="alert red hide" id="mErr"></div><div class="btns"><button class="btn ghost" data-act="modalClose">'+esc(t('cancel'))+'</button><button class="btn" data-act="dpGo">✓ '+esc(t('du_start'))+'</button></div>');
+    '<div class="alert red hide" id="mErr"></div><div class="btns"><button class="btn" data-act="dpGo">✓ '+esc(t('du_start'))+'</button></div>');
+  $('#modal').dataset.lock = '1';   // v6.0: no Cancel — he must answer (how long + who comes after him)
 }
 document.addEventListener('change', function(e){ if (e.target && e.target.id==='dpNext') $('#dpNew').classList.toggle('hide', e.target.value!=='__new'); });
 document.addEventListener('click', function(e){
@@ -11391,6 +11391,86 @@ renderAdmin = function(){
     el.classList.toggle('hide', S.admTab !== 'set');
     if (S.admTab === 'set') x[1]();
   });
+};
+
+/* =====================================================================================
+   v6.0 PRINTING THE CARD — the owner decides (Admin console → Settings → 🖨 Printing the card):
+     • for how long after the patient arrived the card can be printed (15 min … 7 days, or always)
+     • who can print: ER residents · Ahwal desk nurses · nurse admins · ER nurses · admins · specialty residents
+   The owner can always print. The server checks it too (apiPrinted / apiPrintQueue).
+   ===================================================================================== */
+Object.assign(I18N.en, {
+  pr_t:'Printing the card', pr_sub:'For how long after the patient arrives the card can be printed, and who can print it. You (the owner) can always print.',
+  pr_win:'The card can be printed for', pr_always:'Always', pr_min:'{n} minutes', pr_h1:'1 hour', pr_h:'{n} hours', pr_d1:'1 day', pr_d:'{n} days',
+  pr_who:'Who can print', pr_g_er:'ER residents', pr_g_ahwal:'Ahwal desk nurses (nurse managers)', pr_g_nadmin:'ER nurse admins', pr_g_ernurse:'Other ER nurses', pr_g_admin:'Admins', pr_g_spec:'Specialty residents',
+  pr_saved:'Saved.', pr_after:'after arrival',
+  ERR_PRINT_WHO:'Printing the card is not allowed for your account (the owner decides who prints).',
+  ERR_PRINT_LATE:'Too late to print this card — the owner allows printing only for a time after the patient arrives.'
+});
+Object.assign(I18N.ar, {
+  pr_t:'طباعة الكارت', pr_sub:'الكارت يتطبع لحد إمتى بعد وصول المريض، ومين يقدر يطبعه. إنت (المالك) تقدر تطبع في أي وقت.',
+  pr_win:'الكارت يتطبع خلال', pr_always:'في أي وقت', pr_min:'{n} دقيقة', pr_h1:'ساعة', pr_h:'{n} ساعات', pr_d1:'يوم', pr_d:'{n} أيام',
+  pr_who:'مين يقدر يطبع', pr_g_er:'نواب الطوارئ', pr_g_ahwal:'تمريض الأحوال (مديرات التمريض)', pr_g_nadmin:'مسؤولات تمريض الطوارئ', pr_g_ernurse:'باقي تمريض الطوارئ', pr_g_admin:'الأدمن', pr_g_spec:'نواب التخصصات',
+  pr_saved:'اتحفظ.', pr_after:'بعد الوصول',
+  ERR_PRINT_WHO:'طباعة الكارت مش مسموحة لحسابك (المالك بيحدد مين يطبع).',
+  ERR_PRINT_LATE:'فات وقت طباعة الكارت ده — المالك مسموح بالطباعة لفترة بعد وصول المريض بس.'
+});
+function prWinTxt(m){ if (!m) return t('pr_always'); if (m < 60) return t('pr_min',{n:m}); if (m < 1440) return m===60 ? t('pr_h1') : t('pr_h',{n:m/60}); return m===1440 ? t('pr_d1') : t('pr_d',{n:m/1440}); }
+function prRegMs(p){
+  if (!p) return 0;
+  if (p._regMs) return p._regMs; if (p.regMs) return p.regMs;
+  try { if (typeof regMsOf==='function') { var v = regMsOf(p.RegisteredAt); if (v) return v; } } catch(e){}
+  var d = p.RegisteredAt ? new Date(String(p.RegisteredAt).replace(' ','T')) : null; return d && !isNaN(d) ? d.getTime() : 0;
+}
+function printWhyNot(p){
+  var a = S.auth || {}; if (a.role === 'Owner') return '';
+  var h = S.home && S.home.print; if (!h) return '';            // not known yet → the server decides
+  if (!h.can) return 'ERR_PRINT_WHO';
+  if (!h.win) return '';
+  var reg = prRegMs(p); return reg && Date.now() - reg > h.win * 60000 ? 'ERR_PRINT_LATE' : '';
+}
+function printOk(p){ return !printWhyNot(p); }
+
+/* the cards-to-print tile: only for people who may print */
+var _v60PqCan = pqCan;
+pqCan = function(){ var h = S.home && S.home.print; return _v60PqCan() && (!h || h.can || (S.auth && S.auth.role === 'Owner')); };
+
+/* "Registered" screen: hide 🖨 when he may not print */
+var _v60Go = go;
+go = function(v){
+  var r = _v60Go.apply(this, arguments);
+  if (v === 'done') { var b = document.querySelector('[data-act="printLast"]'); if (b) b.style.display = S.last && !printOk(S.last) ? 'none' : ''; }
+  return r;
+};
+
+/* ---------- 🖨 owner card in Admin console → Settings ---------- */
+var PR = null;
+function prPaint(){
+  var el = $('#prCard'); if (!el || !PR) return;
+  var R = PR.rule;
+  el.innerHTML = '<div class="sh"><span class="n">🖨</span><span>'+esc(t('pr_t'))+'</span></div><div class="hint">'+esc(t('pr_sub'))+'</div>'+
+    '<label class="l">'+esc(t('pr_win'))+'</label><select id="prWin">'+PR.wins.map(function(m){ return '<option value="'+m+'"'+(m===R.win?' selected':'')+'>'+esc(prWinTxt(m))+(m?' '+esc(t('pr_after')):'')+'</option>'; }).join('')+'</select>'+
+    '<h4 style="margin:12px 0 6px">'+esc(t('pr_who'))+'</h4>'+
+    PR.groups.map(function(g){ return '<label class="tog" style="margin-top:6px"><input type="checkbox" data-prg="'+g+'" '+(R.who.indexOf(g)>=0?'checked':'')+'><span class="sw"></span><span><b>'+esc(t('pr_g_'+g))+'</b></span></label>'; }).join('');
+}
+function prSave(){
+  api('apiPrintRuleSave', A(), PR.rule).then(function(r){ if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); PR.rule = r.rule; prPaint(); toast(t('pr_saved')); });
+}
+document.addEventListener('change', function(e){
+  if (!PR || !e.target) return;
+  if (e.target.id === 'prWin') { PR.rule.win = +e.target.value; return prSave(); }
+  var g = e.target.getAttribute && e.target.getAttribute('data-prg'); if (!g) return;
+  var i = PR.rule.who.indexOf(g); if (e.target.checked && i < 0) PR.rule.who.push(g); if (!e.target.checked && i >= 0) PR.rule.who.splice(i, 1);
+  prSave();
+});
+var _v60RenderAdmin = renderAdmin;
+renderAdmin = function(){
+  _v60RenderAdmin.apply(this, arguments);
+  var host = $('#admBody'); if (!host || !S.adm || !S.adm.me || S.adm.me.role !== 'Owner' || $('#prCard')) return;
+  var el = document.createElement('div'); el.className = 'card'; el.id = 'prCard';
+  var ts = $('#tsCard'); if (ts) ts.before(el); else host.appendChild(el);
+  el.classList.toggle('hide', S.admTab !== 'set');
+  if (S.admTab === 'set') apiQuiet('apiPrintRule', A()).then(function(r){ if (r && r.ok) { PR = r; prPaint(); } });
 };
 
 /* V4-END */
