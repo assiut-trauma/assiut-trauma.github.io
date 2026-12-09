@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '6.0';
+<script>var GH_V = '6.1';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -3536,7 +3536,7 @@ function renderPatient(p){
 
   // specialty board
   var canAdd = S.auth && /^(ER Resident|Resident|Owner|Admin|Nurse|ER Nurse)$/.test(S.auth.role||'') && String(p.TransferStatus)!=='Accepted' && (!p.Disposition || p.Disposition==='Admit');
-  h += '<div class="card"><div class="sh"><span class="n">✚</span>'+esc(t('specBoard'))+(canAdd?'<button class="btn ghost sm" data-addspec="1" style="margin-inline-start:auto">＋ '+esc(t('as_add'))+'</button>':'')+'</div>'+
+  h += '<div class="card" id="specCard"><div class="sh"><span class="n">✚</span>'+esc(t('specBoard'))+(canAdd?'<button class="btn ghost sm" data-addspec="1" style="margin-inline-start:auto">＋ '+esc(t('as_add'))+'</button>':'')+'</div>'+
     (p.WardSpecs ? '<div class="hint" style="padding:6px 0 8px;border-bottom:1px dashed var(--line)">'+(String(p.TransferStatus)==='Accepted'?'🛏 '+esc(t('as_ward')):esc(t('as_specs')))+': '+wardSpecsTxt(p.WardSpecs)+'</div>' : '')+specs.map(function(code){
     var c = consultsBy[code], sent = new RegExp('(^|[;,])'+code+'(,|@)').test(tg), row = specRow(code);
     return '<div class="spec-row"><div class="s"><b>'+esc(specName(code))+'</b><small>'+
@@ -3544,13 +3544,7 @@ function renderPatient(p){
       '</small></div>'+(row && row.x1 ? '<button class="btn ghost sm" data-tg="'+esc(code)+'">'+(sent?'✓ '+esc(t('posted')):'📢 '+esc(t('sendTg')))+'</button>' : '')+'</div>';
   }).join('')+'</div>';
 
-  // consultations
-  h += '<div class="card"><div class="sh"><span class="n">🩺</span>'+esc(t('consults'))+'</div>'+
-    (p.consults||[]).map(function(c){
-      return '<div class="consult"><b>'+esc(specName(c.Specialty))+'</b> → <b>'+esc(c.Decision)+'</b> · <span class="mono">'+esc(c.ResidentCode)+'</span> <span class="hint">'+esc(c.CreatedAt)+'</span><br>'+
-        esc(c.Diagnosis)+(c.XrayCode?' · X-ray '+esc(c.XrayCode):'')+(c.Aids?' · '+esc(c.Aids):'')+(c.EmergencyOpToday==='Yes'?' · <span class="em">EMERGENCY OP</span>':'')+'</div>';
-    }).join('')+
-    (C.open ? consultForm(p) : '<button class="btn ghost" data-act="consultOpen" style="margin-top:6px">＋ '+esc(t('addConsult'))+'</button>')+'</div>';
+  // v6.1: no separate "Consultations" card — each specialty's answer is shown in its row of the Specialties card
 
   // send to a floor (v2.3) — the patient stays here until the floor nurse accepts him
   h += '<div class="card" id="floorCard">'+floorInner(p)+'</div>';
@@ -6796,6 +6790,11 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
 
 
 
+
+
+
+
+
 /* V4-START (generated from v4/*.js — edit those files) */
 /* =====================================================================
    v4.0 — SIGN-IN RULES · AHWAL DESK · TEST COPY  (server: Rules.gs)
@@ -8241,9 +8240,20 @@ function drawDutyPlan(){
     '<div id="dpNew" class="hide"><label class="l req">'+esc(t('dp_nName'))+'</label><input id="dpNN" dir="auto">'+
       '<label class="l req">'+esc(t('dp_nPhone'))+'</label><input id="dpNP" inputmode="tel" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx"><div class="hint">'+esc(t('dp_nHint'))+'</div></div>'+
     '<div class="hint" style="margin-top:10px">'+esc(t('dp_rule'))+'</div>'+
-    '<div class="alert red hide" id="mErr"></div><div class="btns"><button class="btn" data-act="dpGo">✓ '+esc(t('du_start'))+'</button></div>');
-  $('#modal').dataset.lock = '1';   // v6.0: no Cancel — he must answer (how long + who comes after him)
+    '<div class="alert red hide" id="mErr"></div><div class="btns"><button class="btn ghost" data-act="dpCancel">'+esc(t('cancel'))+'</button><button class="btn" data-act="dpGo">✓ '+esc(t('du_start'))+'</button></div>');
+  $('#modal').dataset.lock = '1';   // v6.1: Esc does nothing — Cancel explains that he is NOT on duty
 }
+/* v6.1: Cancel → he must understand: no answer = no duty (he can only look) */
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-act="dpCancel"],[data-act="dpBack"],[data-act="dpOff"]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var a = b.getAttribute('data-act');
+  if (a === 'dpBack') return drawDutyPlan();
+  if (a === 'dpOff') { closeModal(); return toast(t('dp_offToast'), 'warn', 6000); }
+  modal('<h3>⚠️ '+esc(t('dp_cxT'))+'</h3><p style="font-size:15px;line-height:1.55">'+esc(t('dp_cxSub'))+'</p>'+
+    '<div class="btns" style="flex-direction:column;gap:8px"><button class="btn" data-act="dpBack">← '+esc(t('dp_cxBack'))+'</button><button class="btn ghost" data-act="dpOff">'+esc(t('dp_cxOff'))+'</button></div>');
+  $('#modal').dataset.lock = '1';
+}, true);
 document.addEventListener('change', function(e){ if (e.target && e.target.id==='dpNext') $('#dpNew').classList.toggle('hide', e.target.value!=='__new'); });
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-act="dpGo"]'); if (!b) return;
@@ -8474,6 +8484,7 @@ Object.assign(I18N.en, {
   QUEUED:'No internet — saved on this PC; it will be sent by itself when the internet is back.', dq_wait:'{n} change(s) waiting for the internet — they will be sent by themselves', dq_done:'{n} saved change(s) sent',
   au_t:'Add a new user', au_sub:'🖨 the wall poster with the QR · 🔗 a link to send by WhatsApp · 🔑 a one-time code for one person.', nt_off:'No internet — you see the last saved data; changes need the internet', nt_saved:'saved {t}',
   hp_this:'This screen.', hp_all:'The whole guide (all screens)', hp_prev:'Back', hp_next:'Next', hp_done:'Done',
+  dp_cxT:'You are NOT on duty', dp_cxSub:'Your duty starts only after you choose who comes after you. Until then you can only look — you cannot register, write, call or change anything, and you are not counted on duty.', dp_cxBack:'Back — I will answer', dp_cxOff:'Stay off duty (only looking)', dp_offToast:'You are not on duty — you can only look.',
   dp_t:'Start my duty', dp_sub:'Everything you add or change from now is recorded on the Ahwal desk board.', dp_hours:'How long (8 hours … 7 days)', dp_next:'Who comes after you (must)',
   dp_notIn:'Not in the app — write his name and mobile', dp_nName:'His name', dp_nPhone:'His mobile', dp_nHint:'The Ahwal desk sees it and makes him sign up.',
   dp_rule:'You stay on duty and responsible until the one after you starts his duty. The Ahwal desk may end your duty if you are not the one.',
@@ -8532,6 +8543,7 @@ Object.assign(I18N.ar, {
   QUEUED:'مفيش إنترنت — اتحفظ على الكمبيوتر ده وهيتبعت لوحده لما النت يرجع.', dq_wait:'{n} تعديل مستني النت — هيتبعتوا لوحدهم', dq_done:'اتبعت {n} تعديل محفوظ',
   au_t:'إضافة مستخدم جديد', au_sub:'🖨 بوستر الحيطة بالـ QR · 🔗 لينك يتبعت واتساب · 🔑 كود لمرة واحدة لشخص واحد.', nt_off:'مفيش إنترنت — بتشوف آخر بيانات محفوظة؛ التعديل محتاج إنترنت', nt_saved:'محفوظة {t}',
   hp_this:'الشاشة دي.', hp_all:'الدليل كله (كل الشاشات)', hp_prev:'رجوع', hp_next:'التالي', hp_done:'تمام',
+  dp_cxT:'إنت مش نوبتجي', dp_cxSub:'النوبتجية بتبدأ بس بعد ما تختار مين بعدك. لحد كده تقدر تتفرج بس — مش هتقدر تسجل أو تكتب أو تنادي أو تغيّر أي حاجة، ومش هتتحسب نوبتجي.', dp_cxBack:'ارجع — هجاوب', dp_cxOff:'خليني مش نوبتجي (بتفرج بس)', dp_offToast:'إنت مش نوبتجي — بتتفرج بس.',
   dp_t:'ابدأ نوبتجيتي', dp_sub:'كل اللي هتضيفه أو تعدّله من دلوقتي بيتسجل على لوحة الأحوال.', dp_hours:'المدة (من ٨ ساعات لـ ٧ أيام)', dp_next:'مين بعدك (لازم)',
   dp_notIn:'مش على التطبيق — اكتب اسمه وموبايله', dp_nName:'اسمه', dp_nPhone:'موبايله', dp_nHint:'مكتب الأحوال هيشوفه ويخليه يسجل.',
   dp_rule:'هتفضل النوبتجي والمسؤول لحد ما اللي بعدك يبدأ نوبتجيته. مكتب الأحوال يقدر ينهي نوبتجيتك لو طلعت مش إنت.',
@@ -11472,6 +11484,469 @@ renderAdmin = function(){
   el.classList.toggle('hide', S.admTab !== 'set');
   if (S.admTab === 'set') apiQuiet('apiPrintRule', A()).then(function(r){ if (r && r.ok) { PR = r; prPaint(); } });
 };
+
+/* =====================================================================================
+   v6.1 THE SPECIALTY'S PART · THE PATIENT PAGE MENU · "WAITING FOR YOU" ON HOME
+     • Patient page: a menu inside (Summary · Specialties · Photos · Floor & exit · History) — one part at a time, no long scrolling
+     • One "Specialties" card: who was called, and under each one its answer (decision, diagnoses, senior, why)
+     • "<Specialty> assessment": a page inside the patient file (not a pop-up). Opened by itself while his specialty
+       has not answered. The ER part is folded (open it to correct — the corrections are kept above the old value).
+       Provisional diagnosis in his own words → the app proposes the lines (bone · side · type) → he confirms.
+       Wound → photo right there · the senior ON DUTY with me · Not ours → why · Medical treatment · Admit → photos + OR list
+     • Home of a specialty resident: the patients waiting for his specialty, oldest first — and asked right after sign-in
+   Server: Dx.gs (apiDxGet · apiDxSave · specTodo_) · Rounds.gs apiOrBook
+   ===================================================================================== */
+Object.assign(I18N.en, {
+  xa_mTask:'{s}', xa_mSum:'Summary', xa_mSpec:'Specialties', xa_mPh:'Photos & papers', xa_mOut:'Floor & exit', xa_mHist:'History',
+  xa_title:'{s} assessment', xa_sub:'Your part of the registration', xa_waiting:'waiting {d}', xa_editing:'answered — you can change it', xa_close:'Close',
+  xa_ban:'{s} has not answered yet', xa_banSub:'Waiting {d} · open it and complete his registration', xa_open:'Open the {s} assessment',
+  xa_lock:'Start your duty first', xa_lockSub:'You can look at the patient, but writing his assessment needs you on duty.',
+  xa_er:'From the ER', xa_erSub:'Written by the ER — open to correct. Your corrections are kept above the old value.', xa_ph2need:'Phone 2 (a relative) is still missing',
+  xa_erChanges:'Corrections', xa_prov:'Provisional diagnosis', xa_provPh:'Write it your way — e.g. Rt closed shaft radius fracture', xa_erThought:'ER thought',
+  xa_use:'Use', xa_sugT:'From what you wrote', xa_sugUse:'✓ Use these lines', xa_sugNone:'Write the bone, the side and the type — the app fills the lines for you.',
+  xa_lines:'Diagnoses — confirm each one (they become the patient’s tags)', xa_lines2:'Diagnoses',
+  xa_upWhole:'Whole limb', xa_upClose:'Close-up', xa_upQ:'Added — it uploads in the background',
+  xa_snr:'Senior on duty with me', xa_snrMe:'🙋 I am the senior on duty', xa_snrName:'His name', xa_snrPhone:'His mobile', xa_snrPhoneReq:'His mobile (R1: required)',
+  xa_snrHint:'Kept for your whole duty. If he is not in the app, the nurse manager is told to send him a sign-up code.', xa_snrSaw:'Saw the patient with me', xa_snrNot:'Has not seen him yet',
+  xa_dec:'Decision', xa_dAdmit:'Admit', xa_dAdmitS:'He stays — ward / operation', xa_dCons:'Conserve — patient goes home', xa_dConsS:'FU card will be written & printed',
+  xa_dMed:'Medical treatment — goes home', xa_dMedS:'Treated in the ER, no admission', xa_dNot:'Not ours / nothing to do', xa_dNotS:'Write why',
+  xa_why:'Why? (required)', xa_whyPh:'e.g. no fracture on X-ray · soft tissue only · belongs to General Surgery', xa_treat:'What treatment (required)', xa_treatPh:'e.g. analgesics, dressing, tetanus toxoid',
+  xa_cast:'Cast / slab and how long (required)', xa_xray:'X-ray code', xa_up:'Photos & papers', xa_upXray:'X-rays', xa_upClin:'Clinical photos', xa_upRec:'Paid to the plates / screws company (receipt)', xa_upLab:'Labs', xa_upOth:'Other papers',
+  xa_list:'Operation list', xa_listNo:'Not now', xa_listNow:'LIST NOW · today', xa_listTom:'List · a day', xa_listPw:'Put him on the operation list',
+  xa_listed:'On the operation list ✓', xa_listXray:'Write his X-ray code to put him on the list.', xa_note:'Note (optional)', xa_save:'✓ Save the assessment',
+  xa_saved:'Saved · {s}', xa_whyL:'Why', xa_treat2:'Treatment', xa_cast2:'Cast', xa_senior:'senior', xa_saw:'saw him', xa_notSaw:'did not see him yet',
+  xa_wait:'⏳ Waiting', xa_write:'✍️ Write', xa_change:'✎ Change', xa_send:'📢 Send', xa_sent:'✓ Sent', xa_posted:'📢 Posted in the {s} channel',
+  xa_todoT:'Waiting for {s}', xa_todoSub:'Patients your specialty was called for — open each one and complete it.', xa_todoNone:'No one is waiting for {s}. 👍',
+  xa_todoLock:'Start your duty to write them.', xa_todoAskT:'{n} waiting for {s}', xa_todoAsk:'They were called for your specialty and nobody answered yet.', xa_todoOpen:'Open the first', xa_later:'Later',
+  xa_main:'main', xa_offDuty:'Start your duty first — you can only look.',
+  ERR_DX_WHY:'"Not ours": write why.', ERR_DX_TREAT:'Medical treatment: write what was given.', ERR_DX_SENIOR_PHONE:'Write the senior’s mobile (it is required for R1 and interns).',
+  ERR_DX_SENIOR_ME:'Only R2 and above can be the senior.'
+});
+Object.assign(I18N.ar, {
+  xa_mTask:'{s}', xa_mSum:'الملخص', xa_mSpec:'التخصصات', xa_mPh:'الصور والورق', xa_mOut:'الدور والخروج', xa_mHist:'التاريخ',
+  xa_title:'تقييم {s}', xa_sub:'الجزء بتاعك من التسجيل', xa_waiting:'مستني {d}', xa_editing:'اتجاوب — تقدر تعدّل', xa_close:'قفل',
+  xa_ban:'{s} لسه مجاوبش', xa_banSub:'مستني {d} · افتحه وكمّل تسجيله', xa_open:'افتح تقييم {s}',
+  xa_lock:'ابدأ نوبتجيتك الأول', xa_lockSub:'تقدر تتفرج على المريض، بس كتابة التقييم محتاجة تكون نوبتجي.',
+  xa_er:'من الطوارئ', xa_erSub:'الطوارئ كتبته — افتحه عشان تصحح. التصحيح بيتسجل فوق القديم.', xa_ph2need:'تليفون ٢ (قريب) لسه ناقص',
+  xa_erChanges:'التصحيحات', xa_prov:'التشخيص المبدئي', xa_provPh:'اكتبه بطريقتك — مثلاً Rt closed shaft radius fracture', xa_erThought:'الطوارئ شايفة',
+  xa_use:'استخدم', xa_sugT:'من اللي كتبته', xa_sugUse:'✓ استخدم السطور دي', xa_sugNone:'اكتب العظمة والجنب والنوع — التطبيق بيملا السطور.',
+  xa_lines:'التشخيصات — أكد كل واحد (بيبقوا تاجات المريض)', xa_lines2:'التشخيصات',
+  xa_upWhole:'الطرف كله', xa_upClose:'قريب', xa_upQ:'اتضافت — بتترفع في الخلفية',
+  xa_snr:'النائب الكبير النوبتجي معايا', xa_snrMe:'🙋 أنا النائب الكبير النوبتجي', xa_snrName:'اسمه', xa_snrPhone:'موبايله', xa_snrPhoneReq:'موبايله (R1: لازم)',
+  xa_snrHint:'بيتحفظ طول نوبتجيتك. لو مش على التطبيق، مديرة التمريض بتتبلغ تبعتله كود تسجيل.', xa_snrSaw:'شاف المريض معايا', xa_snrNot:'لسه ما شافهوش',
+  xa_dec:'القرار', xa_dAdmit:'حجز', xa_dAdmitS:'هيفضل — قسم / عملية', xa_dCons:'تحفظي — المريض يروّح', xa_dConsS:'كارت المتابعة هيتكتب ويتطبع',
+  xa_dMed:'علاج طبي — يروّح', xa_dMedS:'اتعالج في الطوارئ من غير حجز', xa_dNot:'مش بتاعنا / مفيش حاجة', xa_dNotS:'اكتب ليه',
+  xa_why:'ليه؟ (لازم)', xa_whyPh:'مثلاً مفيش كسر في الأشعة · أنسجة بس · تبع الجراحة العامة', xa_treat:'العلاج إيه (لازم)', xa_treatPh:'مثلاً مسكن، غيار، تيتانوس',
+  xa_cast:'الجبس / الجبيرة وكام أسبوع (لازم)', xa_xray:'كود الأشعة', xa_up:'الصور والورق', xa_upXray:'الأشعة', xa_upClin:'صور الإصابة', xa_upRec:'دفع لشركة الشرائح / المسامير (إيصال)', xa_upLab:'التحاليل', xa_upOth:'ورق تاني',
+  xa_list:'ليستة العمليات', xa_listNo:'مش دلوقتي', xa_listNow:'LIST NOW · النهارده', xa_listTom:'ليستة · يوم', xa_listPw:'حطه على ليستة العمليات',
+  xa_listed:'على ليستة العمليات ✓', xa_listXray:'اكتب كود الأشعة عشان يتحط على الليستة.', xa_note:'ملاحظة (اختياري)', xa_save:'✓ احفظ التقييم',
+  xa_saved:'اتحفظ · {s}', xa_whyL:'ليه', xa_treat2:'العلاج', xa_cast2:'الجبس', xa_senior:'الكبير', xa_saw:'شافه', xa_notSaw:'لسه ما شافهوش',
+  xa_wait:'⏳ مستني', xa_write:'✍️ اكتب', xa_change:'✎ عدّل', xa_send:'📢 ابعت', xa_sent:'✓ اتبعت', xa_posted:'📢 اتنشر في قناة {s}',
+  xa_todoT:'مستنيين {s}', xa_todoSub:'المرضى اللي تخصصك اتطلب ليهم — افتح كل واحد وكمّله.', xa_todoNone:'محدش مستني {s}. 👍',
+  xa_todoLock:'ابدأ نوبتجيتك عشان تكتبهم.', xa_todoAskT:'{n} مستنيين {s}', xa_todoAsk:'اتطلب ليهم تخصصك ومحدش جاوب لسه.', xa_todoOpen:'افتح الأول', xa_later:'بعدين',
+  xa_main:'أساسي', xa_offDuty:'ابدأ نوبتجيتك الأول — بتتفرج بس.',
+  ERR_DX_WHY:'"مش بتاعنا": اكتب ليه.', ERR_DX_TREAT:'العلاج الطبي: اكتب اتدّى إيه.', ERR_DX_SENIOR_PHONE:'اكتب موبايل النائب الكبير (لازم لـ R1 والامتياز).',
+  ERR_DX_SENIOR_ME:'R2 وأكبر بس اللي يبقى النائب الكبير.'
+});
+(function(){ var st = document.createElement('style'); st.textContent =
+  '.ptm{position:sticky;top:60px;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:8px 2px 10px;margin:-4px -2px 8px;background:var(--bg);scrollbar-width:none}.ptm::-webkit-scrollbar{display:none}'+
+  '.ptm button{flex:0 0 auto;border:1px solid var(--line2);background:var(--surface);color:var(--txt);border-radius:999px;padding:9px 15px;font:inherit;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer}'+
+  '.ptm button.on{background:var(--acc);color:var(--ink);border-color:var(--acc)}.ptm .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--err);margin-inline-start:6px;vertical-align:1px}'+
+  '.ptm .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--acc-s);color:var(--acc);font-size:12px;margin-inline-start:5px}.ptm button.on .cnt{background:rgba(255,255,255,.25);color:inherit}'+
+  ['task','sum','spec','ph','out','hist'].map(function(k){ return '#ptBody[data-sec="'+k+'"]>[data-sec]:not([data-sec~="'+k+'"]):not([data-sec~="all"])'; }).join(',')+'{display:none!important}'+
+  '#ptBody #dxCard{display:none!important}#ptBody[data-sec] #fileCard>.seg:not(.sm2){display:none}'+
+  '.asban{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid var(--err);background:var(--err-s);border-radius:16px;padding:12px 14px;margin:0 0 10px}.asban b{font-size:16px}'+
+  '.as-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}.as-t{font-size:20px;font-weight:800;line-height:1.25}'+
+  '.as-sec{border-top:1px solid var(--line);padding:14px 0 4px}.as-sec>.as-h{display:flex;gap:10px;align-items:center;font-weight:800;font-size:15px;margin-bottom:6px}'+
+  '.as-sec>.as-h .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc-s);color:var(--acc);font-size:13px;flex:none}'+
+  'details.as-er{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface2)}details.as-er>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:flex-start}details.as-er>summary::-webkit-details-marker{display:none}'+
+  'details.as-er>summary .ch{margin-inline-start:auto;color:var(--mut);transition:transform .2s}details.as-er[open]>summary .ch{transform:rotate(180deg)}'+
+  '.as-sug{margin-top:8px;border:1px dashed var(--acc);background:var(--acc-s);border-radius:12px;padding:10px 12px}.as-sug .ln{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:14px}'+
+  '.as-dec{display:grid;gap:8px}.as-opt{display:flex;gap:12px;align-items:center;text-align:start;border:1.5px solid var(--line2);background:var(--surface);color:var(--txt);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}'+
+  '.as-opt .ic{font-size:24px;width:32px;text-align:center;flex:none}.as-opt b{display:block;font-size:15.5px}.as-opt small{color:var(--mut);font-size:12.5px}.as-opt.on{border-color:var(--acc);background:var(--acc-s);box-shadow:0 0 0 2px var(--acc) inset}'+
+  '.as-ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.as-ups button{display:flex;gap:8px;align-items:center;border:1px solid var(--line2);background:var(--surface);color:var(--txt);border-radius:12px;padding:10px;font:inherit;font-size:13.5px;font-weight:600;text-align:start;cursor:pointer}'+
+  '.as-ups button .k{margin-inline-start:auto;font-size:12px;color:var(--acc);font-weight:800}'+
+  '.as-foot{display:flex;gap:8px;padding:12px 0 4px;margin-top:12px;border-top:1px solid var(--line)}.as-foot .btn{flex:1}'+
+  '.as-snrme{width:100%;border:1.5px solid var(--line2);background:var(--surface);color:var(--txt);border-radius:12px;padding:11px;font:inherit;font-weight:700;cursor:pointer}.as-snrme.on{border-color:var(--acc);background:var(--acc-s);color:var(--acc)}'+
+  '.spr{padding:10px 0;border-bottom:1px solid var(--line)}.spr:last-of-type{border-bottom:0}.spr-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spr-h b{font-size:15.5px}'+
+  '.spst{font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--warn-s);color:#8a5300}.spst.ok{background:var(--acc-s);color:var(--acc)}.spst.no{background:var(--surface2);color:var(--mut)}'+
+  '.spl{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:3px 0}.spa{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.spa .btn{width:auto}'+
+  '.tdi{display:flex;gap:10px;align-items:center;width:100%;text-align:start;border:1px solid var(--line);background:var(--surface);color:var(--txt);border-radius:14px;padding:10px 12px;margin-top:8px;font:inherit;cursor:pointer}'+
+  '.tdi .w{margin-inline-start:auto;font-weight:800;color:var(--err);font-size:13px;white-space:nowrap}';
+  document.head.appendChild(st); })();
+
+/* ---------- small helpers ---------- */
+function asRole(){ return (S.home && S.home.role) || (S.auth && S.auth.role) || ''; }
+function asDutyOk(){ return !(S.home && S.home.myDuty === false); }                 // nurses / owner have no duty switch → true
+function asErSide(){ return /^(ER Resident|Nurse|ER Nurse|Owner|Admin)$/.test(asRole()); }
+function asRegMs(p){ return (p && (p._regMs || (typeof regMsOf === 'function' ? regMsOf(p.RegisteredAt) : 0))) || 0; }
+function asIcon(sp){ return { ORT:'🦴', NS:'🧠', GS:'🩺', CTS:'🫁', VS:'🩸', PL:'✋', MF:'🦷', OPH:'👁', URO:'💧', ENT:'👂' }[sp] || '✍️'; }
+function asAnswered(sp){
+  var g = S.DXG; if (g && g.admits && g.admits[sp]) return true;
+  return ((S.P && S.P.consults) || []).some(function(c){ return c.Specialty === sp; });
+}
+function asPending(){ var g = S.DXG; return !!(g && g.canWrite && (g.asked || []).indexOf(g.canWrite) >= 0 && !asAnswered(g.canWrite)); }
+function asFiles(kind){ return ((S.pf && S.pf.files) || []).filter(function(f){ return f.kind === kind; }).length + ((S.asUp && S.asUp[kind]) || 0); }
+
+/* ---------- the menu inside the patient page ---------- */
+var SEC_OF = { fileCard:'sum hist', tmPt:'sum', bloodPt:'sum', specCard:'spec', dxCard:'spec', tgPt:'spec', phCard:'ph', docCard:'ph', floorCard:'out', dispoCard:'out', asCard:'task', rpPt:'all', ptMenu:'all', asBan:'all' };
+function secTag(){
+  var b = $('#ptBody'); if (!b) return;
+  Array.prototype.forEach.call(b.children, function(el){ var k = SEC_OF[el.id]; if (k && el.getAttribute('data-sec') !== k) el.setAttribute('data-sec', k); });
+}
+var _secObs = null;
+function secWatch(){
+  var b = $('#ptBody'); if (!b || _secObs) return;
+  _secObs = new MutationObserver(function(){ secTag(); }); _secObs.observe(b, { childList: true });
+}
+function setSec(k, noScroll){
+  var b = $('#ptBody'); if (!b) return;
+  if (k === 'task' && !(S.DXG && S.DXG.canWrite)) k = 'sum';
+  S.ptSec = k; b.setAttribute('data-sec', k);
+  if ((k === 'sum' || k === 'hist') && S.pf) { var want = k === 'hist' ? 'hist' : 'now'; if (S.pfTab !== want) { S.pfTab = want; try { renderFile(); } catch(e){} } }
+  if (k === 'task') asDraw();
+  menuDraw(); secTag();
+  if (!noScroll) { var m = $('#ptMenu'); if (m && window.scrollY > m.offsetTop) window.scrollTo(0, Math.max(0, b.offsetTop - 70)); }
+}
+function menuDraw(){
+  var b = $('#ptBody'); if (!b || !S.P) return;
+  var m = $('#ptMenu'); if (!m) { m = document.createElement('div'); m.id = 'ptMenu'; m.className = 'ptm'; var ban = $('#asBan'); if (ban) ban.after(m); else b.prepend(m); }
+  try { var tp = $('#top'); if (tp) m.style.top = tp.offsetHeight + 'px'; } catch(e){}
+  var g = S.DXG, k = S.ptSec || 'sum', specs = String(S.P.Specialties||'').split(',').filter(Boolean);
+  var wait = specs.filter(function(s){ return !asAnswered(s); }).length, files = (S.pf && S.pf.files || []).length;
+  var it = [];
+  if (g && g.canWrite) it.push(['task', asIcon(g.canWrite)+' '+t('xa_mTask',{s:specName(g.canWrite)}), asPending() ? '<span class="dot"></span>' : '']);
+  it.push(['sum','📋 '+t('xa_mSum'),''], ['spec','🩺 '+t('xa_mSpec'), wait ? '<span class="cnt">⏳'+wait+'</span>' : ''], ['ph','📷 '+t('xa_mPh'), files ? '<span class="cnt">'+files+'</span>' : ''], ['out','🏥 '+t('xa_mOut'),''], ['hist','⏱ '+t('xa_mHist'),'']);
+  m.innerHTML = it.map(function(x){ return '<button data-sec-go="'+x[0]+'" class="'+(x[0]===k?'on':'')+'">'+esc(x[1])+x[2]+'</button>'; }).join('');
+}
+function banDraw(){
+  var b = $('#ptBody'), old = $('#asBan'); if (!b) return;
+  var g = S.DXG, show = asPending() && S.ptSec !== 'task';
+  if (!show) { if (old) old.remove(); return; }
+  var sp = g.canWrite, d = dur(Date.now() - (g.regMs || asRegMs(S.P)));
+  var html = '<span style="font-size:28px">'+asIcon(sp)+'</span><span style="flex:1;min-width:200px"><b>'+esc(t('xa_ban',{s:specName(sp)}))+'</b><br><small class="hint" style="margin:0">'+esc(t('xa_banSub',{d:d}))+'</small></span>'+
+    (asDutyOk() ? '<button class="btn" style="width:auto" data-sec-go="task">✍️ '+esc(t('xa_open',{s:specName(sp)}))+'</button>' : '<button class="btn" style="width:auto" data-act="dutyToggle">🩺 '+esc(t('du_start'))+'</button>');
+  if (old) { old.innerHTML = html; return; }
+  var el = document.createElement('div'); el.id = 'asBan'; el.className = 'asban'; el.innerHTML = html; b.prepend(el);
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-sec-go]'); if (!b) return;
+  e.preventDefault(); var k = b.getAttribute('data-sec-go');
+  if (k === 'task' && !DX && S.DXG && S.DXG.canWrite) asStart();
+  setSec(k); banDraw();
+});
+
+/* ---------- one Specialties card: who was called + their answer ---------- */
+function specCardDraw(){
+  var c = $('#specCard'), p = S.P; if (!c || !p) return;
+  var g = S.DXG, specs = String(p.Specialties||'').split(',').filter(Boolean), mains = String(p.MainSpecialties||'').split(',');
+  if (g) Object.keys(g.admits||{}).forEach(function(s){ if (specs.indexOf(s) < 0) specs.push(s); });
+  var cons = {}; (p.consults||[]).forEach(function(x){ cons[x.Specialty] = x; });
+  var lines = {}; if (g) g.lines.forEach(function(l){ (lines[l.spec] = lines[l.spec] || []).push(l); });
+  var tg = String(p.TG_Posts||''), reg = asRegMs(p), role = asRole();
+  var canAdd = S.auth && /^(ER Resident|Resident|Owner|Admin|Nurse|ER Nurse)$/.test(role) && String(p.TransferStatus)!=='Accepted' && (!p.Disposition || p.Disposition==='Admit') && asDutyOk();
+  var h = '<div class="sh"><span class="n">🩺</span>'+esc(t('specBoard'))+(canAdd?'<button class="btn ghost sm" data-addspec="1" style="margin-inline-start:auto;width:auto">＋ '+esc(t('as_add'))+'</button>':'')+'</div>';
+  if (p.WardSpecs) h += '<div class="hint" style="padding:6px 0 8px;border-bottom:1px dashed var(--line)">'+(String(p.TransferStatus)==='Accepted'?'🛏 '+esc(t('as_ward')):esc(t('as_specs')))+': '+wardSpecsTxt(p.WardSpecs)+'</div>';
+  h += specs.map(function(sp){
+    var a = g && g.admits && g.admits[sp], o = cons[sp], st;
+    if (a && a.decision) st = '<span class="spst '+(a.decision==='NotAdmit'?'no':'ok')+'">'+esc({Admit:'🛏 '+t('xa_dAdmit'),Conservative:'🩹 '+t('xa_dCons'),Medical:'💊 '+t('xa_dMed'),NotAdmit:'↩ '+t('xa_dNot')}[a.decision]||a.decision)+'</span>';
+    else if (o) st = '<span class="spst ok">✓ '+esc(o.Decision)+'</span>';
+    else st = '<span class="spst">'+esc(t('xa_wait'))+(reg?' · '+esc(dur(Date.now()-reg)):'')+'</span>';
+    var r = '<div class="spr"><div class="spr-h"><b>'+(mains.indexOf(sp)>=0?'★ ':'')+esc(specName(sp))+'</b>'+st+'</div>';
+    if (a && a.decision) {
+      r += '<div class="hint" style="margin:4px 0 0">'+esc(a.by||'')+(a.senior?' · '+esc(t('xa_senior'))+' '+esc(a.senior)+' ('+esc(a.seniorSaw==='Saw'?t('xa_saw'):t('xa_notSaw'))+')':'')+(a.at?' · '+esc(String(a.at).slice(11,16)||''):'')+'</div>';
+      if (a.prov) r += '<div style="font-size:13.5px;margin-top:4px">📝 '+esc(a.prov)+'</div>';
+      if (a.why) r += '<div style="font-size:13.5px;margin-top:4px"><b>'+esc(t('xa_whyL'))+':</b> '+esc(a.why)+'</div>';
+      if (a.treat) r += '<div style="font-size:13.5px;margin-top:4px"><b>'+esc(t('xa_treat2'))+':</b> '+esc(a.treat)+'</div>';
+      if (a.cast) r += '<div style="font-size:13.5px;margin-top:4px"><b>'+esc(t('xa_cast2'))+':</b> '+esc(a.cast)+'</div>';
+    } else if (o) r += '<div class="hint" style="margin:4px 0 0">'+esc(o.ResidentCode||'')+' · '+esc(o.Diagnosis||'')+'</div>';
+    (lines[sp]||[]).forEach(function(l, k){ r += '<div class="spl"><span class="pill mono" style="min-width:32px;text-align:center">'+(sp==='ORT'?'D':sp.charAt(0))+(k+1)+'</span><span>'+esc(dxLbl(l))+'</span></div>'; });
+    var acts = '';
+    if (g && g.canWrite === sp) acts += '<button class="btn sm'+(a&&a.decision?' ghost':'')+'" data-sec-go="task">'+esc(a&&a.decision?t('xa_change'):t('xa_write'))+'</button>';
+    var sent = new RegExp('(^|[;,])'+sp+'(,|@)').test(tg), row = specRow(sp), link = g && g.tg && g.tg[sp];
+    if (link) acts += '<a class="btn ghost sm" style="width:auto" href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(t('tg_post',{s:specName(sp)}))+'</a>';
+    else if (row && row.x1 && asErSide()) acts += sent ? '<span class="pill">'+esc(t('xa_sent'))+'</span>' : '<button class="btn ghost sm" data-tgs="'+esc(sp)+'">'+esc(t('xa_send'))+'</button>';
+    return r + (acts ? '<div class="spa">'+acts+'</div>' : '') + '</div>';
+  }).join('');
+  if (g && g.gs) h += gsHtml(g);
+  c.innerHTML = h;
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-tgs]'); if (!b || !S.P) return;
+  e.preventDefault(); var sp = b.getAttribute('data-tgs'); b.disabled = true;
+  api('apiPost', A(), S.P.InternalID, sp).then(function(r){ b.disabled = false;
+    if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err');
+    toast(t('xa_posted',{s:specName(sp)}), 'ok', 5000);
+    S.P.TG_Posts = (S.P.TG_Posts ? S.P.TG_Posts+';' : '') + sp + '@now'; dxLoad(S.P.InternalID);
+  }).catch(function(){ b.disabled = false; });
+});
+
+/* ---------- the patient page: tag, menu, banner, specialties — after every draw ---------- */
+var _v61RenderPatient = renderPatient;
+renderPatient = function(p){
+  if (S.P && DX && DX.pid && p && String(p.InternalID) !== String(DX.pid)) DX = null;
+  if (p && String(p.InternalID) !== String(S.ptSecFor || '')) { S.ptSecFor = String(p.InternalID); S.ptSec = S.asAutoFor === String(p.InternalID) ? 'task' : 'sum'; S.asUp = {}; }
+  _v61RenderPatient(p);
+  if (!p || p.notFound || p.noAccess) return;
+  var body = $('#ptBody'); if (!body) return;
+  if (!$('#asCard')) { var ac = document.createElement('div'); ac.className = 'card'; ac.id = 'asCard'; var fc = $('#fileCard'); if (fc) fc.before(ac); else body.prepend(ac); }
+  secWatch(); secTag(); specCardDraw();
+  if (!asDutyOk() && /Resident/.test(asRole())) $$('[data-addspec]').forEach(function(x){ x.remove(); });
+  body.setAttribute('data-sec', S.ptSec || 'sum'); menuDraw(); banDraw();
+  if (S.ptSec === 'task' && DX) asDraw();
+};
+var _v61DxCardDraw = dxCardDraw;
+dxCardDraw = function(){
+  _v61DxCardDraw();
+  specCardDraw(); secTag();
+  var g = S.DXG, id = S.P && String(S.P.InternalID);
+  // pending + on duty → the assessment opens by itself (once per patient visit)
+  if (g && g.canWrite && asPending() && asDutyOk() && S.asAutoDone !== id) { S.asAutoDone = id; S.asAutoFor = ''; if (!DX) asStart(); return setSec('task', true), banDraw(); }
+  if (S.asAutoFor === id && g && g.canWrite) { S.asAutoFor = ''; if (!DX) asStart(); setSec('task', true); }
+  menuDraw(); banDraw();
+  if (S.ptSec === 'task') asDraw();
+};
+var _v61RenderFile = renderFile;
+renderFile = function(){ _v61RenderFile(); menuDraw(); };
+
+/* ---------- the assessment ---------- */
+function asStart(){
+  var g = S.DXG; if (!g || !g.canWrite) return;
+  var sp = g.canWrite, a = g.admits[sp] || {}, me = g.me || {};
+  DX = { spec: sp, decision: a.decision||'', senior: a.senior||'', seniorSaw: a.seniorSaw||'', skin: a.skin||'', consults: (a.consults||[]).slice(), cast: a.cast||'', note: '',
+         motOk: true, phone2: g.phone2||'', lines: g.lines.filter(function(l){ return l.spec===sp; }).map(function(l){ return JSON.parse(JSON.stringify(l)); }) };
+  if (!DX.lines.length) DX.lines.push(sp==='ORT' ? { part:'', side:'', kind:'Fx', support:[] } : { text:'' });
+  DX.pid = String(S.P.InternalID); DX.prov = a.prov || ''; DX.why = a.why || ''; DX.treat = a.treat || ''; DX.seniorPhone = a.seniorPhone || ''; DX.list = ''; DX.listDate = '';
+  DX.erOpen = !(g.phone2 || S.P.Phone2 || S.P.Unidentified === 'Yes');
+  if (!a.decision && me.senior) { DX.senior = me.senior.name; DX.seniorPhone = me.senior.phone || ''; }
+  var mine = S.auth && (DX.senior && (me.senior && me.senior.code && me.senior.code === String(S.auth.r||'').toUpperCase()) || (a.seniorCode && a.seniorCode === String(S.auth.r||'').toUpperCase()));
+  DX.seniorMe = !!(mine && me.seniorOk);
+}
+dxOpen = function(){ asStart(); setSec('task'); banDraw(); };
+dxForm = function(){ asDraw(); };
+function asSeg(key, vals, cur){ return dxSeg(key, vals, cur, ''); }
+function asDraw(){
+  var c = $('#asCard'), g = S.DXG; if (!c) return;
+  if (!g || !g.canWrite) { c.innerHTML = ''; return; }
+  var sp = g.canWrite, p = S.P, ort = sp === 'ORT';
+  if (!asDutyOk()) {
+    c.innerHTML = '<div class="as-head"><div style="flex:1"><div class="as-t">'+asIcon(sp)+' '+esc(t('xa_title',{s:specName(sp)}))+'</div></div></div>'+
+      '<div class="alert red" style="margin-top:8px"><span>🔒</span><span><b>'+esc(t('xa_lock'))+'</b><br>'+esc(t('xa_lockSub'))+'</span></div><button class="btn" data-act="dutyToggle" style="margin-top:10px">🩺 '+esc(t('du_start'))+'</button>';
+    return;
+  }
+  if (!DX || DX.pid !== String(p.InternalID)) asStart();
+  var a = g.admits[sp] || {}, me = g.me || {}, reg = g.regMs || asRegMs(p);
+  var mot = (S.lk && S.lk.mot || []).filter(function(m){ return m.code === g.mot; })[0];
+  var ph2 = DX.phone2 || g.phone2 || '', needPh2 = !ph2 && !(p.Unidentified === 'Yes') && !!g.phone1;
+  var sec = function(n, title, body){ return '<div class="as-sec"><div class="as-h"><span class="n">'+n+'</span><span>'+esc(title)+'</span></div>'+body+'</div>'; };
+  var h = '<div class="as-head"><div style="flex:1"><div class="as-t">'+asIcon(sp)+' '+esc(t('xa_title',{s:specName(sp)}))+'</div>'+
+    '<div class="hint" style="margin:2px 0 0">'+esc(t('xa_sub'))+' · <bdi>'+esc(p.Name)+'</bdi> · '+(a.decision ? esc(t('xa_editing')) : '⏳ '+esc(t('xa_waiting',{d:dur(Date.now()-reg)})))+'</div></div>'+
+    '<button class="ib" data-as="close" title="'+esc(t('xa_close'))+'">✕</button></div>';
+  // 1 · the ER part (folded)
+  var sumBits = [(mot ? (mot.x1||'')+' '+lkLabel(mot) : g.mot), (g.dot||'')+' '+(g.tot||''), p.CC ? p.CC+(p.PossibleDx?' (? '+p.PossibleDx+')':'') : (p.Diagnosis||''), p.GCS_Total ? 'GCS '+p.GCS_Total : '', p.NeuroER ? 'N '+p.NeuroER : '', p.VascER ? 'V '+p.VascER : ''].filter(function(x){ return String(x).trim(); });
+  var er = '<details class="as-er"'+(DX.erOpen||needPh2?' open':'')+'><summary><span style="font-size:20px">🚑</span><span style="flex:1"><span style="font-size:14px">'+esc(sumBits.join(' · '))+'</span>'+(g.edits&&g.edits.length?' <span class="pill">✎ '+g.edits.length+'</span>':'')+(needPh2?'<br><small style="color:var(--err);font-weight:700">⚠ '+esc(t('xa_ph2need'))+'</small>':'')+'</span><span class="ch">▾</span></summary>'+
+    '<div class="hint" style="margin:8px 0 4px">'+esc(t('xa_erSub'))+'</div>'+
+    '<label class="l req">'+esc(t('dx_mot'))+'</label><div class="hint">'+esc(mot?(mot.x1||'')+' '+lkLabel(mot):g.mot)+' · '+esc(g.dot)+' '+esc(g.tot)+'</div>'+asSeg('motOk',[['1',t('dx_motOk')],['0',t('dx_motCh')]],DX.motOk?'1':'0')+
+    (!DX.motOk ? '<div class="g2"><select data-dxm="motNew"><option value="">MOT</option>'+(S.lk.mot||[]).map(function(m){ return '<option value="'+m.code+'"'+(DX.motNew===m.code?' selected':'')+'>'+esc(m.code+' · '+lkLabel(m))+'</option>'; }).join('')+'</select><input type="date" data-dxm="dotNew" value="'+esc(DX.dotNew||g.dot||'')+'"></div>' : '')+
+    '<label class="l'+(needPh2?' req':'')+'">'+esc(t('dx_phone2',{p:g.phone1||'—'}))+'</label><input data-dxm="phone2" dir="ltr" inputmode="tel" value="'+esc(DX.phone2||'')+'"><div class="hint" id="dxPh2"></div>'+
+    (g.edits && g.edits.length ? '<div class="hint" style="margin-top:8px"><b>'+esc(t('xa_erChanges'))+'</b></div>'+g.edits.map(function(x){ return '<div style="font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line)">✎ '+esc(x.what)+' <span class="hint" style="margin:0">— '+esc(x.by)+(x.at?' · '+esc(String(x.at).slice(5,16).replace('T',' ')):'')+'</span></div>'; }).join('') : '')+
+    '</details>';
+  h += sec(1, t('xa_er'), er);
+  // 2 · provisional diagnosis + 3 · the lines
+  var prov = '<textarea data-dxm="prov" id="asProv" rows="2" dir="auto" placeholder="'+esc(t('xa_provPh'))+'">'+esc(DX.prov||'')+'</textarea>'+
+    (p.PossibleDx || p.CC ? '<div class="hint" style="margin-top:6px">'+esc(t('xa_erThought'))+': <b>'+esc(p.PossibleDx ? '? '+p.PossibleDx : p.CC)+'</b> <button class="chip" data-as="useEr" style="margin-inline-start:6px">'+esc(t('xa_use'))+'</button></div>' : '')+
+    (ort ? '<div id="asSug">'+asSugHtml()+'</div>' : '');
+  h += sec(2, t('xa_prov'), prov);
+  h += sec(3, ort ? t('xa_lines') : t('xa_lines2'), '<div id="dxLines">'+DX.lines.map(dxLineHtml).join('')+'</div><button class="btn ghost" data-dx="add" style="width:100%">'+esc(t('dx_add'))+'</button>');
+  var n = 4;
+  if (ort) {
+    var sk = asSeg('skin',[['Intact',t('dx_skinOk')],['Wound',t('dx_skinW')]],DX.skin);
+    if (DX.skin === 'Wound') sk += '<div class="as-ups" style="margin-top:8px">'+asUpBtn('clinical','Wound · whole limb','📷 '+t('xa_upWhole'))+asUpBtn('clinical','Wound · close-up','🔍 '+t('xa_upClose'))+'</div>';
+    h += sec(n++, t('dx_skin'), sk);
+  }
+  // senior on duty with me
+  var snr = (me.seniorOk ? '<button class="as-snrme'+(DX.seniorMe?' on':'')+'" data-as="snrMe">'+esc(t('xa_snrMe'))+(DX.seniorMe?' ✓':'')+'</button>' : '');
+  if (!DX.seniorMe) snr += '<div class="g2" style="margin-top:8px"><div><label class="l req">'+esc(t('xa_snrName'))+'</label><input data-dxm="senior" dir="auto" list="dxSen" value="'+esc(DX.senior||'')+'"></div>'+
+      '<div><label class="l'+(me.seniorOk?'':' req')+'">'+esc(t(me.seniorOk?'xa_snrPhone':'xa_snrPhoneReq'))+'</label><input data-dxm="seniorPhone" dir="ltr" inputmode="tel" maxlength="13" placeholder="01xxxxxxxxx" value="'+esc(DX.seniorPhone||'')+'"></div></div>'+
+      '<datalist id="dxSen">'+(g.seniors||[]).map(function(s){ return '<option value="'+esc(s.name)+'">'; }).join('')+'</datalist>'+
+      '<div style="margin-top:8px">'+asSeg('seniorSaw',[['Saw',t('xa_snrSaw')],['NotSeen',t('xa_snrNot')]],DX.seniorSaw)+'</div>';
+  snr += '<div class="hint" style="margin-top:6px">'+esc(t('xa_snrHint'))+'</div>';
+  h += sec(n++, t('xa_snr'), snr);
+  if (ort) h += sec(n++, t('dx_cons'), '<div class="chips">'+['MICRO','PED'].map(function(cc){ return '<button class="chip'+(DX.consults.indexOf(cc)>=0?' on':'')+'" data-dxcons="'+cc+'">'+esc(t('dx_'+cc))+'</button>'; }).join('')+'</div>');
+  // decision
+  var opts = [['Admit','🛏','xa_dAdmit','xa_dAdmitS']].concat(ort ? [['Conservative','🩹','xa_dCons','xa_dConsS']] : []).concat([['Medical','💊','xa_dMed','xa_dMedS'],['NotAdmit','↩','xa_dNot','xa_dNotS']]);
+  var dec = '<div class="as-dec">'+opts.map(function(o){ return '<button class="as-opt'+(DX.decision===o[0]?' on':'')+'" data-as="dec" data-v="'+o[0]+'"><span class="ic">'+o[1]+'</span><span><b>'+esc(t(o[2]))+'</b><small>'+esc(t(o[3]))+'</small></span></button>'; }).join('')+'</div>';
+  var xr = '<label class="l'+(DX.decision==='Conservative'||DX.list?' req':'')+'">'+esc(t('xa_xray'))+'</label><input data-dxm="xray" class="mono" dir="ltr" inputmode="numeric" value="'+esc(DX.xray||g.xray||'')+'">';
+  if (DX.decision === 'Admit') {
+    dec += xr + '<label class="l">'+esc(t('xa_up'))+'</label><div class="as-ups">'+asUpBtn('xray','X-ray','🩻 '+t('xa_upXray'))+asUpBtn('clinical','Clinical','📷 '+t('xa_upClin'))+asUpBtn('receipt','Implant company receipt','🧾 '+t('xa_upRec'))+asUpBtn('lab','Labs','🧪 '+t('xa_upLab'))+asUpBtn('other','Paper','📄 '+t('xa_upOth'))+'</div>'+
+      '<label class="l">📋 '+esc(t('xa_list'))+'</label>'+asSeg('list',[['',t('xa_listNo')],['now',t('xa_listNow')],['list',t('xa_listTom')]],DX.list||'')+
+      (DX.list === 'list' ? '<input type="date" data-dxm="listDate" value="'+esc(DX.listDate||asTomorrow())+'" style="margin-top:6px">' : '');
+  }
+  if (DX.decision === 'Conservative') dec += '<label class="l req">'+esc(t('xa_cast'))+'</label><input data-dxm="cast" dir="auto" value="'+esc(DX.cast||'')+'" placeholder="'+esc(t('dx_cast'))+'">'+xr;
+  if (DX.decision === 'Medical') dec += '<label class="l req">'+esc(t('xa_treat'))+'</label><input data-dxm="treat" dir="auto" value="'+esc(DX.treat||'')+'" placeholder="'+esc(t('xa_treatPh'))+'">';
+  if (DX.decision === 'NotAdmit') dec += '<label class="l req">'+esc(t('xa_why'))+'</label><textarea data-dxm="why" rows="2" dir="auto" placeholder="'+esc(t('xa_whyPh'))+'">'+esc(DX.why||'')+'</textarea>';
+  h += sec(n++, t('xa_dec'), dec);
+  h += '<label class="l">'+esc(t('xa_note'))+'</label><input data-dxm="note" dir="auto" value="'+esc(DX.note||'')+'">';
+  h += '<div class="alert red hide" id="mErr" style="margin-top:10px"></div><div class="as-foot"><button class="btn ghost" data-as="close" style="flex:0 0 auto;width:auto">'+esc(t('xa_close'))+'</button><button class="btn" data-dx="save">'+esc(t('xa_save'))+'</button></div>';
+  var y = window.scrollY; c.innerHTML = h; window.scrollTo(0, y);
+  try { dxPh2(); } catch(e){}
+  var det = c.querySelector('details.as-er'); if (det) det.addEventListener('toggle', function(){ DX.erOpen = det.open; });
+}
+function asTomorrow(){ var d = new Date(Date.now() + 864e5); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function asUpBtn(kind, caption, label){ var n = asFiles(kind); return '<button data-asup="'+kind+'" data-cap="'+esc(caption)+'"><span>'+esc(label)+'</span><span class="k">'+(n ? '✓ '+n : '＋')+'</span></button>'; }
+
+/* ---------- "write it your way" → the lines (bone · side · type), he confirms ---------- */
+var AS_PARTS = [
+  ['CSP',/cervical|\bc[1-7]\b|neck spine|عنقي/], ['TSP',/thoracic|dorsal|\b[dt]\d{1,2}\b|صدري/], ['LSP',/lumbar|\bl[1-5]\b|قطني/], ['SAC',/sacr|cocc|عجز|عصعص/],
+  ['ACE',/acetab|حق/], ['PEL',/pelvi|pubic|rami|ramus|sacroiliac|\bsi joint|حوض/], ['RIB',/\bribs?\b|ضلع|ضلوع/], ['CLA',/clavic|ترقو/], ['SCA',/scapul|لوح/],
+  ['SHD',/shoulder.{0,12}disloc|disloc.{0,12}shoulder|خلع.{0,6}كتف/], ['ELB',/elbow.{0,12}disloc|disloc.{0,12}elbow|خلع.{0,6}كوع/], ['HIP',/hip.{0,12}disloc|disloc.{0,12}hip|خلع.{0,6}(فخذ|حوض)/],
+  ['KND',/knee.{0,12}disloc|disloc.{0,12}knee|\bacl\b|\bpcl\b|ligament|menisc|ركبة/],
+  ['DHU',/supracondylar.{0,10}hum|hum.{0,12}(distal|supracondylar|intercondylar)|distal.{0,6}hum|lateral condyle|medial (epi)?condyle|condyl.{0,10}hum|أسفل.{0,4}عضد/],
+  ['PHU',/prox.{0,8}hum|hum.{0,10}(neck|prox)|surgical neck|greater tuberosity|أعلى.{0,4}عضد/], ['HUS',/hum.{0,10}shaft|shaft.{0,10}hum|humer|عضد/],
+  ['OLE',/olecran/], ['RAH',/radial (head|neck)|head of (the )?radius|رأس.{0,4}كعبر/],
+  ['DRA',/distal.{0,8}radius|radius.{0,8}distal|lower end.{0,8}radius|colles|smith|barton|أسفل.{0,4}كعبر/],
+  ['FAS',/forearm|both bones?.{0,8}(forearm|arm)|radius|ulna|monteggia|galeazzi|ساعد|كعبر|زند/],
+  ['SCP',/scaphoid|زورق/], ['CAR',/carp|lunate|hamate|capitate|trapez|رسغ/], ['MCP',/metacarp|boxer|bennett|مشط.{0,4}يد/], ['PHH',/finger|thumb|phalan.{0,10}hand|صباع|اصبع|إصبع/],
+  ['FNE',/neck.{0,8}femur|femoral neck|\bnof\b|subcapital|عنق.{0,4}فخذ/], ['STF',/subtroch|تحت المدور/], ['ITF',/intertroch|\bitf\b|trochant|مدور/],
+  ['DFE',/distal.{0,8}fem|fem.{0,8}distal|supracondylar.{0,10}fem|lower end.{0,8}fem|أسفل.{0,4}فخذ/], ['FES',/fem.{0,10}shaft|shaft.{0,10}fem|femur|femoral|فخذ/],
+  ['PAT',/patell|رضف|صابونة/], ['TPL',/plateau|هضبة/], ['PIL',/pilon|plafond/], ['TIS',/tibi|both bones?.{0,6}leg|قصبة|ساق/], ['FIB',/fibul|شظية/],
+  ['ANK',/ankle|malleol|كاحل|كعب/], ['TAL',/talus|talar/], ['CAL',/calcan|heel|عقب/], ['MTF',/lisfranc|midfoot|navicular|cuboid|cuneiform/], ['MTT',/metatars|مشط.{0,4}قدم/], ['PHF',/\btoes?\b|phalan.{0,10}foot/]
+];
+function asParse(txt){
+  var T = String(txt||'').toLowerCase().replace(/[()،]/g,' ');
+  if (!T.trim()) return [];
+  var segs = T.split(/\s*(?:\+|;|\n|\/|,|&|\band\b|\bwith\b| و)\s*/).filter(function(x){ return x.trim(); });
+  var sideOf = function(s){ return /\b(rt|right|r\.)\b|يمين|اليمين|اليمنى|يمنى/.test(s) ? 'Rt' : /\b(lt|left|l\.)\b|شمال|يسار|اليسار|اليسرى|يسرى/.test(s) ? 'Lt' : ''; };
+  var allSide = sideOf(T), out = [];
+  segs.forEach(function(s){
+    var hit = null; for (var i=0;i<AS_PARTS.length;i++) if (AS_PARTS[i][1].test(s)) { hit = AS_PARTS[i][0]; break; }
+    if (!hit) { if (out.length && !sideOf(s) && /disloc|fract|\bfx\b|open|closed/.test(s)) { /* "… and dislocation" → same line */ } return; }
+    var P = dxPart(hit), limb = P && (P.r==='UL'||P.r==='LL');
+    var kind = /disloc|خلع/.test(s) && !/fract|\bfx\b|كسر/.test(s) ? 'Disloc' : /sprain|contusion|bruise|soft tissue|كدم|التواء|جرح/.test(s) && !/fract|\bfx\b|كسر/.test(s) ? 'Soft' : 'Fx';
+    if (/^(SHD|ELB|HIP|KND)$/.test(hit) && !/fract|\bfx\b|كسر/.test(s)) kind = 'Disloc';
+    out.push({ part: hit, side: limb ? (sideOf(s) || allSide) : '', kind: kind, open: /\bopen\b|compound|مفتوح/.test(s) && kind !== 'Soft' ? 'Open' : '' });
+  });
+  return out.filter(function(x, i, a){ return a.findIndex(function(y){ return y.part===x.part && y.side===x.side; }) === i; });
+}
+function asSugLbl(x){ var P = dxPart(x.part); return [x.side ? t(x.side==='Rt'?'dx_rt':'dx_lt') : '', P ? (S.lang==='ar'?P.ar:P.en) : x.part, t('dx_'+x.kind), x.kind!=='Soft' ? t(x.open?'dx_open':'dx_closed') : ''].filter(Boolean).join(' · '); }
+function asSugHtml(){
+  if (!DX) return '';
+  var L = asParse(DX.prov); if (!String(DX.prov||'').trim()) return '';
+  if (!L.length) return '<div class="hint" style="margin-top:6px">✨ '+esc(t('xa_sugNone'))+'</div>';
+  var have = L.every(function(x){ return DX.lines.some(function(l){ return l.part===x.part && (l.side||'')===(x.side||'') && l.kind===x.kind && (l.open||'')===(x.open||''); }); });
+  return '<div class="as-sug"><div class="hint" style="margin:0 0 4px">✨ '+esc(t('xa_sugT'))+'</div>'+L.map(function(x,i){ return '<div class="ln"><span class="pill mono">D'+(i+1)+'</span><b>'+esc(asSugLbl(x))+'</b></div>'; }).join('')+
+    (have ? '<div class="hint" style="margin:4px 0 0;color:var(--acc);font-weight:700">✓</div>' : '<button class="btn sm" data-as="sug" style="margin-top:6px;width:auto">'+esc(t('xa_sugUse'))+'</button>')+'</div>';
+}
+function asSugApply(){
+  var L = asParse(DX.prov); if (!L.length) return;
+  L.forEach(function(x){
+    var same = DX.lines.filter(function(l){ return l.part===x.part && (l.side||'')===(x.side||''); })[0];
+    if (same) { same.kind = x.kind; same.open = x.open; return; }
+    var empty = DX.lines.filter(function(l){ return !l.part; })[0];
+    if (empty) { empty.part = x.part; empty.side = x.side; empty.kind = x.kind; empty.open = x.open; empty.support = empty.support || []; return; }
+    DX.lines.push({ part:x.part, side:x.side, kind:x.kind, open:x.open, support:[] });
+  });
+  asDraw();
+}
+document.addEventListener('input', function(e){ if (e.target && e.target.id === 'asProv' && DX) { DX.prov = e.target.value; var s = $('#asSug'); if (s) s.innerHTML = asSugHtml(); } });
+
+/* ---------- photos right where he needs them (background upload queue) ---------- */
+function asUpload(kind, caption){
+  if (!S.P) return;
+  pickFile().then(function(img){
+    if (!img) return;
+    var ps = typeof photoSize === 'function' ? photoSize(kind) : [kind==='clinical' ? 2048 : 2400, kind==='clinical' ? 0.85 : 0.9];
+    var r = { x:0, y:0, w:img.naturalWidth, h:img.naturalHeight };
+    upqPush({ id:S.P.InternalID, kind:kind, caption:caption, dx:'', data:cropToJpeg(img, r, ps[0], ps[1]), thumb:cropToJpeg(img, r, 160, 0.7), short:caption, st:'wait' });
+    S.asUp = S.asUp || {}; S.asUp[kind] = (S.asUp[kind] || 0) + 1;
+    toast(t('xa_upQ'), 'ok'); asDraw();
+  });
+}
+
+/* ---------- clicks in the assessment ---------- */
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-as],[data-asup]'); if (!b || !DX) return;
+  e.preventDefault();
+  if (b.hasAttribute('data-asup')) return asUpload(b.getAttribute('data-asup'), b.getAttribute('data-cap'));
+  var a = b.getAttribute('data-as');
+  if (a === 'close') { setSec('sum'); return banDraw(); }
+  if (a === 'dec') { DX.decision = b.getAttribute('data-v'); if (DX.decision !== 'Admit') DX.list = ''; return asDraw(); }
+  if (a === 'snrMe') { DX.seniorMe = !DX.seniorMe; if (DX.seniorMe) DX.seniorSaw = 'Saw'; return asDraw(); }
+  if (a === 'sug') return asSugApply();
+  if (a === 'useEr') { var p = S.P; DX.prov = (DX.prov ? DX.prov + ' + ' : '') + String(p.PossibleDx || p.CC || ''); return asDraw(); }
+});
+/* the "list" choice is a plain dxSeg → b_dx puts it in DX.list; redraw for the date box */
+
+/* ---------- save ---------- */
+dxSave = function(){
+  var g = S.DXG, ort = DX.spec === 'ORT', er = $('#mErr');
+  var bad = function(c){ if (er) { er.textContent = t(c); er.classList.remove('hide'); er.scrollIntoView({ block:'center' }); } };
+  var lines = DX.lines.filter(function(l){ return ort ? (l.part || l.text) : String(l.text||'').trim(); });
+  if (!ort && !lines.length && String(DX.prov||'').trim()) lines = [{ text: DX.prov.trim() }];
+  if (DX.decision === 'NotAdmit' && String(DX.why||'').trim().length < 3) return bad('ERR_DX_WHY');
+  if (DX.decision === 'Medical' && String(DX.treat||'').trim().length < 2) return bad('ERR_DX_TREAT');
+  var xray = String(DX.xray || g.xray || '').replace(/\D/g,'');
+  if (DX.decision === 'Admit' && DX.list && !/^\d{4,12}$/.test(xray)) return bad('xa_listXray');
+  var d = { spec: DX.spec, decision: DX.decision, senior: DX.senior, seniorSaw: DX.seniorSaw, seniorMe: !!DX.seniorMe, seniorPhone: DX.seniorPhone||'', skin: DX.skin, consults: DX.consults,
+            cast: DX.cast, note: DX.note, motOk: DX.motOk, motNew: DX.motNew||'', dotNew: DX.dotNew||'', phone2: DX.phone2||'', xray: xray, lines: dxSort(lines),
+            prov: DX.prov||'', why: DX.why||'', treat: DX.treat||'' };
+  var btn = $('[data-dx="save"]'); if (btn) btn.disabled = true;
+  var id = S.P.InternalID, list = DX.decision === 'Admit' ? DX.list : '', listDate = DX.listDate || asTomorrow();
+  api('apiDxSave', A(), id, d).then(function(r){
+    if (btn) btn.disabled = false;
+    if (!r.ok) { if (er) { er.textContent = t(r.code) + (r.line!=null ? ' (D'+(r.line+1)+')' : ''); er.classList.remove('hide'); er.scrollIntoView({ block:'center' }); } return; }
+    var msg = t('xa_saved',{s:t({Admit:'xa_dAdmit',Conservative:'xa_dCons',Medical:'xa_dMed',NotAdmit:'xa_dNot'}[d.decision])}) + (r.conserve==='added'||r.conserve==='exists' ? ' · '+t('dx_cons_ok') : '');
+    toast(msg, 'ok', 7000);
+    DX = null; S.asAutoDone = String(id);
+    var done = function(){ try { dxLoad(id); } catch(e){} try { loadFile(id); } catch(e){} setSec('spec'); banDraw(); };
+    if (!list) return done();
+    askPass(t('xa_listPw')).then(function(pw){
+      if (pw == null) return done();
+      api('apiOrBook', A(), { pid:id, xray:xray, kind:list === 'now' ? 'now' : 'list', date:list === 'now' ? '' : listDate }, pw).then(function(r2){
+        toast(r2 && r2.ok ? t('xa_listed')+' · '+(r2.dop||'') : t((r2 && r2.code) || 'ERR_NET'), r2 && r2.ok ? 'ok' : 'err', 6000); done();
+      }).catch(done);
+    });
+  }).catch(function(){ if (btn) btn.disabled = false; });
+};
+
+/* ---------- Home: "Hello, name (Orthopedics · R3)" + the patients waiting for his specialty ---------- */
+var _v61RenderHome = renderHome;
+renderHome = function(){
+  _v61RenderHome.apply(this, arguments);
+  var h = $('#hello'), d = S.home;
+  if (h && S.auth && d && /^(Resident|Staff)$/.test(d.role || S.auth.role) && d.mySpec && d.mySpec !== 'ER') {
+    var g = d.grade || S.auth.grade || '';
+    h.textContent = t('hello') + (S.auth.name ? (S.lang==='ar'?'، ':', ') + S.auth.name : '') + ' (' + specName(d.mySpec) + (g ? ' · ' + g : '') + ') 👋';
+  }
+  todoDraw();
+};
+function todoDraw(){
+  var d = S.home, old = $('#specTodo');
+  if (!d || !Array.isArray(d.todo) || !d.mySpec) { if (old) old.remove(); return; }
+  var sp = d.mySpec, L = d.todo, el = old;
+  if (!el) { el = document.createElement('div'); el.id = 'specTodo'; el.className = 'card'; var sr = $('#statusRow'); if (sr) sr.after(el); else return; }
+  el.style.borderColor = L.length ? 'var(--err)' : '';
+  el.innerHTML = '<div class="sh"><span class="n">'+asIcon(sp)+'</span><span>'+esc(t('xa_todoT',{s:specName(sp)}))+'</span>'+(L.length?'<span class="pill" style="background:var(--err);color:#fff">'+L.length+'</span>':'')+'</div>'+
+    (L.length ? '<div class="hint">'+esc(t('xa_todoSub'))+'</div>'+(d.myDuty === false ? '<div class="alert red" style="margin-top:6px"><span>🔒</span><span>'+esc(t('xa_todoLock'))+'</span></div>' : '')+
+      L.map(function(x){ return '<button class="tdi" data-todo="'+esc(x.id)+'"><span style="flex:1;min-width:0"><b dir="auto">'+(x.main?'★ ':'')+esc(x.name)+'</b><br><small class="hint" style="margin:0">'+esc(ageTxt(x.age,x.unit))+' · '+esc(sexTxt(x.sex))+(x.room?' · '+esc(t('roomShort',{n:x.room})):'')+' · '+esc(x.cc)+(x.poss?' (? '+esc(x.poss)+')':'')+'</small></span><span class="w">⏳ '+esc(dur(Date.now()-x.regMs))+'</span></button>'; }).join('')
+      : '<div class="hint">'+esc(t('xa_todoNone',{s:specName(sp)}))+'</div>');
+  todoAsk();
+}
+function todoAsk(){
+  var d = S.home; if (!d || !Array.isArray(d.todo) || !d.todo.length || S.todoAsked || d.myDuty === false) return;
+  if ($('#modal').classList.contains('on')) { setTimeout(todoAsk, 4000); return; }
+  if (S.view !== 'home') return;
+  S.todoAsked = true;
+  var sp = d.mySpec, L = d.todo;
+  modal('<h3>'+asIcon(sp)+' '+esc(t('xa_todoAskT',{n:L.length, s:specName(sp)}))+'</h3><p class="hint">'+esc(t('xa_todoAsk'))+'</p>'+
+    L.slice(0,5).map(function(x){ return '<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><b dir="auto" style="flex:1">'+(x.main?'★ ':'')+esc(x.name)+'</b><span class="hint" style="margin:0">⏳ '+esc(dur(Date.now()-x.regMs))+'</span></div>'; }).join('')+
+    '<div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="modalClose">'+esc(t('xa_later'))+'</button><button class="btn" data-todo="'+esc(L[0].id)+'">✍️ '+esc(t('xa_todoOpen'))+'</button></div>');
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-todo]'); if (!b) return;
+  e.preventDefault(); closeModal();
+  var id = b.getAttribute('data-todo'); S.asAutoFor = id; S.asAutoDone = ''; go('patient', id);
+});
 
 /* V4-END */
 /* =====================================================================
