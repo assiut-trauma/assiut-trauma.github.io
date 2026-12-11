@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '6.8';
+<script>var GH_V = '7.3';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -6684,6 +6684,23 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
   ml_cName:'الاسم · السن', ml_cComorb:'الأمراض المزمنة', ml_cTodo:'المطلوب', ml_cLabs:'التحاليل', ml_cCodes:'الأشعة · رقم الطوارئ',
   ld_t:'المستشفى دلوقتي', ft_upd:'آخر تحديث', ld_stats:'الإحصائيات والرسوم', ld_sub:'ابحث عن أي مريض — الطوارئ والأدوار — من المربع تحت. عرض فقط.', ld_ward:'في الأدوار', ld_er:'سجلات الطوارئ',
   st_byHour:'الوصول حسب ساعة اليوم', st_resp:'سرعة كشف كل تخصص (متوسط الدقائق من النداء للكشف)', st_byMot:'طريقة الإصابة', r_Leader:'إدارة', lgAdm:'أدمن / إدارة' });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -14071,10 +14088,11 @@ try { PL.seen = JSON.parse(sessionStorage.getItem('ter.tdseen') || 'null'); } ca
 function pulse66(force){
   if (!S.auth || PL.busy || !navigator.onLine) return;
   if (!force && document.hidden && Date.now() - PL.at < 30000) return;
+  if (!force && window.FS_LIVE && Date.now() - PL.at < 60000) return;      /* v7.1 ⚡ the fast lane tells us at once → asking once a minute is enough */
   PL.busy = true; PL.at = Date.now();
   try { google.script.run.withSuccessHandler(function(r){ PL.busy = false; pulseGot(r); }).withFailureHandler(function(){ PL.busy = false; }).apiPulse(A()); } catch (e) { PL.busy = false; }
 }
-setInterval(pulse66, 10000);
+setInterval(function(){ pulse66(); }, 10000);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) pulse66(true); });
 setTimeout(function(){ pulse66(true); }, 3000);
 function pulseGot(r){
@@ -14815,7 +14833,7 @@ function spdSend(){
   var rows = Object.keys(m).filter(function(k){ return k !== 'apiSpeedLog'; }).map(function(k){ var a = m[k]; return { fn: k, n: a.n, sum: a.sum, max: a.max, srv: a.srv, srvN: a.srvN, slow: a.slow, to: a.to, fail: a.fail }; });
   if (!rows.length) return;
   window.__SPD = {}; Object.keys(m).forEach(function(k){ delete m[k]; });
-  try { google.script.run.withFailureHandler(function(){}).apiSpeedLog(A(), rows); } catch (e) {}
+  try { google.script.run.withFailureHandler(function(){}).apiSpeedLog(A(), rows, typeof stDev === 'function' ? stDev() : null); } catch (e) {}   /* v7.3: + the phone (📈) */
 }
 setInterval(spdSend, 5 * 60000);
 document.addEventListener('visibilitychange', function(){ if (document.hidden) spdSend(); });
@@ -15044,6 +15062,546 @@ rpPaint = function(){
   }
 };
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-rcat]'); if (!b || !RP) return; e.preventDefault(); e.stopImmediatePropagation(); rpKeep && $('#rpText') && rpKeep(); RP.cat = b.getAttribute('data-rcat'); RP.kind = RP.cat === 'app' ? 'app' : ''; rpPaint(); }, true);
+
+/* =====================================================================================
+   v6.9 (10 Dec 2026) — the owner's list
+     • 🩶 Home: a patient my specialty already answered goes GREY and to the end of the list — unless something is
+       still open for me: the ER / the desk / another specialty asked me again after I saw him, or something is
+       missing (CT / MRI requested, NV to confirm, no X-ray picture, wound photo, pelvis check, "accept to the floor?").
+       Once everything is uploaded and updated → grey. (Specialty residents only; the ER sees every card as before.)
+     • 🩺 Bedside Rounding opens signed in (no sign-in page); a patient tapped in its ER list opens here.
+   ===================================================================================== */
+(function(){ var st = document.createElement('style'); st.textContent = [
+  '.pcb.done9{opacity:.5;filter:grayscale(1);transition:opacity .2s}.pcb.done9:hover,.pcb.done9:focus-within{opacity:.85}',
+  '.pcb.done9 .hd{background:var(--line2)!important;color:var(--txt)!important}',
+  '.my9{margin:6px 0 2px;padding:6px 9px;border-radius:10px;font-size:12.5px;line-height:1.35}',
+  '.my9.ok{background:var(--line);color:var(--mut);font-weight:700}',
+  '.my9.open{background:#FFF3E0;color:#7A3E00;border-inline-start:4px solid #FB8C00}.my9.open b{display:block;margin-bottom:2px}',
+  '.my9.open ul{margin:0;padding-inline-start:16px}.my9.open li{margin:1px 0}.my9.open li.ask{color:#B71C1C;font-weight:700}',
+  '.done9h{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;color:var(--mut);font-size:13px;font-weight:700}.done9h::before,.done9h::after{content:"";flex:1;height:1px;background:var(--line2)}'
+].join('\n'); document.head.appendChild(st); })();
+
+Object.assign(I18N.en, {
+  my_done:'✓ {s} saw him · nothing left for you', my_openT:'Still open for you ({s}):', my_doneH:'✓ Seen — nothing left for you ({n})',
+  my_ask:'↩ Asked again after you saw him: {t}', my_admit:'🛏 Accept him to the {t}? — not answered', my_ct:'CT still “requested”: {t} — update it',
+  my_mri:'MRI not done yet: {t}', my_confirm:'Nerves / vessels “to confirm”: {t}', my_pic:'No X-ray / CT / MRI picture uploaded yet',
+  my_wound:'Wound — the clinical photo is not uploaded yet', my_gs:'Pelvis check not answered (no other injury · FAST · urology)'
+});
+Object.assign(I18N.ar, {
+  my_done:'✓ {s} شافه · مفيش حاجة فاضلة عليك', my_openT:'لسه فيه حاجة عليك ({s}):', my_doneH:'✓ اتشافوا — مفيش حاجة فاضلة عليك ({n})',
+  my_ask:'↩ اتطلب منك تاني بعد ما شفته: {t}', my_admit:'🛏 تقبله في {t}؟ — لسه ما ردّيتش', my_ct:'المقطعية لسه «مطلوبة»: {t} — حدّثها',
+  my_mri:'الرنين لسه ما اتعملش: {t}', my_confirm:'الأعصاب / الأوعية «للتأكيد»: {t}', my_pic:'لسه ما اترفعتش صورة أشعة (عادية / مقطعية / رنين)',
+  my_wound:'جرح — لسه ما اترفعتش صورة الجرح', my_gs:'فحص الحوض لسه ما اتجاوبش (مفيش إصابة تانية · FAST · مسالك)'
+});
+
+/* is this phone a specialty resident's (the grey cards are for them only)? */
+function my9On(){ var d = S.home; return !!(d && d.mySpec && d.mySpec !== 'ER' && /^(Resident|Staff)$/.test(d.role || (S.auth && S.auth.role) || '')); }
+function my9Done(p){ return !!(p && p.my && p.my.at && !(p.my.open || []).length); }
+function my9Html(p){
+  var sp = specName(S.home.mySpec), m = p.my;
+  if (!(m.open || []).length) return '<div class="my9 ok">'+esc(t('my_done', { s: sp }))+'</div>';
+  return '<div class="my9 open"><b>'+esc(t('my_openT', { s: sp }))+'</b><ul>'+m.open.map(function(x){
+    return '<li class="'+esc(x.k)+'">'+esc(t('my_' + x.k, { t: x.t || '' }).replace(/:\s*$/, '').replace(/:\s+—/, ' —'))+'</li>'; }).join('')+'</ul></div>';
+}
+var _v69Item = itemHTML;
+itemHTML = function(p){
+  var h = _v69Item.apply(this, arguments);
+  if (!p || !p.my || !p.my.at || !my9On()) return h;
+  if (my9Done(p)) h = h.replace('<div class="pcb"', '<div class="pcb done9"');
+  var k = h.lastIndexOf('<div class="ft">');
+  return k > 0 ? h.slice(0, k) + my9Html(p) + h.slice(k) : h;
+};
+/* Home: the grey ones go to the end, under a thin "seen" line */
+var _v69Home = renderHome;
+renderHome = function(){
+  var d = S.home;
+  if (d && Array.isArray(d.er) && my9On()) {
+    var a = d.er.filter(function(p){ return !my9Done(p); }), b = d.er.filter(my9Done);
+    if (b.length && a.length + b.length === d.er.length) d.er = a.concat(b);
+  }
+  _v69Home.apply(this, arguments);
+  try {
+    if (!d || S.homeTab !== 'er' || !my9On()) return;
+    var first = document.querySelector('#homeList .pcb.done9'), n = document.querySelectorAll('#homeList .pcb.done9').length;
+    if (first && !document.querySelector('#homeList .done9h')) first.insertAdjacentHTML('beforebegin', '<div class="done9h">'+esc(t('my_doneH', { n: n }))+'</div>');
+  } catch (e) {}
+};
+
+/* Bedside Rounding (inside the Patients tab): a patient tapped in its "🚑 ER" list opens in this app */
+window.addEventListener('message', function(e){
+  var x = e && e.data; if (!x || !S.auth) return;
+  if (x.t === 'br-open') { var id = String(x.id || '').replace(/[^A-Za-z0-9-]/g, ''); if (id) go('patient', id); return; }
+  /* v6.9: it asks for a fresh sign-in by itself (no sign-in page) — at most every 8 s, 4 times in a row */
+  if (x.t === 'br-reopen2' && S.view === 'patients' && S.mpMode === 'br' && typeof brOpen === 'function') {
+    var now = Date.now(); if (now - (S.brRe2At || 0) < 8000 || now - (S.brReAt || 0) < 1500) return;   /* the old "br-reopen" listener just did it */
+    S.brRe2N = now - (S.brRe2At || 0) > 120000 ? 1 : (S.brRe2N || 0) + 1; S.brRe2At = now;
+    if (S.brRe2N <= 4) brOpen(true);
+  }
+});
+
+/* =====================================================================================
+   v7.0 (11 Dec 2026) — the owner: "the grey ones belong in the Patients tab; Home only says how many and who"
+     • Home (specialty residents, "In ER now"): no big cards any more — one short block:
+         numbers (not seen yet · need you again · seen), the names as chips, and one button.
+       Any tap → Patients › 🩺 Bedside Rounding › 🚑 ER · New, scrolled to that patient.
+     • The seen / nothing-left (grey) patients are shown there, at the end, in grey.
+     • ER residents, nurses, admins: Home as before.
+   ===================================================================================== */
+(function(){ var st = document.createElement('style'); st.textContent = [
+  '.er10{border:1.5px solid var(--line2);border-radius:18px;padding:14px;background:var(--card);margin:4px 0 10px}',
+  '.er10h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin-bottom:10px}',
+  '.er10n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}',
+  '.er10n button{border:1.5px solid var(--line2);background:var(--bg);border-radius:14px;padding:8px 4px;text-align:center;cursor:pointer;color:var(--txt);font:inherit}',
+  '.er10n b{display:block;font-size:24px;line-height:1.1}.er10n span{font-size:11.5px;color:var(--mut);font-weight:700}',
+  '.er10n .new b{color:#C62828}.er10n .ask b{color:#E65100}.er10n .ok b{color:var(--mut)}',
+  '.er10s{font-size:12.5px;font-weight:800;color:var(--mut);margin:8px 2px 6px}',
+  '.er10c{display:flex;flex-wrap:wrap;gap:6px}',
+  '.er10c button{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1.5px solid var(--line2);background:var(--bg);border-radius:999px;padding:6px 11px;font:inherit;font-size:13.5px;font-weight:700;color:var(--txt);cursor:pointer}',
+  '.er10c button.new{border-color:#E57373;background:#FFF5F5}.er10c button.ask{border-color:#FFB74D;background:#FFF8EE}',
+  '.er10c small{font-weight:600;color:var(--mut);font-size:11.5px;white-space:nowrap}.er10c bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}',
+  '.er10 .go{width:100%;margin-top:14px}',
+  '.er10 .tip{font-size:12px;color:var(--mut);margin-top:8px;text-align:center}',
+  '@keyframes er10p{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}.er10 .go .ar{display:inline-block;animation:er10p 1.2s ease-in-out infinite}'
+].join('\n'); document.head.appendChild(st); })();
+
+Object.assign(I18N.en, {
+  er10_t:'🚑 In the ER for {s}', er10_new:'not seen yet', er10_ask:'need you again', er10_ok:'seen · done',
+  er10_newS:'Not seen yet — tap a name', er10_askS:'Need you again', er10_go:'Open in Patients › 🩺 Bedside Rounding › 🚑 ER', er10_ar:'›',
+  er10_okTip:'✓ {n} seen with nothing left — they are in Patients › Bedside Rounding › 🚑 ER (grey).', er10_none:'No {s} patient in the ER now.',
+  er10_k_ask:'asked again', er10_k_admit:'accept to floor?', er10_k_ct:'CT', er10_k_mri:'MRI', er10_k_confirm:'NV to confirm', er10_k_pic:'no X-ray picture', er10_k_wound:'wound photo', er10_k_gs:'pelvis check'
+});
+Object.assign(I18N.ar, {
+  er10_t:'🚑 في الطوارئ — {s}', er10_new:'لسه ما اتشافوش', er10_ask:'محتاجينك تاني', er10_ok:'اتشافوا · خلصوا',
+  er10_newS:'لسه ما اتشافوش — دوس على الاسم', er10_askS:'محتاجينك تاني', er10_go:'افتح المرضى ‹ 🩺 المرور ‹ 🚑 الطوارئ', er10_ar:'‹',
+  er10_okTip:'✓ {n} اتشافوا ومفيش حاجة فاضلة — موجودين في المرضى ‹ المرور ‹ 🚑 الطوارئ (رمادي).', er10_none:'مفيش مرضى {s} في الطوارئ دلوقتي.',
+  er10_k_ask:'اتطلب تاني', er10_k_admit:'تقبله في الدور؟', er10_k_ct:'مقطعية', er10_k_mri:'رنين', er10_k_confirm:'أعصاب/أوعية للتأكيد', er10_k_pic:'مفيش صورة أشعة', er10_k_wound:'صورة الجرح', er10_k_gs:'فحص الحوض'
+});
+
+function er10Wait(p){ var ms = p.regMs ? Date.now() - p.regMs : 0, m = Math.max(0, Math.round(ms / 60000)); return !ms ? '' : (m < 60 ? m + 'm' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '')); }
+function er10Urg(p){ try { return urgMap(p.urg)[S.home.mySpec] || ''; } catch (e) { return ''; } }
+function er10Chip(p, cls, extra){
+  var u = er10Urg(p), dot = u === 'E' ? '🔴' : (u === 'U' ? '🟠' : (u === 'R' ? '🟢' : ''));
+  return '<button class="' + cls + '" data-er10="' + esc(p.id) + '">' + (dot ? dot + ' ' : '') + '<bdi>' + esc(String(p.name || '').split(/\s+/).slice(0, 3).join(' ')) + '</bdi>' +
+    '<small>' + esc(extra || er10Wait(p)) + '</small></button>';
+}
+function er10Block(){
+  var d = S.home, sp = specName(d.mySpec), L = d.er || [];
+  var nw = L.filter(function(p){ return !p.my || !p.my.at; }).sort(function(a, b){ return (urgRank(er10Urg(a)) - urgRank(er10Urg(b))) || ((a.regMs || 0) - (b.regMs || 0)); });
+  var ask = L.filter(function(p){ return p.my && p.my.at && (p.my.open || []).length; });
+  var ok = L.filter(my9Done);
+  if (!L.length) return '<div class="er10"><div class="er10h">' + esc(t('er10_t', { s: sp })) + '</div><div class="hint">' + esc(t('er10_none', { s: sp })) + '</div></div>';
+  return '<div class="er10"><div class="er10h">' + esc(t('er10_t', { s: sp })) + '</div>' +
+    '<div class="er10n"><button class="new" data-er10=""><b>' + nw.length + '</b><span>' + esc(t('er10_new')) + '</span></button>' +
+      '<button class="ask" data-er10=""><b>' + ask.length + '</b><span>' + esc(t('er10_ask')) + '</span></button>' +
+      '<button class="ok" data-er10=""><b>' + ok.length + '</b><span>' + esc(t('er10_ok')) + '</span></button></div>' +
+    (nw.length ? '<div class="er10s">' + esc(t('er10_newS')) + '</div><div class="er10c">' + nw.map(function(p){ return er10Chip(p, 'new'); }).join('') + '</div>' : '') +
+    (ask.length ? '<div class="er10s">' + esc(t('er10_askS')) + '</div><div class="er10c">' + ask.map(function(p){
+        var ks = []; p.my.open.forEach(function(o){ var k = t('er10_k_' + o.k); if (ks.indexOf(k) < 0) ks.push(k); });
+        return er10Chip(p, 'ask', ks.slice(0, 2).join(' · ')); }).join('') + '</div>' : '') +
+    '<button class="btn primary go" data-er10="">' + esc(t('er10_go')) + ' <span class="ar">' + esc(t('er10_ar')) + '</span></button>' +
+    (ok.length ? '<div class="tip">' + esc(t('er10_okTip', { n: ok.length })) + '</div>' : '') + '</div>';
+}
+var _v70Home = renderHome;
+renderHome = function(){
+  _v70Home.apply(this, arguments);
+  try {
+    if (!S.home || S.homeTab !== 'er' || !my9On()) return;
+    var hl = $('#homeList'); if (hl) hl.innerHTML = er10Block();
+  } catch (e) { console.warn('er10', e); }
+};
+
+/* tap → Patients › Bedside Rounding › 🚑 ER (and that patient) */
+function er10Open(id){
+  S.brWant = { id: id || '', at: Date.now(), n: 0 };
+  S.mpMode = 'br'; store('mpMode', 'br');
+  go('patients');
+  setTimeout(er10Send, 300);
+}
+function er10Bc(w, depth, msg){ try { w.postMessage(msg, '*'); } catch (e) {} if (depth > 4) return; try { for (var i = 0; i < w.frames.length; i++) er10Bc(w.frames[i], depth + 1, msg); } catch (e) {} }
+function er10Send(){
+  var w = S.brWant; if (!w) return;
+  if (Date.now() - w.at > 45000 || S.view !== 'patients') { S.brWant = null; return; }
+  var f = document.getElementById('brFrame'); if (f && f.contentWindow) er10Bc(f.contentWindow, 0, { t: 'br-goto', fl: 'er', id: w.id });
+  setTimeout(er10Send, 900);
+}
+window.addEventListener('message', function(e){ var x = e && e.data; if (x && x.t === 'br-goto-ok') S.brWant = null; });
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-er10]'); if (!b || !my9On()) return;
+  e.preventDefault(); e.stopPropagation(); er10Open(b.getAttribute('data-er10'));
+}, true);
+
+/* =====================================================================================
+   v7.1 (11 Dec 2026) — ⚡ FAST LANE on the phone (Firebase Firestore, free plan)
+     • The phone listens to ONE small board (its specialty's, or the ER's). A change anywhere → pushed at once:
+         – a specialty resident's Home block (numbers + names) repaints instantly from the board;
+         – the usual live check runs at once (alarm, Home list, board, open patient) instead of every 10 s.
+     • While the fast lane is live, the 10-second check becomes once a minute (6× less load on the server).
+     • Off-hours / budget used / any error → it stops listening and the safe lane carries on as before.
+     • Stops listening when the app is in the background for a minute (Firebase counts what it sends).
+   ===================================================================================== */
+var FSV = '10.12.2';
+var FS = { live: false, starting: false, off: 0, why: '', app: null, unsub: null, board: '', r: 0, kb: 0, repAt: 0, first: true, hidAt: 0 };
+window.FS_LIVE = false;
+function fsScript(src){ return new Promise(function(ok, no){ var s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = function(){ no(new Error('load ' + src)); }; document.head.appendChild(s); }); }
+function fsSdk(){
+  if (window.firebase && firebase.firestore && firebase.auth) return Promise.resolve();
+  var b = 'https://www.gstatic.com/firebasejs/' + FSV + '/';
+  return fsScript(b + 'firebase-app-compat.js').then(function(){ return fsScript(b + 'firebase-auth-compat.js'); }).then(function(){ return fsScript(b + 'firebase-firestore-compat.js'); });
+}
+function fsStop(why, restMin){
+  try { if (FS.unsub) FS.unsub(); } catch (e) {}
+  FS.unsub = null; FS.live = false; window.FS_LIVE = false; FS.why = why || FS.why;
+  if (restMin) FS.off = Date.now() + restMin * 60000;
+  fsReport(true);
+}
+function fsStart(){
+  if (!S.auth || FS.live || FS.starting || Date.now() < FS.off || document.hidden || !navigator.onLine) return;
+  FS.starting = true;
+  apiQuiet('apiFsCfg', A()).then(function(r){
+    if (!r || !r.ok || !r.go) { FS.starting = false; FS.why = (r && r.why) || 'off'; FS.off = Date.now() + (FS.why === 'off' || FS.why === 'none' ? 30 : 5) * 60000; return; }
+    return fsSdk().then(function(){
+      var app = (firebase.apps || []).filter(function(a){ return a.name === 'ter'; })[0] || firebase.initializeApp(r.web, 'ter');
+      FS.app = app;
+      return app.auth().signInWithCustomToken(r.tok).then(function(){
+        FS.board = r.board; FS.first = true; FS.starting = false;
+        FS.unsub = app.firestore().doc('boards/' + r.board).onSnapshot(fsSnap, fsErr);
+        FS.live = true; window.FS_LIVE = true; FS.why = ''; FS.repAt = Date.now();
+      });
+    });
+  }).catch(function(e){ FS.starting = false; FS.why = 'err'; FS.off = Date.now() + 10 * 60000; try { console.warn('fast lane', e); } catch (_) {} });
+}
+function fsErr(e){ var c = (e && e.code) || 'err'; fsStop(c, c === 'resource-exhausted' ? 60 : (c === 'permission-denied' ? 30 : 5)); }
+function fsItems(d){ try { return JSON.parse(d.items || '[]'); } catch (e) { return []; } }
+function fsSnap(snap){
+  if (snap.metadata && snap.metadata.fromCache) return;
+  var d = snap.data() || {};
+  FS.r++; FS.kb += String(d.items || '').length / 1024;
+  var first = FS.first; FS.first = false;
+  if (!first) {
+    try { fsHome(d); } catch (e) {}
+    try { pulse66(true); } catch (e) {}                 // the usual live check, now — alarm, lists, open patient
+  }
+  if (Date.now() - FS.repAt > 180000) fsReport(false);
+}
+/* a specialty resident's Home block, straight from the board (the full Home still refreshes behind it) */
+function fsHome(d){
+  if (!S.home || S.view !== 'home' || S.homeTab !== 'er' || typeof my9On !== 'function' || !my9On() || FS.board !== S.home.mySpec) return;
+  if ($('#q') && $('#q').value) return;
+  var sp = S.home.mySpec;
+  S.home.er = fsItems(d).map(function(x){
+    return { id: x.i, name: x.n, sys: x.s, phys: x.c, regMs: x.r, urg: x.u ? sp + ':' + x.u : '',
+      my: x.m ? { at: 1, open: (x.k || []).map(function(k){ return { k: k }; }) } : undefined };
+  });
+  S.home.inER = S.home.er.length;
+  renderHome();
+}
+function fsReport(final){
+  var r = FS.r, kb = Math.round(FS.kb); FS.r = 0; FS.kb = 0; FS.repAt = Date.now();
+  if (!r && !kb) return;
+  apiQuiet('apiFsUse', A(), { r: r, kb: kb }).then(function(x){
+    if (x && x.ok && !x.go && FS.live && !final) fsStop(x.why, x.why === 'hours' ? 15 : 10);
+  }).catch(function(){ FS.r += r; FS.kb += kb; });
+}
+setInterval(function(){
+  if (!S.auth) { if (FS.live) fsStop('signout'); return; }
+  if (FS.live && Date.now() - FS.repAt > 180000) fsReport(false);
+  if (FS.live && document.hidden && FS.hidAt && Date.now() - FS.hidAt > 60000) fsStop('hidden');
+  if (!FS.live) fsStart();
+}, 20000);
+document.addEventListener('visibilitychange', function(){ if (document.hidden) FS.hidAt = Date.now(); else { FS.hidAt = 0; if (FS.why === 'hidden') FS.off = 0; setTimeout(fsStart, 500); } });
+setTimeout(fsStart, 4000);
+
+/* after a save from this phone: ask the server to publish the boards (in the background; the screen never waits) */
+var _v71Api = api;
+api = function(fn){
+  var p = _v71Api.apply(this, arguments);
+  try { if (FS.live && API_WRITE.test(fn) && !/^apiFs/.test(fn)) p.then(function(r){ if (r && r.ok !== false) setTimeout(function(){ apiQuiet('apiFsKick', A()).catch(function(){}); }, 300); }, function(){}); } catch (e) {}
+  return p;
+};
+
+/* =====================================================================
+   The owner's card: Admin console → Settings → ⚡ Speed → "⚡ Fast lane (Firebase)"
+   ===================================================================== */
+Object.assign(I18N.en, {
+  fs_t:'⚡ Fast lane (Firebase, free)', fs_sub:'Phones get changes pushed at once instead of asking every 10 seconds. Saving still goes to the sheet first. Outside the hours, or if anything goes wrong, phones use the normal (safe) lane by themselves.',
+  fs_on:'Fast lane on', fs_hours:'Hours (Cairo)', fs_from:'from', fs_to:'to', fs_budget:'Reads a day (max 50,000)', fs_reserve:'Kept for the morning (07:00 → ~10:00)', fs_mb:'Data a day, MB (free: ~330)',
+  fs_now:'Now', fs_live:'✅ fast lane working', fs_why_off:'switched off', fs_why_nocfg:'web config missing', fs_why_nokey:'service-account key missing', fs_why_hours:'outside the hours — phones use the safe lane',
+  fs_why_budget:'today’s reads used — safe lane until Firebase’s new day (~10:00)', fs_why_data:'today’s data used — safe lane until ~10:00', fs_why_fail:'Firebase refused — resting 15 min',
+  fs_use:'Firebase day {q}: {r} of {lim} reads · {w} board writes · {mb} of {mblim} MB', fs_web:'1) Web app config (paste the firebaseConfig = {…} block)', fs_key:'2) Service-account key (paste the whole .json file)',
+  fs_keyOk:'Key saved: {e}', fs_keyDrop:'Remove key', fs_save:'Save', fs_test:'Test now', fs_rules:'3) Firestore rules (copy → Firebase console → Firestore → Rules → Publish)', fs_copy:'Copy',
+  fs_testOk:'✅ Connected — {n} boards written.', fs_testBad:'⚠ Not working: {e}', fs_last:'Last update to Firebase: {t}', fs_err:'Last problem: {e}',
+  ERR_FS_WEB:'That is not the web config — copy the block with apiKey and projectId.', ERR_FS_KEY:'That is not a service-account key — download it again (Project settings → Service accounts → Generate new private key).',
+  ERR_FS_MISMATCH:'The key belongs to another Firebase project than the web config.',
+  fs_p1:'ER project (trauma-er)', fs_p2:'Inpatients project (trauma-inpatients) — Bedside Rounding', fs_p2s:'Paste its own web config and key here too; the Inpatients app takes them from here.',
+  fs_use2:'Inpatients (reported {t}): {r} reads · {w} writes · {mb} MB · {why}', fs_use2none:'Inpatients: not reported yet (it reports when Bedside Rounding is used).',
+  ERR_FS_SAME:'The ER and the Inpatients web configs are the same project — make 2 projects.'
+});
+Object.assign(I18N.ar, {
+  fs_t:'⚡ المسار السريع (Firebase مجاني)', fs_sub:'التليفونات بتوصلها التغييرات فورًا بدل ما تسأل كل ١٠ ثواني. الحفظ لسه بيروح للشيت الأول. بره المواعيد أو لو حصلت أي مشكلة، التليفونات بترجع للمسار العادي (الآمن) لوحدها.',
+  fs_on:'المسار السريع شغّال', fs_hours:'المواعيد (القاهرة)', fs_from:'من', fs_to:'لحد', fs_budget:'قراءات في اليوم (أقصى ٥٠٬٠٠٠)', fs_reserve:'محجوز للصبح (٧:٠٠ ← ~١٠:٠٠)', fs_mb:'بيانات في اليوم، ميجا (المجاني ~٣٣٠)',
+  fs_now:'دلوقتي', fs_live:'✅ المسار السريع شغّال', fs_why_off:'مقفول', fs_why_nocfg:'ناقص إعدادات الويب', fs_why_nokey:'ناقص مفتاح الخدمة', fs_why_hours:'بره المواعيد — التليفونات على المسار الآمن',
+  fs_why_budget:'قراءات النهارده خلصت — المسار الآمن لحد يوم Firebase الجديد (~١٠:٠٠)', fs_why_data:'بيانات النهارده خلصت — المسار الآمن لحد ~١٠:٠٠', fs_why_fail:'Firebase رفض — راحة ١٥ دقيقة',
+  fs_use:'يوم Firebase {q}: {r} من {lim} قراءة · {w} تحديث · {mb} من {mblim} ميجا', fs_web:'١) إعدادات تطبيق الويب (الصق بلوك firebaseConfig = {…})', fs_key:'٢) مفتاح حساب الخدمة (الصق ملف ‎.json كله)',
+  fs_keyOk:'المفتاح محفوظ: {e}', fs_keyDrop:'امسح المفتاح', fs_save:'حفظ', fs_test:'جرّب دلوقتي', fs_rules:'٣) قواعد Firestore (انسخ ← Firebase ← Firestore ← Rules ← Publish)', fs_copy:'نسخ',
+  fs_testOk:'✅ متصل — اتكتب {n} لوحة.', fs_testBad:'⚠ مش شغّال: {e}', fs_last:'آخر تحديث لـFirebase: {t}', fs_err:'آخر مشكلة: {e}',
+  ERR_FS_WEB:'ده مش إعدادات الويب — انسخ البلوك اللي فيه apiKey و projectId.', ERR_FS_KEY:'ده مش مفتاح حساب خدمة — نزّله تاني (Project settings ← Service accounts ← Generate new private key).',
+  ERR_FS_MISMATCH:'المفتاح تبع مشروع Firebase غير اللي في إعدادات الويب.',
+  fs_p1:'مشروع الطوارئ (trauma-er)', fs_p2:'مشروع الأقسام الداخلية (trauma-inpatients) — المرور', fs_p2s:'الصق إعدادات الويب والمفتاح بتوعه هنا كمان؛ تطبيق الأقسام بياخدهم من هنا.',
+  fs_use2:'الأقسام الداخلية (آخر تقرير {t}): {r} قراءة · {w} تحديث · {mb} ميجا · {why}', fs_use2none:'الأقسام الداخلية: لسه ما بعتتش تقرير (بتبعت لما المرور يشتغل).',
+  ERR_FS_SAME:'إعدادات الطوارئ والأقسام نفس المشروع — اعمل مشروعين.'
+});
+ADM_G.forEach(function(g){ if (g[0] === 'speed' && g[2].indexOf('fsCard') < 0) g[2].unshift('fsCard'); });
+var FS8 = null;
+function fsCardPaint(msg){
+  var c = $('#fsCard'); if (!c) return; var r = FS8;
+  if (!r) { c.innerHTML = '<div class="sh"><span>' + esc(t('fs_t')) + '</span></div><div class="hint">' + esc(t('loading')) + '</div>'; return; }
+  var g = r.cfg, u = r.use, hrs = []; for (var h = 0; h <= 24; h++) hrs.push(h);
+  var sel = function(id, v){ return '<select id="' + id + '">' + hrs.map(function(h){ return '<option value="' + h + '"' + (+v === h ? ' selected' : '') + '>' + (h < 10 ? '0' : '') + h + ':00</option>'; }).join('') + '</select>'; };
+  var stat = r.go ? t('fs_live') : '⏸ ' + t('fs_why_' + r.why);
+  c.innerHTML = '<div class="sh"><span>' + esc(t('fs_t')) + '</span></div><p class="hint">' + esc(t('fs_sub')) + '</p>' +
+    '<div style="padding:9px 11px;border-radius:12px;background:var(--bg);margin:6px 0 10px"><b>' + esc(t('fs_now')) + ':</b> ' + esc(stat) +
+      '<div class="hint" style="margin:4px 0 0">' + esc(t('fs_use', { q: u.q, r: u.r.toLocaleString(), lim: r.limit.toLocaleString(), w: u.w, mb: (u.kb / 1024).toFixed(1), mblim: Math.round(r.kbLim / 1024) })) + '</div>' +
+      (r.last ? '<div class="hint" style="margin:2px 0 0">' + esc(t('fs_last', { t: new Date(r.last).toLocaleTimeString() })) + '</div>' : '') +
+      (r.lastErr ? '<div class="hint" style="margin:2px 0 0;color:var(--err)">' + esc(t('fs_err', { e: r.lastErr })) + '</div>' : '') + '</div>' +
+    (msg ? '<div class="hint" style="font-weight:700;margin:0 0 8px">' + esc(msg) + '</div>' : '') +
+    '<label class="tog" style="display:flex;align-items:center;gap:10px;margin:4px 0 10px"><input type="checkbox" id="fsOn"' + (g.on ? ' checked' : '') + '><span class="sw"></span><b>' + esc(t('fs_on')) + '</b></label>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap"><b style="flex:1 0 100%">' + esc(t('fs_hours')) + '</b>' +
+      '<span>' + esc(t('fs_from')) + '</span><span style="width:110px">' + sel('fsFrom', g.from) + '</span><span>' + esc(t('fs_to')) + '</span><span style="width:110px">' + sel('fsTo', g.to) + '</span></div>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:150px">' + esc(t('fs_budget')) + '<input type="number" id="fsBud" min="1000" max="50000" step="1000" value="' + esc(g.budget) + '"></label>' +
+      '<label style="flex:1;min-width:150px">' + esc(t('fs_reserve')) + '<input type="number" id="fsRes" min="0" max="40000" step="1000" value="' + esc(g.reserve) + '"></label>' +
+      '<label style="flex:1;min-width:150px">' + esc(t('fs_mb')) + '<input type="number" id="fsMb" min="20" max="340" step="10" value="' + esc(g.mbDay) + '"></label></div>' +
+    '<div style="font-weight:800;margin:14px 0 2px">1 · ' + esc(t('fs_p1')) + '</div>' +
+    '<label style="display:block;margin-top:6px">' + esc(t('fs_web')) + (g.web ? ' <span class="hint">✓ ' + esc(g.web.projectId) + '</span>' : '') + '<textarea id="fsWeb" rows="3" dir="ltr" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, projectId: &quot;…&quot;, … }"></textarea></label>' +
+    '<label style="display:block;margin-top:8px">' + esc(t('fs_key')) + (r.sa ? ' <span class="hint">✓ ' + esc(t('fs_keyOk', { e: r.sa.email })) + '</span> <button class="chip" id="fsDrop" style="min-height:26px">' + esc(t('fs_keyDrop')) + '</button>' : '') + '<textarea id="fsKey" rows="3" dir="ltr" placeholder="{ &quot;type&quot;: &quot;service_account&quot;, … }"></textarea></label>' +
+    '<div style="font-weight:800;margin:16px 0 2px">2 · ' + esc(t('fs_p2')) + '</div><div class="hint" style="margin:0 0 4px">' + esc(t('fs_p2s')) + '</div>' +
+    '<div class="hint" style="margin:0 0 6px">' + esc(r.use2 ? t('fs_use2', { t: new Date(r.use2.at).toLocaleTimeString(), r: (r.use2.r || 0).toLocaleString(), w: (r.use2.w || 0) + (r.w2 || 0), mb: ((r.use2.kb || 0) / 1024).toFixed(1), why: r.use2.why ? t('fs_why_' + r.use2.why) : t('fs_live') }) : t('fs_use2none')) + '</div>' +
+    '<label style="display:block;margin-top:6px">' + esc(t('fs_web')) + (g.web2 ? ' <span class="hint">✓ ' + esc(g.web2.projectId) + '</span>' : '') + '<textarea id="fsWeb2" rows="3" dir="ltr" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, projectId: &quot;…-inpatients&quot;, … }"></textarea></label>' +
+    '<label style="display:block;margin-top:8px">' + esc(t('fs_key')) + (r.sa2 ? ' <span class="hint">✓ ' + esc(t('fs_keyOk', { e: r.sa2.email })) + '</span> <button class="chip" id="fsDrop2" style="min-height:26px">' + esc(t('fs_keyDrop')) + '</button>' : '') + '<textarea id="fsKey2" rows="3" dir="ltr" placeholder="{ &quot;type&quot;: &quot;service_account&quot;, … }"></textarea></label>' +
+    '<details style="margin-top:8px"><summary class="hint" style="cursor:pointer;font-weight:700">' + esc(t('fs_rules')) + ' — Inpatients</summary><pre id="fsRules2" dir="ltr" style="white-space:pre-wrap;font-size:12px;background:var(--bg);padding:8px;border-radius:10px">' + esc(r.rules2 || '') + '</pre><button class="chip" id="fsCopy2">' + esc(t('fs_copy')) + '</button></details>' +
+    '<div class="btns" style="margin-top:10px"><button class="btn ghost" id="fsTest">' + esc(t('fs_test')) + '</button><button class="btn" id="fsSave">' + esc(t('fs_save')) + '</button></div>' +
+    '<details style="margin-top:10px"><summary class="hint" style="cursor:pointer;font-weight:700">' + esc(t('fs_rules')) + ' — ER</summary><pre id="fsRules" dir="ltr" style="white-space:pre-wrap;font-size:12px;background:var(--bg);padding:8px;border-radius:10px">' + esc(r.rules) + '</pre><button class="chip" id="fsCopy">' + esc(t('fs_copy')) + '</button></details>';
+}
+function fsCardLoad(){ apiQuiet('apiFsAdmin', A()).then(function(r){ if (r && r.ok) { FS8 = r; fsCardPaint(); } }).catch(function(){}); }
+var _v71Hub = admHub;
+admHub = function(){
+  var host = $('#admBody');
+  if (host && S.adm && S.adm.me && S.adm.me.role === 'Owner' && S.admTab === 'set' && !$('#fsCard')) {
+    var a = document.createElement('div'); a.className = 'card'; a.id = 'fsCard'; host.appendChild(a); fsCardPaint(); fsCardLoad();
+  }
+  return _v71Hub.apply(this, arguments);
+};
+document.addEventListener('click', function(e){
+  var id = e.target && e.target.id; if (!id || !/^fs(Save|Test|Drop|Copy|Drop2|Copy2)$/.test(id)) return;
+  e.preventDefault();
+  if (id === 'fsCopy' || id === 'fsCopy2') { try { navigator.clipboard.writeText($(id === 'fsCopy' ? '#fsRules' : '#fsRules2').textContent); toast('✓', 'ok', 1500); } catch (x) {} return; }
+  if (id === 'fsTest') { e.target.disabled = true; api('apiFsTest', A()).then(function(r){ if (!r || !r.ok) { toast(t(r && r.code) || 'ERR', 'err'); fsCardPaint(); return; } FS8 = r; var x = r.test || {}; fsCardPaint(x.ok ? t('fs_testOk', { n: x.wrote || 0 }) : t('fs_testBad', { e: (x.bad && x.bad[0]) || x.err || x.why || '?' })); }); return; }
+  var d = id === 'fsDrop' ? { dropKey: true } : id === 'fsDrop2' ? { dropKey2: true } : { webText2: $('#fsWeb2').value.trim() || undefined, saText2: $('#fsKey2').value.trim() || undefined, on: $('#fsOn').checked, from: +$('#fsFrom').value, to: +$('#fsTo').value, budget: +$('#fsBud').value, reserve: +$('#fsRes').value, mbDay: +$('#fsMb').value,
+    webText: $('#fsWeb').value.trim() || undefined, saText: $('#fsKey').value.trim() || undefined };
+  api('apiFsAdminSave', A(), d).then(function(r){
+    if (!r || !r.ok) { toast(t(r && r.code) || 'ERR', 'err'); return; }
+    FS8 = r; fsCardPaint(r.warn ? t(r.warn) : '✓'); FS.off = 0;
+  });
+});
+
+/* =====================================================================================
+   v7.3 (11 Dec 2026) — 📈 USAGE & ANALYSIS (the owner): Admin console → Settings → 📈 (first group)
+     people online now / today / peak · hours · roles · every person (minutes, hours, what for, phone, 30 days)
+     · the servers (Apps Script main + helpers, Inpatients app) · Firebase (both) · GitHub app & phones
+     · limits (sheet cells, properties, Drive) · volume (patients, photos) · advice
+     · 📋 "Copy report for Claude" — text with no patient data and no staff names (codes only)
+   ===================================================================================== */
+/* the phone tells (with its speed summary every 5 min): app version, GitHub app or Google page, OS, installed, first-screen time, data from GitHub */
+function stDev(){
+  var ua = navigator.userAgent || '', os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iPhone' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'Mac' : 'Other';
+  var pwa = false; try { pwa = !!((window.top.matchMedia && window.top.matchMedia('(display-mode: standalone)').matches) || window.top.navigator.standalone); } catch (e) { try { pwa = matchMedia('(display-mode: standalone)').matches; } catch (_) {} }
+  var gh = /github\.io$/i.test(location.hostname), kb = 0;
+  if (gh) { try { performance.getEntries().forEach(function(x){ if (/github\.io/i.test(x.name || '') && x.transferSize) kb += x.transferSize / 1024; }); } catch (e) {} }
+  return { v: String(window.GH_V || (typeof BOOT !== 'undefined' && BOOT && BOOT.v) || ''), sh: gh ? 'gh' : 'gas', os: os, pwa: pwa, ms: window.__firstMs || 0, kb: Math.round(kb) };
+}
+var _v73Home = renderHome;
+renderHome = function(){ if (!window.__firstMs) { try { window.__firstMs = Math.round(performance.now()); } catch (e) {} } return _v73Home.apply(this, arguments); };
+
+(function(){ var st = document.createElement('style'); st.textContent = [
+  '.st9 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 12px}@media(min-width:560px){.st9 .tiles{grid-template-columns:repeat(4,1fr)}}',
+  '.st9 .tile{border:1.5px solid var(--line2);border-radius:14px;padding:9px 10px;background:var(--bg)}.st9 .tile b{display:block;font-size:24px;line-height:1.1}.st9 .tile span{font-size:11.5px;color:var(--mut);font-weight:700}',
+  '.st9 .tile.on b{color:#2E7D32}',
+  '.st9 details{border-top:1px solid var(--line);padding:8px 0}.st9 summary{cursor:pointer;font-weight:800;list-style:none}.st9 summary::-webkit-details-marker{display:none}.st9 summary::after{content:" ›";color:var(--mut)}.st9 details[open] summary::after{content:" ⌄"}',
+  '.st9 .sb9{display:flex;justify-content:center;align-items:flex-end;gap:2px;height:86px;margin:8px 0 2px}.st9 .sb9 i{flex:1;max-width:28px;background:#90CAF9;border-radius:3px 3px 0 0;min-height:1px;position:relative}.st9 .sb9 i.pk{background:#1E88E5}',
+  '.st9 .sl9{display:flex;gap:2px;font-size:9.5px;color:var(--mut)}.st9 .sl9 span{flex:1;text-align:center}',
+  '.st9 .bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12.5px}.st9 .bar .l{width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st9 .bar .t{flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}.st9 .bar .t i{display:block;height:100%;background:#1E88E5}.st9 .bar .n{width:64px;text-align:end;font-weight:700}',
+  '.st9 .bar.warn .t i{background:#FB8C00}.st9 .bar.bad .t i{background:#E53935}',
+  '.st9 table{width:100%;border-collapse:collapse;font-size:12.5px}.st9 td,.st9 th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:start}.st9 th{color:var(--mut);font-size:11.5px}.st9 tr.pp{cursor:pointer}.st9 tr.pp:hover{background:var(--bg)}',
+  '.st9 .adv{padding:8px 10px;border-radius:10px;background:#FFF3E0;color:#7A3E00;margin:5px 0;font-size:13px}.st9 .adv.ok{background:#E8F5E9;color:#1B5E20}',
+  '.st9 .hrs{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin:6px 0}.st9 .hrs i{height:18px;border-radius:3px;background:var(--line)}',
+  '.st9 .note{font-size:12px;color:var(--mut);margin:6px 0}'
+].join('\n'); document.head.appendChild(st); })();
+
+Object.assign(I18N.en, {
+  hub_stats:'Usage & analysis', hub_statsS:'People online, servers, Firebase, GitHub, limits — and a report to paste to Claude',
+  st_t:'📈 Usage & analysis', st_on:'online now', st_today:'people today', st_peak:'most at once today', st_reg:'accounts', st_at:'at {t}',
+  st_people:'👥 People', st_hours:'Today by hour (light = people that hour · dark = most at once)', st_roles:'Today by role', st_days:'Last {n} days — people a day (dark = most at once)',
+  st_persons:'🧑‍⚕️ Every person (tap one)', st_min:'min today', st_w7:'min 7 days', st_last:'last seen', st_server:'🖥 Servers (Apps Script)', st_reads:'reads', st_writes:'saves',
+  st_acc:'{e}: {r} requests · busiest 10 min {p} · ≈ {c} at the same moment (of 30) · {f} URL sends (of 20,000) · Drive {d}', st_tick:'Every-minute job today: {m} of 90 minutes',
+  st_feats:'What the app is used for today (all people)', st_topfn:'Most used actions today', st_to:'timeouts', st_fail:'failures', st_ward:'🏥 Inpatients app',
+  st_wardL:'{r} requests today · busiest 10 min {p} · {u} people · sheet {c} cells (reported {t})', st_wardN:'Not reported yet — it reports when Bedside Rounding or the Ward board is used.',
+  st_fb:'⚡ Firebase (free plan)', st_fbER:'ER project: {r} reads of {l} · {w} writes · {mb} MB · {s}', st_fbIN:'Inpatients project: {r} reads · {w} writes · {mb} MB · {s}', st_fbNone:'Not set up yet.',
+  st_gh:'📱 Phones & the GitHub app', st_ghL:'GitHub app {a} · Google page {b} · installed on the home screen {p} · first screen ≈ {ms} s · {kb} KB downloaded from GitHub today',
+  st_ver:'App versions on phones today', st_os:'Phones', st_limits:'📦 Limits & data', st_cells:'{n}: {c} of 10 million cells ({p}%)', st_props:'Script Properties: {k} KB of 500 KB',
+  st_vol:'Today: {p} patients registered · {u} photos / files ({mb} MB)', st_adv:'💡 What to watch', st_good:'✓ Nothing to worry about now.',
+  st_copy:'📋 Copy report for Claude', st_copied:'Copied — paste it in your chat with Claude.', st_privacy:'Tell your team that the app records how it is used (which screens, when, how long) to improve it — never what they write.',
+  st_back:'‹ All people', st_pTrend:'Minutes a day (30 days)', st_pHours:'Hours he uses it (30 days)', st_pFeats:'What he uses it for', st_pDev:'Phone', st_pNone:'No activity in the last 30 days.',
+  st_f_reg:'Register', st_f_assess:'Specialty assessment', st_f_photos:'Photos & files', st_f_rounds:'Bedside Rounding', st_f_file:'Patient file', st_f_calls:'Calls & alerts', st_f_board:'Board & floors',
+  st_f_or:'OR lists', st_f_print:'Cards & printing', st_f_duty:'Duty', st_f_search:'Search', st_f_reports:'Reports', st_f_learn:'Learning & research', st_f_admin:'Admin', st_f_home:'Home & live check', st_f_other:'Other',
+  st_a_busy:'Busy: ≈{v} people at the same moment on {e} — near the 30 limit → add a helper account.', st_a_fetch:'{e} sent {v} URL calls today (limit 20,000).', st_a_space:'{e}: Drive full in ≈{v} days.',
+  st_a_tick:'The every-minute job used {v} of 90 minutes today.', st_a_cells:'{n} is at {v}% of the 10-million-cell limit — the archive should move old rows.', st_a_props:'Script Properties at {v}% of 500 KB.',
+  st_a_old:'{v} phones today ran an old app version — they need "Update now".', st_a_to:'{v} timeouts today — see ⚡ Speed for which actions.', st_a_fb:'Firebase ({p}) used {v}% of today’s reads.', st_a_gas:'{v} people used the slow Google page instead of the GitHub app.'
+});
+Object.assign(I18N.ar, {
+  hub_stats:'الاستخدام والتحليل', hub_statsS:'مين أونلاين، السيرفرات، Firebase، GitHub، الحدود — وتقرير تلصقه لـClaude',
+  st_t:'📈 الاستخدام والتحليل', st_on:'أونلاين دلوقتي', st_today:'شخص النهارده', st_peak:'أكتر عدد في نفس الوقت', st_reg:'حساب', st_at:'الساعة {t}',
+  st_people:'👥 الناس', st_hours:'النهارده بالساعة (فاتح = عدد الناس · غامق = أكتر عدد مع بعض)', st_roles:'النهارده حسب الدور', st_days:'آخر {n} يوم — ناس في اليوم (غامق = أكتر عدد مع بعض)',
+  st_persons:'🧑‍⚕️ كل شخص (دوس عليه)', st_min:'دقيقة النهارده', st_w7:'دقيقة ٧ أيام', st_last:'آخر ظهور', st_server:'🖥 السيرفرات (Apps Script)', st_reads:'قراءة', st_writes:'حفظ',
+  st_acc:'{e}: {r} طلب · أزحم ١٠ دقايق {p} · ≈ {c} في نفس الوقت (من ٣٠) · {f} إرسال (من ٢٠٬٠٠٠) · درايف {d}', st_tick:'مهمة كل دقيقة النهارده: {m} من ٩٠ دقيقة',
+  st_feats:'التطبيق بيستخدم في إيه النهارده (كل الناس)', st_topfn:'أكتر الحاجات استخدامًا النهارده', st_to:'تأخير', st_fail:'فشل', st_ward:'🏥 تطبيق الأقسام الداخلية',
+  st_wardL:'{r} طلب النهارده · أزحم ١٠ دقايق {p} · {u} شخص · الشيت {c} خلية (آخر تقرير {t})', st_wardN:'لسه ما بعتش — بيبعت لما المرور أو لوحة القسم تشتغل.',
+  st_fb:'⚡ Firebase (مجاني)', st_fbER:'مشروع الطوارئ: {r} قراءة من {l} · {w} كتابة · {mb} ميجا · {s}', st_fbIN:'مشروع الأقسام: {r} قراءة · {w} كتابة · {mb} ميجا · {s}', st_fbNone:'لسه ما اتعملش.',
+  st_gh:'📱 التليفونات وتطبيق GitHub', st_ghL:'تطبيق GitHub {a} · صفحة جوجل {b} · متثبت على الشاشة {p} · أول شاشة ≈ {ms} ث · {kb} ك.ب اتنزلت من GitHub النهارده',
+  st_ver:'نسخ التطبيق على التليفونات النهارده', st_os:'التليفونات', st_limits:'📦 الحدود والبيانات', st_cells:'{n}: {c} من ١٠ مليون خلية ({p}٪)', st_props:'Script Properties: {k} ك.ب من ٥٠٠',
+  st_vol:'النهارده: {p} مريض اتسجل · {u} صورة / ملف ({mb} ميجا)', st_adv:'💡 خلي بالك من', st_good:'✓ مفيش حاجة تقلق دلوقتي.',
+  st_copy:'📋 انسخ التقرير لـClaude', st_copied:'اتنسخ — الصقه في الشات مع Claude.', st_privacy:'عرّف فريقك إن التطبيق بيسجّل طريقة الاستخدام (أي شاشات، إمتى، قد إيه) علشان يتحسّن — مش اللي بيكتبوه.',
+  st_back:'‹ كل الناس', st_pTrend:'دقايق في اليوم (٣٠ يوم)', st_pHours:'الساعات اللي بيستخدمه فيها (٣٠ يوم)', st_pFeats:'بيستخدمه في إيه', st_pDev:'التليفون', st_pNone:'مفيش استخدام آخر ٣٠ يوم.',
+  st_f_reg:'تسجيل', st_f_assess:'تقييم التخصص', st_f_photos:'صور وملفات', st_f_rounds:'المرور', st_f_file:'ملف المريض', st_f_calls:'نداءات وتنبيهات', st_f_board:'اللوحة والأدوار',
+  st_f_or:'قوايم العمليات', st_f_print:'كروت وطباعة', st_f_duty:'النبطشية', st_f_search:'بحث', st_f_reports:'بلاغات', st_f_learn:'تعلّم وأبحاث', st_f_admin:'إدارة', st_f_home:'الرئيسية والتحديث', st_f_other:'حاجات تانية',
+  st_a_busy:'زحمة: ≈{v} في نفس الوقت على {e} — قريب من حد ٣٠ ← زوّد حساب مساعد.', st_a_fetch:'{e} بعت {v} طلب النهارده (الحد ٢٠٬٠٠٠).', st_a_space:'{e}: الدرايف هيتملي في ≈{v} يوم.',
+  st_a_tick:'مهمة كل دقيقة استهلكت {v} من ٩٠ دقيقة النهارده.', st_a_cells:'{n} وصل {v}٪ من حد ١٠ مليون خلية — الأرشيف لازم ينقل الصفوف القديمة.', st_a_props:'Script Properties وصلت {v}٪ من ٥٠٠ ك.ب.',
+  st_a_old:'{v} تليفون النهارده كان على نسخة قديمة — محتاجين «تحديث دلوقتي».', st_a_to:'{v} تأخير النهارده — شوف ⚡ السرعة لأي حاجات.', st_a_fb:'Firebase ({p}) استهلك {v}٪ من قراءات النهارده.', st_a_gas:'{v} شخص استخدموا صفحة جوجل البطيئة بدل تطبيق GitHub.'
+});
+ADM_G.unshift(['stats', '📈', ['statCard']]);
+var ST9 = null, ST9U = null;
+function st9N(x){ return (+x || 0).toLocaleString(); }
+function st9MB(b){ return b > 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : Math.round(b / 1048576) + ' MB'; }
+function st9Bars(list, max, cls){ return list.map(function(x){ var p = max ? Math.min(100, Math.round(100 * x.v / max)) : 0; return '<div class="bar ' + (x.c || cls || '') + '"><span class="l">' + esc(x.l) + '</span><span class="t"><i style="width:' + p + '%"></i></span><span class="n">' + esc(x.n != null ? x.n : st9N(x.v)) + '</span></div>'; }).join(''); }
+function st9Adv(r){
+  var a = [];
+  ((r.server.usage && r.server.usage.adv) || []).forEach(function(x){ a.push(t('st_a_' + x.k, { e: x.e, v: x.v })); });
+  (r.limits.cells || []).forEach(function(c){ var p = Math.round(100 * c.cells / c.limit); if (p >= 60) a.push(t('st_a_cells', { n: c.name, v: p })); });
+  var pp = Math.round(100 * r.limits.propsKB / r.limits.propsLimitKB); if (pp >= 60) a.push(t('st_a_props', { v: pp }));
+  var old = 0; Object.keys(r.devices.ver || {}).forEach(function(v){ if (v && v !== '?' && v !== r.version) old += r.devices.ver[v]; }); if (old) a.push(t('st_a_old', { v: old }));
+  if (r.server.to >= 5) a.push(t('st_a_to', { v: r.server.to }));
+  if (r.devices.gas >= 3 && r.devices.gas > r.devices.gh / 4) a.push(t('st_a_gas', { v: r.devices.gas }));
+  var f = r.firebase; if (f && f.cfg && f.cfg.on && f.limit) { var fp = Math.round(100 * (f.use.r || 0) / f.limit); if (fp >= 70) a.push(t('st_a_fb', { p: 'ER', v: fp })); }
+  return a;
+}
+function st9Paint(){
+  var c = $('#statCard'); if (!c) return; var r = ST9;
+  if (!r) { c.innerHTML = '<div class="sh"><span>' + esc(t('st_t')) + '</span></div><div class="hint">' + esc(t('loading')) + '</div>'; return; }
+  if (ST9U) { st9PaintUser(c); return; }
+  var L = r.live, hk = Object.keys(L.hourly).sort(), hmax = 1; hk.forEach(function(k){ hmax = Math.max(hmax, L.hourly[k][0], L.hourly[k][1]); });
+  var hist = r.hist || [], dmax = 1; hist.forEach(function(x){ dmax = Math.max(dmax, +x.People || 0); });
+  var feats = Object.keys(r.server.feats || {}).map(function(k){ return { l: t('st_f_' + k), v: r.server.feats[k] }; }).sort(function(a, b){ return b.v - a.v; });
+  var fmax = feats.length ? feats[0].v : 1, rd = r.server.reads, wr = r.server.writes;
+  var us = (r.server.usage && r.server.usage.list) || [], f = r.firebase, w = r.ward, adv = st9Adv(r), dv = r.devices;
+  var fsS = function(why){ return why ? t('fs_why_' + why) : t('fs_live'); };
+  c.innerHTML = '<div class="st9"><div class="sh"><span>' + esc(t('st_t')) + '</span><span class="hint">' + esc(new Date(r.at).toLocaleTimeString()) + ' · v' + esc(r.version) + '</span></div>' +
+    '<div class="tiles"><div class="tile on"><b>' + L.on2 + '</b><span>🟢 ' + esc(t('st_on')) + '</span></div><div class="tile"><b>' + L.today + '</b><span>' + esc(t('st_today')) + '</span></div>' +
+      '<div class="tile"><b>' + L.peak + '</b><span>' + esc(t('st_peak')) + (L.peakAt ? ' · ' + esc(t('st_at', { t: L.peakAt })) : '') + '</span></div><div class="tile"><b>' + L.registered + '</b><span>' + esc(t('st_reg')) + '</span></div></div>' +
+    '<div class="btns" style="margin:0 0 6px"><button class="btn" id="st9Copy">' + esc(t('st_copy')) + '</button><button class="btn ghost" id="st9Re">↻</button></div>' +
+    '<div class="note">🔒 ' + esc(t('st_privacy')) + '</div>' +
+    '<details open><summary>' + esc(t('st_adv')) + '</summary>' + (adv.length ? adv.map(function(x){ return '<div class="adv">' + esc(x) + '</div>'; }).join('') : '<div class="adv ok">' + esc(t('st_good')) + '</div>') + '</details>' +
+    '<details open><summary>' + esc(t('st_people')) + '</summary><div class="note">' + esc(t('st_hours')) + '</div>' +
+      '<div class="sb9">' + hk.map(function(k){ var a = L.hourly[k]; return '<i title="' + k + ':00 · ' + a[0] + ' / ' + a[1] + '" style="height:' + Math.round(100 * a[0] / hmax) + '%"><i class="pk" style="position:absolute;bottom:0;left:0;right:0;height:' + (a[0] ? Math.round(100 * a[1] / Math.max(1, a[0])) : 0) + '%"></i></i>'; }).join('') + '</div>' +
+      '<div class="sl9">' + hk.map(function(k){ return '<span>' + (+k % 3 === 0 ? k : '') + '</span>'; }).join('') + '</div>' +
+      '<div class="note" style="margin-top:10px">' + esc(t('st_roles')) + '</div>' + st9Bars(Object.keys(L.todayRole).map(function(k){ return { l: k, v: L.todayRole[k], n: L.todayRole[k] + ' / ' + (L.reg[k] || 0) }; }).sort(function(a, b){ return b.v - a.v; }), L.today) +
+      (hist.length ? '<div class="note" style="margin-top:10px">' + esc(t('st_days', { n: hist.length })) + '</div><div class="sb9">' + hist.map(function(x){ return '<i title="' + esc(x.Day) + ' · ' + x.People + ' / ' + x.PeakOnline + '" style="height:' + Math.round(100 * (+x.People || 0) / dmax) + '%"><i class="pk" style="position:absolute;bottom:0;left:0;right:0;height:' + ((+x.People) ? Math.round(100 * (+x.PeakOnline || 0) / (+x.People)) : 0) + '%"></i></i>'; }).join('') + '</div>' : '') + '</details>' +
+    '<details><summary>' + esc(t('st_persons')) + '</summary><table><tr><th></th><th>' + esc(t('st_min')) + '</th><th>' + esc(t('st_w7')) + '</th><th>' + esc(t('st_last')) + '</th></tr>' +
+      r.people.filter(function(p){ return p.today || p.w7 || p.seen; }).slice(0, 80).map(function(p){ var ago = p.seen ? Math.round((r.at - p.seen) / 60000) : null;
+        return '<tr class="pp" data-st9u="' + esc(p.code) + '"><td>' + (ago != null && ago < 2 ? '🟢 ' : '') + '<b>' + esc(p.code) + '</b> <span class="hint">' + esc(p.name.split(/\s+/).slice(0, 2).join(' ')) + ' · ' + esc(p.spec || p.role) + '</span></td><td>' + p.today + '</td><td>' + p.w7 + '</td><td class="hint">' + (ago != null ? (ago < 60 ? ago + ' min' : Math.round(ago / 60) + ' h') : esc(p.lastDay)) + '</td></tr>'; }).join('') + '</table></details>' +
+    '<details><summary>' + esc(t('st_server')) + '</summary>' + us.map(function(a){ return '<div class="note">' + (a.main ? '⭐ ' : '') + esc(t('st_acc', { e: a.email, r: st9N(a.today.req), p: a.today.peak, c: a.today.conc, f: st9N(a.today.fetch), d: a.lim ? st9MB(a.used) + ' / ' + st9MB(a.lim) : '—' })) + '</div>'; }).join('') +
+      '<div class="note">' + esc(t('st_tick', { m: (r.server.usage && r.server.usage.tickMin) || 0 })) + '</div>' +
+      st9Bars([{ l: t('st_reads'), v: rd }, { l: t('st_writes'), v: wr }, { l: t('st_to'), v: r.server.to, c: r.server.to ? 'warn' : '' }, { l: t('st_fail'), v: r.server.fail, c: r.server.fail ? 'bad' : '' }], Math.max(rd, wr, 1)) +
+      '<div class="note" style="margin-top:10px">' + esc(t('st_feats')) + '</div>' + st9Bars(feats, fmax) +
+      '<div class="note" style="margin-top:10px">' + esc(t('st_topfn')) + '</div>' + st9Bars(r.server.top.slice(0, 12).map(function(x){ return { l: (x.w ? '✎ ' : '') + spdLabel(x.fn), v: x.n, n: st9N(x.n) + ' · ' + (x.avg / 1000).toFixed(1) + 's', c: x.to ? 'warn' : '' }; }), r.server.top.length ? r.server.top[0].n : 1) +
+      '<div style="font-weight:800;margin-top:12px">' + esc(t('st_ward')) + '</div><div class="note">' + (w && w.at ? esc(t('st_wardL', { r: st9N(w.req), p: w.peak10, u: w.users, c: st9N(w.cells), t: new Date(w.at).toLocaleTimeString() })) : esc(t('st_wardN'))) + '</div></details>' +
+    '<details><summary>' + esc(t('st_fb')) + '</summary>' + (f && f.cfg && (f.cfg.web || f.cfg.web2) ?
+        (f.cfg.web ? '<div class="note">' + esc(t('st_fbER', { r: st9N(f.use.r), l: st9N(f.limit), w: st9N(f.use.w), mb: ((f.use.kb || 0) / 1024).toFixed(1), s: fsS(f.why) })) + '</div>' : '') +
+        (f.cfg.web2 ? '<div class="note">' + esc(t('st_fbIN', { r: st9N(f.use2 ? f.use2.r : 0), w: st9N((f.use2 ? f.use2.w : 0) + (f.w2 || 0)), mb: (((f.use2 && f.use2.kb) || 0) / 1024).toFixed(1), s: f.use2 && f.use2.why ? fsS(f.use2.why) : fsS('') })) + '</div>' : '')
+      : '<div class="note">' + esc(t('st_fbNone')) + '</div>') + '</details>' +
+    '<details><summary>' + esc(t('st_gh')) + '</summary><div class="note">' + esc(t('st_ghL', { a: dv.gh, b: dv.gas, p: dv.pwa, ms: ((dv.msMed || 0) / 1000).toFixed(1), kb: st9N(dv.kb) })) + '</div>' +
+      '<div class="note">' + esc(t('st_ver')) + '</div>' + st9Bars(Object.keys(dv.ver || {}).map(function(v){ return { l: 'v' + v + (v === r.version ? ' ✓' : ''), v: dv.ver[v], c: v === r.version ? '' : 'warn' }; }), Math.max(1, dv.gh + dv.gas)) +
+      '<div class="note">' + esc(t('st_os')) + '</div>' + st9Bars(Object.keys(dv.os || {}).map(function(o){ return { l: o, v: dv.os[o] }; }), Math.max(1, dv.gh + dv.gas)) + '</details>' +
+    '<details><summary>' + esc(t('st_limits')) + '</summary>' + (r.limits.cells || []).map(function(x){ var p = Math.round(100 * x.cells / x.limit); return st9Bars([{ l: x.name, v: x.cells, n: p + '%', c: p >= 80 ? 'bad' : p >= 60 ? 'warn' : '' }], x.limit) + '<div class="note">' + x.top.map(function(tb){ return esc(tb.t) + ' ' + st9N(tb.rows); }).join(' · ') + '</div>'; }).join('') +
+      st9Bars([{ l: 'Script Properties', v: r.limits.propsKB, n: r.limits.propsKB + ' KB' }], r.limits.propsLimitKB) +
+      '<div class="note">' + esc(t('st_vol', { p: r.volume.pat, u: r.volume.up, mb: r.volume.mb })) + '</div></details></div>';
+}
+function st9PaintUser(c){
+  var u = ST9U, mx = 1; (u.days || []).forEach(function(d){ mx = Math.max(mx, d.min); });
+  var fe = Object.keys(u.feats || {}).map(function(k){ return { l: t('st_f_' + k), v: u.feats[k] }; }).sort(function(a, b){ return b.v - a.v; }), hm = Math.max.apply(null, (u.hourN || [0]).concat([1]));
+  c.innerHTML = '<div class="st9"><div class="sh"><span>' + esc(u.code) + ' · ' + esc(u.name) + '</span></div><div class="hint">' + esc([u.role, u.spec, u.grade].filter(String).join(' · ')) + (u.seen ? ' · ' + esc(t('st_last')) + ' ' + esc(new Date(u.seen).toLocaleString()) : '') + '</div>' +
+    '<div class="btns" style="margin:8px 0"><button class="btn ghost" id="st9Back">' + esc(t('st_back')) + '</button></div>' +
+    (!u.days.length ? '<div class="note">' + esc(t('st_pNone')) + '</div>' :
+      '<div class="note">' + esc(t('st_pTrend')) + '</div><div class="sb9">' + u.days.map(function(d){ return '<i title="' + esc(d.d) + ' · ' + d.min + ' min · ' + esc(d.first + '–' + d.last) + '" style="height:' + Math.round(100 * d.min / mx) + '%"></i>'; }).join('') + '</div>' +
+      '<div class="sl9"><span style="text-align:start">' + esc(u.days[0].d) + '</span><span style="text-align:end">' + esc(u.days[u.days.length - 1].d) + '</span></div>' +
+      '<div class="note" style="margin-top:10px">' + esc(t('st_pHours')) + '</div><div class="hrs">' + u.hourN.map(function(n, h){ return '<i title="' + h + ':00 · ' + n + '" style="background:' + (n ? 'rgba(30,136,229,' + (0.2 + 0.8 * n / hm).toFixed(2) + ')' : 'var(--line)') + '"></i>'; }).join('') + '</div><div class="sl9">' + u.hourN.map(function(n, h){ return '<span>' + (h % 3 === 0 ? h : '') + '</span>'; }).join('') + '</div>' +
+      '<div class="note" style="margin-top:10px">' + esc(t('st_pFeats')) + '</div>' + st9Bars(fe, fe.length ? fe[0].v : 1) +
+      '<div class="note" style="margin-top:10px">' + esc(t('st_topfn')) + '</div>' + st9Bars(u.top.map(function(x){ return { l: (x.w ? '✎ ' : '') + spdLabel(x.fn), v: x.n }; }), u.top.length ? u.top[0].n : 1)) +
+    (u.dev ? '<div class="note" style="margin-top:10px">' + esc(t('st_pDev')) + ': ' + esc([u.dev.os, u.dev.pwa ? 'installed' : '', u.dev.sh === 'gh' ? 'GitHub app' : 'Google page', 'v' + u.dev.v].filter(String).join(' · ')) + '</div>' : '') + '</div>';
+}
+function spdLabel(fn){ try { var L = (I18N[S.lang] && I18N[S.lang]['fn_' + fn]) || (typeof SPD_NAMES !== 'undefined' && SPD_NAMES[fn]); if (L) return L; } catch (e) {} return String(fn).replace(/^api/, ''); }
+/* the report for Claude: numbers only — no patient data, staff as codes */
+function st9Report(r){
+  var L = r.live, o = [], N = function(x){ return (+x || 0); };
+  o.push('ASSIUT TRAUMA SYSTEM — usage report · ' + new Date(r.at).toISOString().slice(0, 16).replace('T', ' ') + ' (Cairo: ' + new Date(r.at).toLocaleString('en-GB', { timeZone: 'Africa/Cairo' }) + ') · server v' + r.version);
+  o.push('', '## People');
+  o.push('online now (2 min): ' + L.on2 + ' · online 10 min: ' + L.on10 + ' · people today: ' + L.today + ' · most at once today: ' + L.peak + (L.peakAt ? ' at ' + L.peakAt : '') + ' · accounts: ' + L.registered);
+  o.push('accounts by role: ' + Object.keys(L.reg).map(function(k){ return k + ' ' + L.reg[k]; }).join(', '));
+  o.push('today by role: ' + Object.keys(L.todayRole).map(function(k){ return k + ' ' + L.todayRole[k]; }).join(', '));
+  o.push('today by hour (people / most at once): ' + Object.keys(L.hourly).sort().filter(function(k){ return L.hourly[k][0]; }).map(function(k){ return k + 'h ' + L.hourly[k][0] + '/' + L.hourly[k][1]; }).join(', '));
+  o.push('', '## Last days (day: people, most at once, minutes, requests, reads/saves, timeouts, patients, uploads MB, FB-ER reads/writes, FB-IN reads, GitHub/Google phones, old-version phones, Inpatients requests)');
+  (r.hist || []).forEach(function(x){ o.push(x.Day + ': ' + [N(x.People), N(x.PeakOnline), N(x.Minutes), N(x.Requests), N(x.Reads) + '/' + N(x.Writes), N(x.Timeouts), N(x.Patients), N(x.Uploads) + ' (' + N(x.UploadMB) + ' MB)', N(x.FsReads) + '/' + N(x.FsWrites), N(x.Fs2Reads), N(x.GhPhones) + '/' + N(x.GasPhones), N(x.OldVersion), N(x.WardRequests)].join(' · ')); });
+  o.push('', '## Most active people today (code · role · spec · minutes today · minutes 7 days)');
+  r.people.filter(function(p){ return p.today || p.w7; }).slice(0, 25).forEach(function(p){ o.push(p.code + ' · ' + p.role + ' · ' + (p.spec || '-') + ' · ' + p.today + ' · ' + p.w7); });
+  o.push('', '## Servers (Apps Script)');
+  ((r.server.usage && r.server.usage.list) || []).forEach(function(a){ o.push((a.main ? 'MAIN ' : 'helper ') + a.email.replace(/^(.{3}).*(@.*)$/, '$1…$2') + ': requests ' + a.today.req + ', busiest 10 min ' + a.today.peak + ', ≈' + a.today.conc + ' at once (limit 30), URL sends ' + a.today.fetch + ' (limit 20,000), Drive ' + (a.lim ? st9MB(a.used) + ' of ' + st9MB(a.lim) : '?') + (a.daysLeft != null ? ', full in ' + a.daysLeft + ' days' : '')); });
+  o.push('every-minute job today: ' + ((r.server.usage && r.server.usage.tickMin) || 0) + ' of 90 min · reads ' + r.server.reads + ' · saves ' + r.server.writes + ' · timeouts ' + r.server.to + ' · failures ' + r.server.fail);
+  o.push('used for (calls today): ' + Object.keys(r.server.feats || {}).sort(function(a, b){ return r.server.feats[b] - r.server.feats[a]; }).map(function(k){ return k + ' ' + r.server.feats[k]; }).join(', '));
+  o.push('top actions today (name: calls, avg s, timeouts): ' + r.server.top.slice(0, 20).map(function(x){ return x.fn + ': ' + x.n + ', ' + (x.avg / 1000).toFixed(1) + 's' + (x.to ? ', ' + x.to + ' TO' : ''); }).join(' | '));
+  var w = r.ward; o.push('Inpatients app: ' + (w && w.at ? 'requests ' + w.req + ', busiest 10 min ' + w.peak10 + ', people ' + w.users + ', sheet cells ' + w.cells + ' (reported ' + new Date(w.at).toLocaleTimeString('en-GB', { timeZone: 'Africa/Cairo' }) + ')' : 'not reported'));
+  var f = r.firebase; o.push('', '## Firebase');
+  if (f && f.cfg && (f.cfg.web || f.cfg.web2)) {
+    o.push('fast lane ' + (f.cfg.on ? 'ON' : 'OFF') + ' · hours ' + f.cfg.from + '–' + f.cfg.to + ' · budget ' + f.cfg.budget + ' (reserve ' + f.cfg.reserve + ') · now: ' + (f.why || 'working'));
+    o.push('ER project (Firebase day ' + f.use.q + '): reads ' + f.use.r + ' of ' + f.limit + ', writes ' + f.use.w + ', ' + ((f.use.kb || 0) / 1024).toFixed(1) + ' MB of ' + Math.round(f.kbLim / 1024) + ' MB' + (f.lastErr ? ' · last problem: ' + f.lastErr : ''));
+    o.push('Inpatients project: ' + (f.use2 ? 'reads ' + f.use2.r + ', writes ' + (N(f.use2.w) + N(f.w2)) + ', ' + ((f.use2.kb || 0) / 1024).toFixed(1) + ' MB, ' + (f.use2.why || 'working') : 'not reported'));
+  } else o.push('not set up');
+  var dv = r.devices; o.push('', '## Phones & GitHub app');
+  o.push('GitHub app ' + dv.gh + ' · Google page ' + dv.gas + ' · installed ' + dv.pwa + ' · first screen median ' + ((dv.msMed || 0) / 1000).toFixed(1) + ' s · downloaded from GitHub ' + dv.kb + ' KB');
+  o.push('versions: ' + Object.keys(dv.ver || {}).map(function(v){ return v + ' ' + dv.ver[v]; }).join(', ') + ' · phones: ' + Object.keys(dv.os || {}).map(function(k){ return k + ' ' + dv.os[k]; }).join(', '));
+  o.push('', '## Limits & data');
+  (r.limits.cells || []).forEach(function(x){ o.push(x.name + ': ' + x.cells + ' of 10,000,000 cells · biggest tabs: ' + x.top.map(function(tb){ return tb.t + ' ' + tb.rows + ' rows'; }).join(', ')); });
+  o.push('Script Properties ' + r.limits.propsKB + ' KB of 500 · today: ' + r.volume.pat + ' patients, ' + r.volume.up + ' uploads (' + r.volume.mb + ' MB)');
+  var adv = st9Adv(r); o.push('', '## Advice shown', adv.length ? adv.join('\n') : 'none');
+  return o.join('\n');
+}
+function st9Load(){ apiQuiet('apiUsageStats', A(), 30).then(function(r){ if (r && r.ok) { ST9 = r; st9Paint(); } }).catch(function(){}); }
+var _v73Hub = admHub;
+admHub = function(){
+  var host = $('#admBody');
+  if (host && S.adm && S.adm.me && S.adm.me.role === 'Owner' && S.admTab === 'set' && !$('#statCard')) {
+    var a = document.createElement('div'); a.className = 'card'; a.id = 'statCard'; host.appendChild(a); ST9U = null; st9Paint(); st9Load();
+  }
+  return _v73Hub.apply(this, arguments);
+};
+document.addEventListener('click', function(e){
+  var tr = e.target.closest && e.target.closest('[data-st9u]');
+  if (tr) { e.preventDefault(); apiQuiet('apiUsageStatsUser', A(), tr.getAttribute('data-st9u')).then(function(r){ if (r && r.ok) { ST9U = r; st9Paint(); var c = $('#statCard'); if (c) c.scrollIntoView({ block: 'start' }); } }); return; }
+  var id = e.target && e.target.id;
+  if (id === 'st9Back') { ST9U = null; st9Paint(); return; }
+  if (id === 'st9Re') { ST9 = null; st9Paint(); st9Load(); return; }
+  if (id === 'st9Copy' && ST9) {
+    var txt = st9Report(ST9);
+    try { navigator.clipboard.writeText(txt).then(function(){ toast(t('st_copied'), 'ok', 2500); }, function(){ st9Show(txt); }); } catch (x) { st9Show(txt); }
+  }
+});
+function st9Show(txt){ try { modal('<textarea readonly dir="ltr" style="width:100%;height:60vh;font-size:12px">' + esc(txt) + '</textarea>'); } catch (e) {} }
 
 /* V4-END */
 /* =====================================================================
