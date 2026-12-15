@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- ══ TER-FILE Index.html v8.2 · 15-Dec-2026 ══ before this: v8.1 · 15-Dec-2026 ══ -->
+<!-- ══ TER-FILE Index.html v8.3 · 15-Dec-2026 ══ before this: v8.2 · 15-Dec-2026 ══ -->
 <html lang="en" dir="ltr" data-theme="dark" translate="no">
 <head>
 <title>Assiut Trauma Hospital</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '8.2';
+<script>var GH_V = '8.3';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -6686,6 +6686,11 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
   ml_cName:'الاسم · السن', ml_cComorb:'الأمراض المزمنة', ml_cTodo:'المطلوب', ml_cLabs:'التحاليل', ml_cCodes:'الأشعة · رقم الطوارئ',
   ld_t:'المستشفى دلوقتي', ft_upd:'آخر تحديث', ld_stats:'الإحصائيات والرسوم', ld_sub:'ابحث عن أي مريض — الطوارئ والأدوار — من المربع تحت. عرض فقط.', ld_ward:'في الأدوار', ld_er:'سجلات الطوارئ',
   st_byHour:'الوصول حسب ساعة اليوم', st_resp:'سرعة كشف كل تخصص (متوسط الدقائق من النداء للكشف)', st_byMot:'طريقة الإصابة', r_Leader:'إدارة', lgAdm:'أدمن / إدارة' });
+
+
+
+
+
 
 
 
@@ -17215,6 +17220,136 @@ if (typeof go === 'function') { var _v82Go = go; go = function(v){ var r = _v82G
   return r; }; }
 /* the dark backdrop does not close the "link Telegram" window */
 document.addEventListener('click', function(e){ if (e.target && e.target.id === 'modal' && document.getElementById('tl82')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+/* =====================================================================================
+   v8.3 — 15 Dec 2026 — join links
+   1) 🔗 One "Residents" link: the person chooses the ER or his specialty on the form
+   2) 👥 One link for 1–5 people, open for 1 hour … 7 days (the admin chooses when making it)
+   3) 🌐 Join links open through the app's site (GitHub) — never Google's script address, which says
+      "Sorry, unable to open the file" on phones signed in to more than one Google account
+   4) 📲 The acceptance email and the "accepted" page open the app's "Install" screen
+   ===================================================================================== */
+Object.assign(I18N.en, {
+  r_Residents: 'Residents — ER or any specialty', iv83_res: '🩺 Residents',
+  jn_linkSub: 'The person fills in their own details and photos. An admin still accepts each one.',
+  iv83_spec: 'ER or specialty', iv83_any: '— he chooses: ER or his specialty —', iv83_er: '🚑 ER only',
+  iv83_n: 'How many people can use it?', iv83_nS: 'Each person sends his own form. The link closes when all places are used.',
+  iv83_h: 'Open for', iv83_1: '1 hour', iv83_6: '6 hours', iv83_12: '12 hours', iv83_24: '1 day', iv83_72: '3 days', iv83_168: '7 days',
+  iv83_for: 'for {n} people', iv83_one: 'for 1 person', iv83_used: '👥 {u} of {n} used', iv83_until: 'closes {d}',
+  jn83_where: 'Where do you work? (the ER or your specialty)', jn83_er: '🚑 ER (Emergency)', jn83_left: '{l} of {n} places left on this link',
+  ERR_JOIN_FULL: 'All the places on this link are used. Ask the admin for a new link.',
+  jn_openApp: '📲 Install the app'
+});
+Object.assign(I18N.ar, {
+  r_Residents: 'مقيمين — طوارئ أو أي تخصص', iv83_res: '🩺 مقيمين',
+  jn_linkSub: 'الشخص بيكتب بياناته وصوره بنفسه. والأدمن بيقبل كل واحد.',
+  iv83_spec: 'طوارئ ولا تخصص', iv83_any: '— هو يختار: الطوارئ أو تخصصه —', iv83_er: '🚑 الطوارئ بس',
+  iv83_n: 'كام واحد يقدر يستخدمه؟', iv83_nS: 'كل واحد بيبعت الفورم بتاعه. اللينك بيقفل لما الأماكن تخلص.',
+  iv83_h: 'شغال لمدة', iv83_1: 'ساعة', iv83_6: '٦ ساعات', iv83_12: '١٢ ساعة', iv83_24: 'يوم', iv83_72: '٣ أيام', iv83_168: '٧ أيام',
+  iv83_for: 'لـ {n} أشخاص', iv83_one: 'لشخص واحد', iv83_used: '👥 اتستخدم {u} من {n}', iv83_until: 'يقفل {d}',
+  jn83_where: 'بتشتغل فين؟ (الطوارئ أو تخصصك)', jn83_er: '🚑 الطوارئ', jn83_left: 'فاضل {l} من {n} أماكن في اللينك ده',
+  ERR_JOIN_FULL: 'كل الأماكن في اللينك ده اتستخدمت. اطلب لينك جديد من الأدمن.',
+  jn_openApp: '📲 نزّل التطبيق'
+});
+var IV83_H = [1, 6, 12, 24, 72, 168];
+function iv83When(v){                                   // a day + the time (a link can now close within the hour)
+  var d = new Date(v); if (isNaN(d)) return String(v || '');
+  return d.toLocaleString(S.lang==='ar'?'ar-EG':'en-GB', { weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit' });
+}
+
+/* ---------- admin: make a link ---------- */
+inviteModal = function(){ IV = { type:'Residents', spec:'', note:'', uses:1, hours:168 }; drawInvite(); };
+drawInvite = function(){
+  if (!IV.uses) IV.uses = 1; if (!IV.hours) IV.hours = 168;
+  if (IV.type==='ER Resident' || IV.type==='Resident') IV.type = 'Residents';
+  var res = IV.type==='Residents', types = ['Residents','Staff','ER Nurse','Nurse','Physio','Pharmacist','Blood Bank','Admin'].concat(S.auth && S.auth.role==='Owner' ? ['Leader'] : []);
+  modal('<h3>🔗 '+esc(t('jn_link'))+'</h3><div class="hint">'+esc(t('jn_linkSub'))+'</div>'+
+    '<label class="l req">'+esc(t('ad_type'))+'</label><div class="seg" id="ivType">'+types.map(function(r){ return '<button data-v="'+r+'" class="'+(IV.type===r?'on':'')+'">'+esc(r==='Residents' ? t('iv83_res') : roleTxt(r))+'</button>'; }).join('')+'</div>'+
+    '<label class="l">'+esc(t(res?'iv83_spec':'ad_spec'))+'</label><select id="ivSpec"><option value="">'+esc(t(res?'iv83_any':'ad_noSpec'))+'</option>'+
+      (res ? '<option value="ER"'+(IV.spec==='ER'?' selected':'')+'>'+esc(t('iv83_er'))+'</option>' : '')+
+      (S.lk && S.lk.specialties || []).map(function(s){ return '<option value="'+esc(s.code)+'"'+(IV.spec===s.code?' selected':'')+'>'+esc(lkLabel(s))+'</option>'; }).join('')+'</select>'+
+    '<label class="l">'+esc(t('iv83_n'))+'</label><div class="seg" id="iv83n">'+[1,2,3,4,5].map(function(n){ return '<button data-iv83n="'+n+'" class="'+(IV.uses===n?'on':'')+'">'+(n===1?'👤 1':'👥 '+n)+'</button>'; }).join('')+'</div>'+
+      '<div class="hint">'+esc(t('iv83_nS'))+'</div>'+
+    '<label class="l">'+esc(t('iv83_h'))+'</label><div class="seg" id="iv83h">'+IV83_H.map(function(h){ return '<button data-iv83h="'+h+'" class="'+(IV.hours===h?'on':'')+'">'+esc(t('iv83_'+h))+'</button>'; }).join('')+'</div>'+
+    '<label class="l">'+esc(t('jn_for'))+'</label><input id="ivNote" value="'+esc(IV.note)+'" maxlength="120">'+
+    '<div class="alert red hide" id="mErr"></div><div class="btns"><button class="btn ghost" data-act="modalClose">'+esc(t('cancel'))+'</button><button class="btn" data-ivmake="1">'+esc(t('jn_create'))+'</button></div>');
+};
+document.addEventListener('click', function(ev){
+  var c = ev.target.closest && ev.target.closest('[data-iv83n],[data-iv83h]'); if (!c || !IV) return;
+  ev.preventDefault(); ev.stopPropagation();
+  IV.spec = $('#ivSpec') ? $('#ivSpec').value : IV.spec; IV.note = $('#ivNote') ? $('#ivNote').value : IV.note;
+  if (c.hasAttribute('data-iv83n')) IV.uses = +c.getAttribute('data-iv83n'); else IV.hours = +c.getAttribute('data-iv83h');
+  drawInvite();
+}, true);
+makeInvite = function(){
+  IV.spec = $('#ivSpec').value; IV.note = $('#ivNote').value;
+  var btn = $('[data-ivmake]'); btn.disabled = true;
+  api('apiInviteCreate', A(), IV).then(function(r){
+    btn.disabled = false;
+    if (!r.ok) { var e = $('#mErr'); e.textContent = t(r.code); e.classList.remove('hide'); return; }
+    var msg = t('jn_msg')+'\n'+r.url;
+    modal('<h3>✅ '+esc(t('jn_ready'))+'</h3><div class="hint">'+esc(roleTxt(r.type))+(r.spec?' · '+esc(specName(r.spec)):'')+'<br><b>'+esc(r.uses>1 ? t('iv83_for',{n:r.uses}) : t('iv83_one'))+'</b> · '+esc(t('iv83_until',{d:iv83When(r.expires)}))+'</div>'+
+      '<div class="pinbox" style="font-size:19px;letter-spacing:0;word-break:break-all">'+esc(r.url.replace(/^https:\/\//,''))+'</div>'+
+      '<div class="btns"><button class="btn ghost" data-copy="'+esc(msg)+'">⧉ '+esc(t('ad_copy'))+'</button>'+
+      '<a class="btn ghost" target="_blank" href="https://wa.me/?text='+encodeURIComponent(msg)+'">WhatsApp</a>'+
+      '<a class="btn ghost" target="_blank" href="https://t.me/share/url?url='+encodeURIComponent(r.url)+'&text='+encodeURIComponent(t('jn_msg'))+'">Telegram</a>'+
+      (navigator.share?'<button class="btn ghost" data-ivshare="'+esc(msg)+'">'+esc(t('jn_share'))+'</button>':'<span></span>')+'</div>'+
+      '<div style="height:10px"></div><button class="btn" data-act="modalClose">'+esc(t('ad_ok'))+'</button>');
+    loadJoin();
+  }).catch(function(){ btn.disabled = false; });
+};
+/* the open links list: "👥 2 of 5 used" and the closing time */
+(function(){
+  var old = renderJoin;
+  renderJoin = function(){
+    old.apply(this, arguments);
+    var j = S.join; if (!j || !j.invites) return;
+    j.invites.forEach(function(v){
+      var x = document.querySelector('[data-invrm="'+(window.CSS && CSS.escape ? CSS.escape(v.id) : v.id)+'"]'), sm = x && x.parentNode.querySelector('small');
+      if (!sm) return;
+      sm.textContent = [v.note||'', v.by, (v.max>1 ? t('iv83_used',{u:v.used||0, n:v.max}) : ''), t('iv83_until',{d:iv83When(v.exp)})].filter(String).join(' · ');
+    });
+  };
+})();
+
+/* ---------- the person: a "Residents" link → he chooses the ER or his specialty ---------- */
+(function(){
+  var old = renderJoinPage;
+  renderJoinPage = function(){
+    var r = S.jp;
+    if (r && r.ok && r.join && r.stage==='status') { var j = r.join; delete r.join; go('join', j, {replace:true}); return; }   // a group link → his own link from now on
+    var any = !!(r && r.ok && r.stage==='form' && r.type==='Residents');
+    if (any) r.type = 'Resident';
+    try { old.apply(this, arguments); } finally { if (any) r.type = 'Residents'; }
+    var b = $('#joinBody'); if (!b || !r || !r.ok || r.stage!=='form') return;
+    if (any) {
+      var hb = b.querySelector('.card > div[style*="font-size:15px"] b'); if (hb) hb.textContent = roleTxt('Residents');
+      var sel = $('#jSpec');
+      if (sel) {
+        var lab = sel.previousElementSibling; if (lab && lab.tagName==='LABEL') lab.textContent = t('jn83_where');
+        var o = document.createElement('option'); o.value = 'ER'; o.textContent = t('jn83_er'); if (JF && JF.spec==='ER') o.selected = true;
+        sel.insertBefore(o, sel.options[1] || null);
+      }
+      if (JF && JF.spec && JF.spec!=='ER') {                 // an intern belongs to the ER only
+        if (JF.grade==='Intern') JF.grade = '';
+        $$('[data-jgrade="Intern"]').forEach(function(c){ c.remove(); });
+        var sp = $('#jSup'); if (sp) { var w = sp.previousElementSibling; sp.remove(); if (w && w.tagName==='LABEL') w.remove(); }
+      }
+    }
+    if (r.max > 1) {
+      var hint = b.querySelector('.card > .hint');
+      if (hint) hint.textContent = t('jn_until',{d:iv83When(r.expires)}) + ' · ' + t('jn83_left',{l:r.left, n:r.max});
+    }
+  };
+})();
+document.addEventListener('change', function(ev){
+  if (ev.target && ev.target.id==='jSpec' && S.jp && S.jp.type==='Residents' && JF) { readJoinForm(); renderJoinPage(); }
+});
+(function(){ var st = document.createElement('style'); st.textContent =
+  '#ivType,#iv83h{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}' +
+  '#ivType button,#iv83h button{min-width:0;min-height:46px;font-size:13px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;padding:6px 4px}' +
+  '#iv83n{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px}#iv83n button{min-width:0}';
+  document.head.appendChild(st); })();
 
 /* V4-END */
 /* =====================================================================
