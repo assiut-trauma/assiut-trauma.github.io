@@ -1,11 +1,12 @@
 <!DOCTYPE html>
+<!-- ══ TER-FILE Index.html v8.1 · 15-Dec-2026 ══ before this: v8.0 · 14-Dec-2026 ══ -->
 <html lang="en" dir="ltr" data-theme="dark" translate="no">
 <head>
 <title>Assiut Trauma Hospital</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '8.0';
+<script>var GH_V = '8.1';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -6933,6 +6934,34 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* V4-START (generated from v4/*.js — edit those files) */
 /* =====================================================================
    v4.0 — SIGN-IN RULES · AHWAL DESK · TEST COPY  (server: Rules.gs)
@@ -11806,6 +11835,7 @@ function specCardDraw(){
     if (g && g.canWrite === sp) acts += '<button class="btn sm'+(a&&a.decision?' ghost':'')+'" data-sec-go="task">'+esc(a&&a.decision?t('xa_change'):t('xa_write'))+'</button>';
     var sent = new RegExp('(^|[;,])'+sp+'(,|@)').test(tg), row = specRow(sp), link = g && g.tg && g.tg[sp];
     if (link) acts += '<a class="btn ghost sm" style="width:auto" href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(t('tg_post',{s:specName(sp)}))+'</a>';
+    else if (row && row.x1 && asErSide() && g && g.tgNow === false) acts += '<span class="pill">' + esc(t('xa_tgWait81', { s: specName(sp) })) + '</span>';   /* v8.1: posts wait for the admission → say so, no dead button */
     else if (row && row.x1 && asErSide()) acts += sent ? '<span class="pill">'+esc(t('xa_sent'))+'</span>' : '<button class="btn ghost sm" data-tgs="'+esc(sp)+'">'+esc(t('xa_send'))+'</button>';
     return r + (acts ? '<div class="spa">'+acts+'</div>' : '') + '</div>';
   }).join('');
@@ -15811,14 +15841,14 @@ admHub = function(){ var r = _v74HubP.apply(this, arguments); try { fs9Hub(); } 
 Object.assign(I18N.en, {
   rm_t:'🚪 Rooms', rm_all:'📋 All patients', rm_none:'No room yet', rm_cpr:'🫀 CPR', rm_r3:'🚪 Room 3', rm_r4:'🚪 Room 4', rm_clear:'—',
   rm_moved:'moved by {n} {t}', rm_here:'✓ here — {n} {t}', rm_not:'✗ NOT here — {n} {t}', rm_nots:' (✗ ×{x})', rm_sug:'💡 probably {r} — {by} opened him with {n} {r} patients at {t}',
-  rm_move:'Move to {r}', rm_cprNote:'In CPR — leaves by the CPR screen', rm_saved:'✓ {r}', rm_conf:'✓ Noted', rm_load:'Loading rooms…', rm_empty:'No patient in the ER now.',
+  rm_move:'Move to {r}', rm_cprB:'🫀 CPR', rm_cprSure:'Tap again → CPR', rm_cprNote:'In CPR — leaves by the CPR screen', rm_saved:'✓ {r}', rm_conf:'✓ Noted', rm_load:'Loading rooms…', rm_empty:'No patient in the ER now.',
   rm_hint:'Nurse managers decide the room. Residents confirm ✓ / ✗ while rounding; 💡 = a guess from the cards they opened together — check before moving.',
   rm_room:'Room {r}', rm_left:'{n} not confirmed in 3 h', rm_stW:'STABLE: written', rm_stC:'STABLE: colour only', rm_hToday:'{h} h ago, today', rm_hYest:'{h} h ago, yesterday', rm_min:'{m} min ago', rm_today:'today', rm_yest:'yesterday on {d}', rm_days:'{n} days ago on {d}', rm_bed:'bed {b}', rm_note:'Where was he? (sent to the resident who said ✗)', rm_call:'📞 Call his family', rm_told:'The nurse manager was told: {n}', rm_notT:'✗ Not here — noted', ERR_ROOM_CPR:'CPR goes in and out by the CPR screen.', ERR_ROOM_INCPR:'He is in CPR — take him out by the CPR screen first.'
 });
 Object.assign(I18N.ar, {
   rm_t:'🚪 الغرف', rm_all:'📋 كل المرضى', rm_none:'لسه من غير غرفة', rm_cpr:'🫀 الإنعاش', rm_r3:'🚪 غرفة ٣', rm_r4:'🚪 غرفة ٤', rm_clear:'—',
   rm_moved:'نقلته {n} {t}', rm_here:'✓ موجود — {n} {t}', rm_not:'✗ مش موجود — {n} {t}', rm_nots:' (✗ ×{x})', rm_sug:'💡 غالبًا {r} — {by} فتحه مع {n} مرضى {r} الساعة {t}',
-  rm_move:'انقله {r}', rm_cprNote:'في الإنعاش — بيخرج من شاشة الإنعاش', rm_saved:'✓ {r}', rm_conf:'✓ اتسجل', rm_load:'بيحمّل الغرف…', rm_empty:'مفيش مرضى في الطوارئ دلوقتي.',
+  rm_move:'انقله {r}', rm_cprB:'🫀 إنعاش', rm_cprSure:'دوس تاني ← إنعاش', rm_cprNote:'في الإنعاش — بيخرج من شاشة الإنعاش', rm_saved:'✓ {r}', rm_conf:'✓ اتسجل', rm_load:'بيحمّل الغرف…', rm_empty:'مفيش مرضى في الطوارئ دلوقتي.',
   rm_hint:'مديرات التمريض بيحددوا الغرفة. النواب بيأكدوا ✓ / ✗ في المرور؛ 💡 = تخمين من الكروت اللي فتحوها مع بعض — اتأكدي قبل النقل.',
   rm_room:'غرفة {r}', rm_left:'{n} ما اتأكدوش من ٣ ساعات', rm_stW:'مستقر: مكتوبة', rm_stC:'مستقر: لون بس', rm_hToday:'من {h} ساعة، النهارده', rm_hYest:'من {h} ساعة، امبارح', rm_min:'من {m} دقيقة', rm_today:'النهارده', rm_yest:'امبارح {d}', rm_days:'من {n} أيام، {d}', rm_bed:'سرير {b}', rm_note:'كان فين؟ (بيتبعت للنايب اللي قال ✗)', rm_call:'📞 كلّم أهله', rm_told:'اتبلّغت مديرة التمريض: {n}', rm_notT:'✗ مش موجود — اتسجل', ERR_ROOM_CPR:'الإنعاش دخول وخروج من شاشة الإنعاش.', ERR_ROOM_INCPR:'هو في الإنعاش — خرّجه من شاشة الإنعاش الأول.'
 });
@@ -15850,18 +15880,22 @@ function rmTrauma(x){
 function rmCard(x){
   var TM = { PELVIS:'⚕ Pelvis', ARTHRO:'⚕ Arthroplasty', MICRO:'🔬 Micro' }, mv = x.move, cf = x.conf, sg = x.sug;
   return '<div class="c" style="border-inline-start-color:' + rmCol(x.cat) + '" data-rmid="' + esc(x.id) + '">' +
-    '<div class="n"><b data-rmopen="' + esc(x.id) + '"><bdi>' + esc(x.name) + '</bdi></b><span class="m" dir="ltr">' + esc([x.age, x.sex].filter(String).join(' ')) + (x.at ? ' · 🚑 ' + esc(rmAgo(x.at)) : '') + '</span></div>' +
-    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:3px;font-size:12px">' + (x.cat && (store('rmStable') === '1' || !/^stable$/i.test(String(x.cat).trim())) ? '<b style="color:' + rmCol(x.cat) + '">● ' + esc(catT(x.cat)) + '</b>' : '') +
-      (x.specs ? '<span class="m">' + esc(x.specs.split(',').filter(Boolean).join(' · ')) + '</span>' : '') + (x.tm || []).map(function(k){ return '<span class="tm">' + esc(TM[k] || k) + '</span>'; }).join('') +
-      (x.waiting ? '<span class="m">🛏 ' + esc(x.waiting) + '</span>' : '') + '</div>' +
+    /* v8.1: status ABOVE the name · name · age · sex · specialties in full · the injury · the WHOLE diagnosis · last notes */
+    ((x.cat && (store('rmStable') === '1' || !/^stable$/i.test(String(x.cat).trim()))) || x.waiting ? '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;margin-bottom:2px">' +
+      (x.cat && (store('rmStable') === '1' || !/^stable$/i.test(String(x.cat).trim())) ? '<b style="color:' + rmCol(x.cat) + '">● ' + esc(catT(x.cat)) + '</b>' : '') +
+      (x.waiting ? '<span class="m">🛏 ' + esc(x.waiting) + '</span>' : '') + '</div>' : '') +
+    '<div class="n"><b data-rmopen="' + esc(x.id) + '"><bdi>' + esc(x.name) + '</bdi></b><span class="m" dir="ltr">' + (x.at ? '🚑 ' + esc(rmAgo(x.at)) : '') + '</span></div>' +
+    (ageSex81(x.age, x.sex) ? '<div class="m" style="font-size:12.5px;margin-top:1px">' + esc(ageSex81(x.age, x.sex)) + '</div>' : '') +
+    (x.specs || (x.tm || []).length ? '<div class="sp81">' + esc(specsFull81(x.specs, x.tm)) + '</div>' : '') +
     (rmTrauma(x) ? '<div style="font-size:12.5px;color:#791F1F;margin-top:3px">🩹 <bdi>' + esc(rmTrauma(x)) + '</bdi></div>' : '') +
     '<div class="dx"><bdi>' + esc(x.dx || '—') + '</bdi></div>' +
+    (x.nt || []).map(function(n){ return '<div class="nt81">✎ <bdi>' + esc(n.t) + '</bdi> <span class="m">— ' + esc(String(n.n || '').split(' ').slice(0, 2).join(' ') + (n.s ? ' (' + specsFull81(n.s) + ')' : '') + (n.at ? ' · ' + rmHm(n.at) : '')) + '</span></div>'; }).join('') +
     (mv ? '<div class="l">' + esc(t('rm_moved', { n: mv.name.split(' ').slice(0, 2).join(' '), t: rmHm(mv.at) })) + '</div>' : '') +
     (cf ? '<div class="l ' + (cf.kind === 'here' ? 'ok' : 'bad') + '">' + esc(t(cf.kind === 'here' ? 'rm_here' : 'rm_not', { n: cf.name.split(' ').slice(0, 2).join(' ') + (cf.spec ? ' (' + cf.spec + ')' : ''), t: rmHm(cf.at) })) + (x.nots > 1 ? esc(t('rm_nots', { x: x.nots })) : '') + '</div>' : '') +
     (sg ? '<div class="sug">' + esc(t('rm_sug', { r: rmRoomL(sg.room), by: sg.by, n: sg.n, t: rmHm(sg.at) })) + (sg.room !== 'CPR' ? ' <button class="chip" data-rmset="' + esc(x.id) + '" data-r="' + esc(sg.room) + '" style="min-height:26px">' + esc(t('rm_move', { r: rmRoomL(sg.room) })) + '</button>' : '') + '</div>' : '') +
-    (x.room === 'CPR' ? '<div class="l">' + esc(t('rm_cprNote')) + '</div>' :
-      ((x.conf && x.conf.kind === 'not' && (!x.move || x.conf.at >= x.move.at)) ? '<input class="rmnote" data-rmnote="' + esc(x.id) + '" placeholder="' + esc(t('rm_note')) + '" style="width:100%;margin-top:7px;min-height:34px;border-radius:9px;border:1.5px solid #C62828;padding:4px 8px">' : '') +
-      '<div class="mv">' + [['3', t('rm_room', { r: 3 })], ['4', t('rm_room', { r: 4 })], ['', t('rm_clear')]].map(function(b){ return '<button data-rmset="' + esc(x.id) + '" data-r="' + b[0] + '" class="' + (String(x.room || '').split('.')[0] === b[0] ? 'on' : '') + '">' + esc(b[1]) + '</button>'; }).join('') + '</div>' +
+    (((x.conf && x.conf.kind === 'not' && (!x.move || x.conf.at >= x.move.at)) ? '<input class="rmnote" data-rmnote="' + esc(x.id) + '" placeholder="' + esc(t('rm_note')) + '" style="width:100%;margin-top:7px;min-height:34px;border-radius:9px;border:1.5px solid #C62828;padding:4px 8px">' : '') +
+      '<div class="nb81"><button class="chip" data-rmnt="' + esc(x.id) + '">' + esc(t('rm81_note')) + '</button></div>' +
+      '<div class="mv">' + [['CPR', t('rm_cprB')], ['3', t('rm_room', { r: 3 })], ['4', t('rm_room', { r: 4 })], ['', t('rm_clear')]].map(function(b){ return '<button data-rmset="' + esc(x.id) + '" data-r="' + b[0] + '" class="' + (String(x.room || '').split('.')[0] === b[0] ? 'on' : '') + '">' + esc(b[1]) + '</button>'; }).join('') + '</div>' +
       (/^[34]/.test(x.room || '') ? '<div class="mv bd">' + [1,2,3,4,5,6,7,8].map(function(n){ var v = String(x.room).split('.')[0] + '.' + n; return '<button data-rmset="' + esc(x.id) + '" data-r="' + v + '" class="' + (x.room === v ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' : '')) +
     '</div>';
 }
@@ -15894,10 +15928,18 @@ document.addEventListener('click', function(e){
   if (m) { S.rmMode = m.getAttribute('data-rmmode'); store('rmMode', S.rmMode); renderPatients(); return; }
   var o = e.target.closest && e.target.closest('[data-rmopen]'); if (o) { go('patient', o.getAttribute('data-rmopen')); return; }
   var s = e.target.closest && e.target.closest('[data-rmset]'); if (!s) return;
-  e.preventDefault(); var id = s.getAttribute('data-rmset'), room = s.getAttribute('data-r'), ni = document.querySelector('[data-rmnote="' + id + '"]'), note = ni ? ni.value.trim() : '';
+  e.preventDefault();
+  if (s.getAttribute('data-r') === 'CPR' && !s.classList.contains('on') && !s.hasAttribute('data-sure')) {   /* v8.1 🫀 CPR tells the CPR nurses + ER residents → tap twice */
+    s.setAttribute('data-sure', '1'); s.textContent = t('rm_cprSure'); s.style.background = '#C62828'; s.style.color = '#fff';
+    setTimeout(function(){ if (s.isConnected) { s.removeAttribute('data-sure'); s.textContent = t('rm_cprB'); s.style.background = ''; s.style.color = ''; } }, 4000); return; }
+  var id = s.getAttribute('data-rmset'), room = s.getAttribute('data-r'), ni = document.querySelector('[data-rmnote="' + id + '"]'), note = ni ? ni.value.trim() : '';
   var x = RM9.r && RM9.r.list.filter(function(y){ return y.id === id; })[0];
-  if (x) { x.room = room; x.sug = null; x.move = { name: (S.auth && S.auth.name) || '', at: Date.now() }; rmDraw(); }
-  api('apiRoomSet', A(), id, room, note).then(function(r){ if (!r || !r.ok) { toast(t(r && r.code) || 'ERR', 'err'); rmLoad(); return; } toast(t('rm_saved', { r: rmRoomL(room) }), 'ok', 1500); });
+  var send = function(tok){
+    if (x) { x.room = room; x.sug = null; x.move = { name: (S.auth && S.auth.name) || '', at: Date.now() }; rmDraw(); }
+    api('apiRoomSet', A(), id, room, note, tok || '').then(function(r){ if (!r || !r.ok) { toast(t(r && r.code) || 'ERR', 'err'); rmLoad(); return; } toast(t('rm_saved', { r: rmRoomL(room) }), 'ok', 1500); });
+  };
+  if (room === 'CPR' && !s.classList.contains('on')) return pass81('cpr', id).then(function(tok){ if (tok) send(tok); else rmDraw(); });   /* v8.1: 2 taps + your password */
+  send('');
 });
 /* Bedside Rounding → ✓ here / ✗ not here */
 window.addEventListener('message', function(e){
@@ -15931,13 +15973,13 @@ function wnBox(w, b){
   if (!w) return '';
   var TM = { PELVIS:'⚕ Pelvis', ARTHRO:'⚕ Arthroplasty', MICRO:'🔬 Micro' };
   var where = w.up ? t('wn_up', { f: w.floor || '?' }) : t('wn_er') + (w.room ? ' · ' + rmRoomL(w.room) : ' · ' + t('rm_none')) + (w.waiting ? ' · ' + t('wn_wait', { f: w.waiting }) : '');
-  var ppl = function(L){ return L.map(function(x){ return '<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><span style="flex:1;min-width:0"><b>' + esc(x.name) + '</b> <span class="hint">' + esc([x.spec, TM[x.team] || '', x.site || ''].filter(String).join(' · ')) + '</span></span>' + (x.phone ? '<a class="chip" href="tel:' + esc(x.phone) + '" style="text-decoration:none">📞 ' + esc(x.phone) + '</a>' : '') + '</div>'; }).join(''); };
+  var ppl = function(L){ return L.map(function(x, i){ return '<div style="display:flex;gap:8px;align-items:center;padding:7px 0;' + (i ? 'border-top:1px solid #D5DEE8' : '') + '"><span style="flex:1;min-width:0"><b>' + esc(x.name) + '</b> <span class="hint">' + esc([specsFull81(x.spec), TM[x.team] || '', x.site || ''].filter(String).join(' · ')) + '</span></span>' + (x.phone ? '<a class="chip" href="tel:' + esc(x.phone) + '" style="text-decoration:none">📞 ' + esc(x.phone) + '</a>' : '') + '</div>'; }).join(''); };
   var dn = (w.docs || []).map(function(x){ return String(x.name || '').split(' ').slice(0, 2).join(' '); });
   return '<details class="card wn9d"' + (b ? ' open' : '') + ' style="border:2px solid #1E88E5;background:#F3F8FE"><summary style="display:flex;gap:8px;align-items:baseline;cursor:pointer;list-style:none"><b style="color:#0D47A1">' + esc(t('wn_t')) + '</b><b style="flex:1">' + esc(where) + '</b><span class="hint" style="margin:0">' + esc(dn.length ? dn.slice(0, 2).join(' · ') + (dn.length > 2 ? ' +' + (dn.length - 2) : '') : t('wn_none')) + ' ›</span></summary>' +
     (b ? '<div style="margin-top:4px"><b>' + esc(b.name) + '</b>' + (b.cat ? ' · <b style="color:' + rmCol(b.cat) + '">' + esc(catT(b.cat)) + '</b>' : '') + '</div>' + (b.dx ? '<div>' + esc(b.dx) + '</div>' : '') +
-      (b.specs ? '<div class="hint" style="margin-top:3px">' + esc(t('wn_specs')) + ': <b>' + esc(b.specs.split(',').filter(Boolean).join(' · ')) + '</b></div>' : '') : '') +
-    '<div class="hint" style="margin-top:6px;font-weight:700">' + esc(t('wn_docs')) + '</div>' + (w.docs && w.docs.length ? ppl(w.docs) : '<div class="hint">' + esc(t('wn_none')) + '</div>') +
-    (w.up ? '' : '<div class="hint" style="margin-top:6px;font-weight:700">' + esc(t('wn_nurses')) + '</div>' + (w.nurses && w.nurses.length ? ppl(w.nurses) : '<div class="hint">' + esc(t('wn_none')) + '</div>')) + '</details>';
+      (b.specs ? '<div class="hint" style="margin-top:3px">' + esc(t('wn_specs')) + ': <b>' + esc(specsFull81(b.specs, b.tm)) + '</b></div>' : '') : '') +
+    '<div class="hint" style="margin-top:8px;padding-top:8px;border-top:2px solid #B9CCE4;font-weight:700">' + esc(t('wn_docs')) + '</div>' + (w.docs && w.docs.length ? ppl(w.docs) : '<div class="hint">' + esc(t('wn_none')) + '</div>') +
+    (w.up ? '' : '<div class="hint" style="margin-top:8px;padding-top:8px;border-top:2px solid #B9CCE4;font-weight:700">' + esc(t('wn_nurses')) + '</div>' + (w.nurses && w.nurses.length ? ppl(w.nurses) : '<div class="hint">' + esc(t('wn_none')) + '</div>')) + '</details>';
 }
 var _v76RP = renderPatient;
 renderPatient = function(p){
@@ -15963,7 +16005,7 @@ function tlDraw(){
   if (!r.list.length) { b.innerHTML = h + '<div class="empty">' + esc(t('tl_none')) + '</div>'; return; }
   b.innerHTML = h + '<div class="hint" style="margin:0 2px 6px">' + esc(r.list.length === 1 ? t('tl_n1') : t('tl_n', { n: r.list.length })) + '</div><div class="rm9">' + r.list.map(function(x){
     return '<div class="c" style="border-inline-start-color:' + rmCol(x.cat) + '"><div class="n"><b data-rmopen="' + esc(x.id) + '"><bdi>' + esc(x.name) + '</bdi></b><span class="m" dir="ltr">' + esc(tlFmt(x.at)) + '</span></div>' +
-      '<div style="font-size:12.5px;margin-top:3px"><b>🛏 ' + esc(x.floor || '?') + '</b> · ' + esc([x.spec, t('tl_' + x.st) !== 'tl_' + x.st ? t('tl_' + x.st) : x.st, x.xr ? '☢ ' + x.xr : '', x.by].filter(String).join(' · ')) + '</div><div class="dx"><bdi>' + esc(x.dx || '—') + '</bdi></div></div>'; }).join('') + '</div>';
+      '<div style="font-size:12.5px;margin-top:3px"><b>🛏 ' + esc(x.floor || '?') + '</b> · ' + esc([specsFull81(x.spec), t('tl_' + x.st) !== 'tl_' + x.st ? t('tl_' + x.st) : x.st, x.xr ? '☢ ' + x.xr : '', x.by].filter(String).join(' · ')) + '</div><div class="dx"><bdi>' + esc(x.dx || '—') + '</bdi></div></div>'; }).join('') + '</div>';
 }
 function tlLoad(){ var rg = tlRange(TL9.k); apiQuiet('apiTransferLog', A(), rg[0], rg[1]).then(function(r){ if (r && r.ok) { TL9.r = r; if (S.view === 'patients' && S.rmMode === 'sent') tlDraw(); } }); }
 function tlPdf(){
@@ -15971,7 +16013,7 @@ function tlPdf(){
   var w = window.open('', '_blank'); if (!w) return;
   w.document.write('<!DOCTYPE html><html dir="' + (S.lang === 'ar' ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>' + esc(t('tl_title', { r: rl })) + '</title><style>body{font-family:system-ui,Segoe UI,Arial;margin:18px}h1{font-size:17px}table{width:100%;border-collapse:collapse;font-size:11.5px}th,td{border:1px solid #bbb;padding:4px 6px;text-align:start;vertical-align:top}th{background:#eef3f8}a{color:#0b57d0}</style></head><body>' +
     '<h1>' + esc(t('tl_title', { r: rl })) + ' — ' + r.list.length + '</h1><table><tr>' + H.map(function(x){ return '<th>' + esc(x) + '</th>'; }).join('') + '</tr>' +
-    r.list.map(function(x){ return '<tr><td>' + esc(tlFmt(x.at)) + '</td><td>' + (x.url ? '<a href="' + esc(x.url) + '">' + esc(x.name) + '</a>' : esc(x.name)) + '</td><td>' + esc([x.age, x.sex].filter(String).join(' ')) + '</td><td>' + esc(x.xr) + '</td><td>' + esc(x.dx) + '</td><td>' + esc(x.floor) + '</td><td>' + esc(x.spec) + '</td><td>' + esc(t('tl_' + x.st) !== 'tl_' + x.st ? t('tl_' + x.st) : x.st) + '</td><td>' + esc(x.by) + '</td></tr>'; }).join('') +
+    r.list.map(function(x){ return '<tr><td>' + esc(tlFmt(x.at)) + '</td><td>' + (x.url ? '<a href="' + esc(x.url) + '">' + esc(x.name) + '</a>' : esc(x.name)) + '</td><td>' + esc(ageSex81(x.age, x.sex)) + '</td><td>' + esc(x.xr) + '</td><td>' + esc(x.dx) + '</td><td>' + esc(x.floor) + '</td><td>' + esc(specsFull81(x.spec)) + '</td><td>' + esc(t('tl_' + x.st) !== 'tl_' + x.st ? t('tl_' + x.st) : x.st) + '</td><td>' + esc(x.by) + '</td></tr>'; }).join('') +
     '</table><scr' + 'ipt>setTimeout(function(){ window.print(); }, 400);</scr' + 'ipt></bo' + 'dy></ht' + 'ml>');
   w.document.close();
 }
@@ -16437,6 +16479,681 @@ document.addEventListener('click', function(e){
 });
 var _v80RH = renderHome;
 renderHome = function(){ var r = _v80RH.apply(this, arguments); try { hcApply(); setTimeout(function(){ try { hcApply(); } catch (e) {} }, 900); } catch (e) {} return r; };
+
+/* =====================================================================================
+   v8.1 — 15 Dec 2026
+   1) 🖨 Print card / Open patient page stayed grey when the server answered while you were on the "Registered" screen
+   2) 🏠 Home: patients registered more than 2 days ago with no outcome no longer fill "Patients who need you" —
+      they go to one number "Still open > 2 days" (tap → the list → open each and set where he went)
+   3) 👉 Guided choices: tap HTN → the app takes you to "Controlled?" → then "Treatment?" → then "Which drug?"
+      (same for DM, Cardiac, Asthma/COPD, Epilepsy, Psychiatric … and the "what happened?" box after the MOT)
+   4) ⏎ Enter (phone keyboard or PC) moves to the next box
+   5) 🧑 age · sex under the name; full specialty names — Orthopedics (Pelvis, Micro …)
+   6) 🤖 Weekly ER codes make themselves — the owner can still change one, or turn this off
+   ===================================================================================== */
+Object.assign(I18N.en, {
+  a81_y:'yrs', a81_mo:'mo', a81_m:'M', a81_f:'F',
+  hn_n_old:'Still open > 2 days', hn_oldHint:'Registered more than 2 days ago and no outcome yet (sent up / discharged / left). Open each one and set where he went — then he leaves the lists.',
+  cm81_ctrl:'Controlled?', cm81_tx:'Treatment?', cm81_type:'Which kind?', cm81_drug:'Which drug? (tap all he takes)', cm81_other:'Other drug (write it)', cm81_ask:'👉 ',
+  wk81_auto:'🤖 Make the codes by themselves', wk81_autoS:'A new code is made for every week (Friday → Thursday) and for next week ahead. You can still change any code by hand.',
+  wk81_by:'made automatically', wk81_on:'✓ Codes now make themselves', wk81_off:'Codes are now set by hand only'
+});
+Object.assign(I18N.ar, {
+  a81_y:'سنة', a81_mo:'شهر', a81_m:'ذكر', a81_f:'أنثى',
+  hn_n_old:'مفتوحين من أكتر من يومين', hn_oldHint:'اتسجلوا من أكتر من يومين ولسه مفيش نتيجة (طلع فوق / خرج / مشي). افتح كل واحد وحدد راح فين — وبعدها يختفي من القوايم.',
+  cm81_ctrl:'منتظم؟', cm81_tx:'العلاج؟', cm81_type:'نوعه إيه؟', cm81_drug:'بياخد إيه؟ (اختار كل اللي بياخده)', cm81_other:'دوا تاني (اكتبه)', cm81_ask:'👉 ',
+  wk81_auto:'🤖 الأكواد تتعمل لوحدها', wk81_autoS:'كود جديد بيتعمل لكل أسبوع (الجمعة ← الخميس) وللأسبوع الجاي مقدماً. وتقدر تغيّر أي كود بإيدك.',
+  wk81_by:'اتعمل أوتوماتيك', wk81_on:'✓ الأكواد بقت تتعمل لوحدها', wk81_off:'الأكواد بقت بإيدك بس'
+});
+(function(){ var st = document.createElement('style'); st.textContent =
+  '@keyframes ask81{0%{box-shadow:0 0 0 0 rgba(249,168,37,.9)}70%{box-shadow:0 0 0 12px rgba(249,168,37,0)}100%{box-shadow:0 0 0 0 rgba(249,168,37,0)}}' +
+  '.ask81{outline:2.5px solid #F9A825;outline-offset:3px;border-radius:12px;animation:ask81 1.1s ease-out 3}' +
+  '.cm81q{font-size:12px;font-weight:800;color:var(--mut);margin:8px 0 0}.cm81q.ask{color:#B26A00}' +
+  '.cm81o{width:100%;margin-top:6px;min-height:34px;border-radius:9px;border:1.5px solid var(--line2);padding:4px 10px;font-size:13px}' +
+  '.rm9 .mv button[data-r="CPR"].on{background:#C62828;border-color:#C62828}' +
+  '.hn-n button.old b{color:#9A4D00}';
+  document.head.appendChild(st); })();
+
+/* ---------- small helpers (used by the Rooms board, Home, the 📍 Now box) ---------- */
+function ageSex81(age, sex, unit){
+  var a = String(age == null ? '' : age).trim(), u = String(unit || ''), m = a.match(/^(\d+)\s*([A-Za-z]*)/), out = [];
+  if (m) { var un = (u || m[2] || 'Y').toUpperCase(); out.push(m[1] + ' ' + t(un === 'M' ? 'a81_mo' : 'a81_y')); }
+  var s = String(sex || '').trim(); if (/^m/i.test(s) || s === 'ذكر') out.push(t('a81_m')); else if (/^f/i.test(s) || s === 'أنثى') out.push(t('a81_f'));
+  return out.join(' · ');
+}
+var TM81 = { PELVIS:['Pelvis','الحوض'], ARTHRO:['Arthroplasty','المفاصل'], MICRO:['Micro','الميكرو'] };
+function spFull81(c){ var n = ''; try { n = specName(c); } catch (e) {} return n || c; }
+/** "ORT,VS" + teams [PELVIS, MICRO] → "Orthopedics (Pelvis, Micro) · Vascular Surgery" */
+function specsFull81(csv, tm){
+  var codes = String(csv || '').split(/[,·]/).map(function(s){ return s.trim().toUpperCase(); }).filter(Boolean), seen = {};
+  var teams = (tm || []).map(function(k){ var r = TM81[String(k).toUpperCase()]; return r ? (S.lang === 'ar' ? r[1] : r[0]) : ''; }).filter(Boolean);
+  if (teams.length && codes.indexOf('ORT') < 0) codes.unshift('ORT');
+  return codes.filter(function(c){ if (seen[c]) return false; seen[c] = 1; return true; })
+    .map(function(c){ return spFull81(c) + (c === 'ORT' && teams.length ? ' (' + teams.join(S.lang === 'ar' ? '، ' : ', ') + ')' : ''); })
+    .join(' · ');
+}
+
+/* =====================================================================================
+   1) 🖨 the buttons on "Registered" come back as soon as the server answers
+   ===================================================================================== */
+if (typeof renderDone === 'function') { var _v81Done = renderDone; renderDone = function(){
+  var r = _v81Done.apply(this, arguments);
+  try { if (S.last && !S.last._pending) $$('#v-done [data-act="printLast"],#v-done [data-act="openLast"]').forEach(function(b){ b.disabled = false; }); } catch (e) {}
+  return r; }; }
+
+/* =====================================================================================
+   2) 🏠 Home: older than 2 days with no outcome → one number, not the "need you" list
+   ===================================================================================== */
+var HN81_OLD = 48 * 3600000;
+function hn81Old(x){ return x && x.regMs && !x.dispo && Date.now() - x.regMs > HN81_OLD; }
+if (typeof hnWhy === 'function') { var _v81Why = hnWhy; hnWhy = function(x){
+  var w = _v81Why.apply(this, arguments);
+  if (hn81Old(x)) w = w.filter(function(a){ return a[0] === 0 || a[0] === 3; });        /* still: in CPR · someone asked you again */
+  return w; }; }
+if (typeof hnNums === 'function') { var _v81Nums = hnNums; hnNums = function(L){
+  var out = _v81Nums.apply(this, arguments);
+  if (!hnIsSpec()) { var ids = (L || []).filter(hn81Old).map(function(x){ return x.id; }); HN.lists.old = ids; if (ids.length) out.push({ k: 'old', l: t('hn_n_old'), ids: ids }); }
+  return out; }; }
+if (typeof hnDraw === 'function') { var _v81Draw = hnDraw; hnDraw = function(){
+  var r = _v81Draw.apply(this, arguments);
+  try { var b = document.querySelector('#hnBox [data-hnk="old"]'); if (b) b.classList.add('old'); hn81Ages(document.getElementById('hnBox')); } catch (e) {}
+  return r; }; }
+if (typeof hnList === 'function') { var _v81List = hnList; hnList = function(k){
+  var r = _v81List.apply(this, arguments);
+  try { var m = document.getElementById('modalBox') || document.body; if (k === 'old') { var h = m.querySelector('h3'); if (h && !m.querySelector('.hn81h')) h.insertAdjacentHTML('afterend', '<div class="hint hn81h" style="margin:0 0 8px">' + esc(t('hn_oldHint')) + '</div>'); } hn81Ages(m); } catch (e) {}
+  return r; }; }
+/** age · sex right under each name on Home */
+function hn81Ages(root){
+  if (!root) return; var by = {}; ((S.home || {}).er || []).forEach(function(x){ by[x.id] = x; });
+  root.querySelectorAll('[data-hnp]').forEach(function(el){
+    var x = by[el.getAttribute('data-hnp')], b = el.querySelector('b'); if (!x || !b || el.querySelector('.hn81a') || el.classList.contains('pc81')) return;
+    var s = ageSex81(x.age, x.sex, x.unit); if (s) b.insertAdjacentHTML('afterend', '<div class="hn81a hint" style="margin:0;font-size:12.5px">' + esc(s) + '</div>');
+  });
+}
+
+/* =====================================================================================
+   3) 👉 guided choices — the next question comes to you
+   ===================================================================================== */
+/** brings a box into view and makes it glow for 3 s */
+function ask81(el){
+  if (!el) return;
+  try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); }
+  el.classList.remove('ask81'); void el.offsetWidth; el.classList.add('ask81');
+  setTimeout(function(){ el.classList.remove('ask81'); }, 3600);
+}
+/* the questions of each group (COMORB_DET order) and the drugs when he takes something */
+var CM81_Q = { DM:['cm81_ctrl','cm81_tx'], HTN:['cm81_ctrl','cm81_tx'], Cardiac:['cm81_type','cm81_tx'], CKD:['cm81_tx'], Liver:['cm81_type'], Chest:['cm81_ctrl','cm81_tx'], Epilepsy:['cm81_ctrl','cm81_tx'], Stroke:['cm81_type'], Psych:['cm81_tx'] };
+var CM81_DRUG = {
+  HTN: { when: ['On tablets'], list: [['Amlodipine','أملوديبين (نورفاسك)'],['Bisoprolol (Concor)','بيسوبرولول (كونكور)'],['Captopril (Capoten)','كابتوبريل (كابوتين)'],['Losartan','لوسارتان'],['Valsartan','فالسارتان'],['Furosemide (Lasix)','فوروسيميد (لازكس)'],['Thiazide','ثيازايد']] },
+  DM:  { when: ['Oral','Oral + insulin','Insulin'], list: [['Metformin','ميتفورمين'],['Glimepiride (Amaryl)','جليميبرايد (أماريل)'],['Gliclazide (Diamicron)','جليكلازايد (دياميكرون)'],['Vildagliptin (Galvus)','فيلداجليبتين (جالفس)'],['Sitagliptin (Januvia)','سيتاجليبتين (جانوفيا)'],['Empagliflozin (Jardiance)','إمباجليفلوزين (جارديانس)'],['Dapagliflozin (Forxiga)','داباجليفلوزين (فورسيجا)'],['Mixtard insulin','أنسولين ميكستارد'],['Regular insulin','أنسولين سريع'],['Glargine (Lantus)','جلارجين (لانتوس)']] },
+  Cardiac: { when: ['On blood thinner'], list: [['Aspirin','أسبرين'],['Clopidogrel (Plavix)','كلوبيدوجريل (بلافيكس)'],['Warfarin','وارفارين'],['Rivaroxaban (Xarelto)','ريفاروكسابان (زاريلتو)'],['Apixaban (Eliquis)','أبيكسابان (إليكويس)'],['Enoxaparin (Clexane)','إينوكسابارين (كليكسان)']] },
+  Chest: { when: ['Inhaler'], list: [['Salbutamol (Ventolin)','سالبيوتامول (فنتولين)'],['Seretide','سيريتايد'],['Symbicort','سيمبيكورت'],['Theophylline','ثيوفيللين']] },
+  Epilepsy: { when: ['On medication'], list: [['Valproate (Depakine)','فالبروات (ديباكين)'],['Carbamazepine (Tegretol)','كاربامازيبين (تيجريتول)'],['Levetiracetam (Keppra)','ليفيتيراسيتام (كيبرا)'],['Phenytoin (Epanutin)','فينيتوين (إيبانوتين)'],['Lamotrigine','لاموتريجين']] },
+  Psych: { when: ['On medication'], list: [['Antipsychotic','مضاد ذهان'],['Antidepressant','مضاد اكتئاب'],['Lithium','ليثيوم'],['Benzodiazepine','مهدئ (بنزوديازيبين)']] }
+};
+/* the saved name has no brackets ("Bisoprolol/Concor") — the patient file reads "HTN (Controlled · …)" */
+Object.keys(CM81_DRUG).forEach(function(c){ CM81_DRUG[c].list.forEach(function(o){ o[0] = o[0].replace(/\s*\((.*)\)\s*$/, '/$1'); }); });
+/* D[c] = [group 0, group 1, drugs "A + B", other drug text] — the text in the file stays "HTN (Controlled · On tablets · Amlodipine + Concor)" */
+function cm81DrugOn(c, cur){ var R = CM81_DRUG[c]; if (!R) return false; return (cur || []).slice(0, 2).some(function(v){ return R.when.indexOf(v) >= 0; }); }
+function cm81Next(c){
+  var D = (F.comorbDet || {})[c] || [], G = COMORB_DET[c] || [];
+  for (var i = 0; i < G.length; i++) if (!D[i]) return i;
+  if (cm81DrugOn(c, D) && !D[2] && !D[3]) return 2;
+  return -1;
+}
+if (typeof buildComorb === 'function') { var _v81BC = buildComorb; buildComorb = function(){
+  var r = _v81BC.apply(this, arguments);
+  try {
+    var D = F.comorbDet = F.comorbDet || {};
+    $$('#comorbChips .cmd8').forEach(function(box){
+      var any = box.querySelector('[data-cmd]'); if (!any) return;
+      var c = any.getAttribute('data-cmd').split('|')[0], cur = D[c] = D[c] || [], Q = CM81_Q[c] || [], nx = cm81Next(c);
+      box.setAttribute('data-cm81', c);
+      box.querySelectorAll(':scope > .chips').forEach(function(g, gi){
+        if (Q[gi]) g.insertAdjacentHTML('beforebegin', '<div class="cm81q' + (nx === gi ? ' ask' : '') + '" data-cm81g="' + gi + '">' + (nx === gi ? esc(t('cm81_ask')) : '') + esc(t(Q[gi])) + '</div>');
+      });
+      if (!cm81DrugOn(c, cur)) { if (cur[2] || cur[3]) { cur[2] = ''; cur[3] = ''; } return; }
+      var on = String(cur[2] || '').split(/\s*\+\s*/).filter(Boolean);
+      box.insertAdjacentHTML('beforeend', '<div class="cm81q' + (nx === 2 ? ' ask' : '') + '" data-cm81g="2">' + (nx === 2 ? esc(t('cm81_ask')) : '') + esc(t('cm81_drug')) + '</div>' +
+        '<div class="chips" style="margin-top:4px">' + CM81_DRUG[c].list.map(function(o){ return '<button type="button" class="chip' + (on.indexOf(o[0]) >= 0 ? ' on' : '') + '" data-cm81d="' + c + '|' + esc(o[0]) + '" style="min-height:32px;padding:4px 10px;font-size:12.5px">' + esc(S.lang === 'ar' ? o[1] : o[0]) + '</button>'; }).join('') + '</div>' +
+        '<input class="cm81o" data-cm81o="' + c + '" value="' + esc(cur[3] || '') + '" placeholder="' + esc(t('cm81_other')) + '" enterkeyhint="next">');
+    });
+    if (S._cm81Go) { var c0 = S._cm81Go; S._cm81Go = ''; setTimeout(function(){ var q = document.querySelector('#comorbChips [data-cm81="' + c0 + '"] .cm81q.ask'); if (q) ask81(q.nextElementSibling && q.nextElementSibling.classList.contains('chips') ? q.nextElementSibling : q); }, 30); }
+  } catch (e) { console.warn('cm81: ' + e); }
+  return r; }; }
+/* which condition was just tapped → after the redraw, the next question of THAT condition glows */
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('#comorbChips [data-cm]'); if (a) { var c = a.getAttribute('data-cm'); if (COMORB_DET[c]) S._cm81Go = c; return; }
+  var b = e.target.closest && e.target.closest('#comorbChips [data-cmd]'); if (b) { S._cm81Go = b.getAttribute('data-cmd').split('|')[0]; return; }
+}, true);
+document.addEventListener('click', function(e){
+  var d = e.target.closest && e.target.closest('[data-cm81d]'); if (!d) return;
+  var p = d.getAttribute('data-cm81d').split('|'), D = F.comorbDet = F.comorbDet || {}, cur = D[p[0]] = D[p[0]] || [];
+  var on = String(cur[2] || '').split(/\s*\+\s*/).filter(Boolean), i = on.indexOf(p[1]);
+  if (i >= 0) on.splice(i, 1); else on.push(p[1]);
+  cur[2] = on.join(' + '); buildComorb(); saveDraft();
+});
+document.addEventListener('change', function(e){
+  var o = e.target.closest && e.target.closest('[data-cm81o]'); if (!o) return;
+  var D = F.comorbDet = F.comorbDet || {}, cur = D[o.getAttribute('data-cm81o')] = D[o.getAttribute('data-cm81o')] || [];
+  cur[3] = o.value.replace(/[·,()]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); saveDraft();
+});
+/* the injury: tap a MOT tile → "what happened?" comes to you */
+document.addEventListener('click', function(e){
+  if (!e.target.closest || !e.target.closest('#v-register')) return;
+  if (!e.target.closest('[data-mot],[data-motg]')) return;          /* (caught before the tiles are redrawn) */
+  setTimeout(function(){
+    var b = document.getElementById('motBox'), sub = document.querySelector('#v-register .mot8sub');
+    if (sub && sub.offsetParent) ask81(sub);                                                   /* the group → "which one?" */
+    else if (b && !b.classList.contains('hide') && b.offsetParent) ask81(b);                    /* the MOT → "what happened?" */
+  }, 60);
+}, true);
+
+/* =====================================================================================
+   4) ⏎ Enter → the next box (phone keyboards show "Next"; the last box closes the keyboard)
+   ===================================================================================== */
+var EN81_SKIP = { q: 1, offQ: 1, pwIn: 1, lgR: 1, lgW: 1 };
+function en81Fields(root){
+  return Array.prototype.filter.call(root.querySelectorAll('input,select,textarea'), function(el){
+    if (el.disabled || el.readOnly || el.type === 'hidden' || /^(checkbox|radio|file|range|button|submit|color)$/.test(el.type)) return false;
+    return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+  });
+}
+function en81Root(el){ return el.closest('#modalBox,[data-rmid],.sheet,form,section.view') || document.body; }
+document.addEventListener('focusin', function(e){
+  var el = e.target; if (!el || el.tagName !== 'INPUT' || EN81_SKIP[el.id] || el.type === 'search' || el.hasAttribute('data-enter-keep')) return;
+  if (el.hasAttribute('enterkeyhint') && !el.hasAttribute('data-en81')) return;
+  var L = en81Fields(en81Root(el)), i = L.indexOf(el);
+  el.setAttribute('enterkeyhint', i >= 0 && i < L.length - 1 ? 'next' : 'done'); el.setAttribute('data-en81', '1');
+});
+document.addEventListener('keydown', function(e){
+  if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+  var el = e.target; if (!el || !/^(INPUT|SELECT)$/.test(el.tagName)) return;        /* a textarea keeps its new line */
+  if (EN81_SKIP[el.id] || el.type === 'search' || el.hasAttribute('data-enter-keep') || el.closest('[data-enter-keep]')) return;
+  if (el.tagName === 'INPUT' && /^(checkbox|radio|file|range|button|submit)$/.test(el.type)) return;
+  var L = en81Fields(en81Root(el)), i = L.indexOf(el); if (i < 0) return;
+  e.preventDefault();
+  if (i < L.length - 1) { var nx = L[i + 1]; nx.focus(); try { if (nx.select && nx.tagName === 'INPUT' && !nx.value) nx.select(); } catch (x) {} try { nx.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }
+  else { try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {} el.blur(); }
+});
+
+/* =====================================================================================
+   6) 🤖 weekly codes: the owner's switch + "made automatically" on the code
+   ===================================================================================== */
+if (typeof renderAdmin === 'function') { var _v81RA = renderAdmin; renderAdmin = function(){
+  var r = _v81RA.apply(this, arguments);
+  try {
+    var d = S.adm, wc = document.getElementById('admWeek'); if (!d || !d.week || !wc) return r;
+    wc.querySelectorAll('.bigcode small').forEach(function(s){ if (/^AUTO\b/.test(s.textContent)) s.innerHTML = '<span style="font-family:var(--font,inherit);font-family:system-ui,sans-serif;letter-spacing:0">🤖 ' + esc(t('wk81_by')) + '</span>' + esc(s.textContent.replace(/^AUTO/, '')); });
+    if (d.me && d.me.role === 'Owner' && !wc.querySelector('[data-wk81]')) {
+      var sh = wc.querySelector('.sh');
+      var h = '<label class="tog" style="margin:4px 0 10px"><input type="checkbox" data-wk81="1"' + (d.week.auto !== false ? ' checked' : '') + '><span class="sw"></span><span><b>' + esc(t('wk81_auto')) + '</b><small>' + esc(t('wk81_autoS')) + '</small></span></label>';
+      if (sh) sh.insertAdjacentHTML('afterend', h); else wc.insertAdjacentHTML('afterbegin', h);
+    }
+  } catch (e) { console.warn('wk81: ' + e); }
+  return r; }; }
+document.addEventListener('change', function(e){
+  var c = e.target.closest && e.target.closest('[data-wk81]'); if (!c) return;
+  var on = c.checked; c.disabled = true;
+  api('apiWeekAuto', A(), on).then(function(r){
+    c.disabled = false;
+    if (!r || !r.ok) { c.checked = !on; toast(t(r && r.code) || 'ERR', 'err'); return; }
+    toast(t(on ? 'wk81_on' : 'wk81_off'), 'ok', 2200);
+    if (S.adm && r.week) { r.week.auto = !!r.auto; S.adm.week = r.week; renderAdmin(); }
+  }).catch(function(){ c.disabled = false; c.checked = !on; });
+});
+
+/* =====================================================================================
+   v8.1 (2) — 15 Dec 2026 evening
+   7) 🔐 your password: 🫀 CPR (after the 2 taps) · a specialty MOT / time that differs from the ER's
+   8) 🚑 the specialty chooses the MOT and the time of injury himself (blind) → same as the ER = confirmed;
+      different → "yours will be kept" + his password
+   9) ER thought (and the ER diagnosis) show only after the specialty writes his own and presses Enter
+  10) ER: "what happened" in Arabic — required (a few words are enough)
+  11) 🦴 pictures, per diagnosis: X-ray AP + lateral (2) · CT when the fracture enters the joint (AO) · "is it really an X-ray?" check
+  12) 🚪 Rooms: ✎ Note on every card · 🔐 weekly codes: choose a site → its code
+   ===================================================================================== */
+Object.assign(I18N.en, {
+  pw81_t:'Confirm with your password', pw81_cpr:'🫀 Send this patient to CPR — the CPR nurses and ER residents are told now.', pw81_mot:'Your MOT / time of injury is different from the ER\'s. Yours will be kept in the file.',
+  pw81_ph:'Your password (the one you sign in with)', pw81_ok:'Confirm', pw81_no:'Cancel', ERR_PASS_WRONG:'Wrong password.', ERR_PASS_LOCK:'Too many wrong passwords — wait 10 minutes.', ERR_PASS_NEED:'Confirm with your password first.',
+  rm81_note:'✎ Add a note', rm81_noteH:'Note on this patient (everyone on the board sees it)', rm81_save:'Save note', rm81_saved:'Note saved',
+  mb81_q:'👉 Without looking at the ER: choose the MOT and the time of injury yourself', mb81_g:'Mechanism', mb81_when:'When did it happen?', mb81_dot:'Date of injury', mb81_tot:'Time of injury', mb81_same:'✓ Same as the ER — confirmed', mb81_diff:'Different from the ER', mb81_er:'ER wrote', mb81_you:'You chose',
+  mb81_keep:'Yours will be kept in the file (the ER\'s stays in the history).', mb81_conf:'🔐 Confirm mine with my password', mb81_done:'✓ Yours is kept (confirmed with your password)', mb81_redo:'Choose again', mb81_hid:'(the ER\'s MOT and time show after you choose)',
+  et81_lock:'🔒 ER thought shows after you write your diagnosis and press Enter.', et81_hid:'(shows after you write yours)',
+  ERR_MOT_AR:'Write what happened in Arabic — a few words are enough (e.g. كان راكب ورا موتوسيكل واتقلب).', mt81_ph:'What happened — in Arabic (required), e.g. كان ماشي في الشارع وعربية خبطته',
+  px81_xr:'X-ray', px81_views:'AP + lateral', px81_ct:'CT', px81_art:'articular',
+  px81_rule:'Required before saving: X-ray of each fracture — AP and lateral (2 pictures). CT as well when the fracture enters the joint (AO type B/C of an end segment).',
+  px81_miss:'{d}: add {w} before saving.', px81_mx:'X-ray photos — AP and lateral ({n} of 2 added)', px81_mct:'CT photos — the fracture is articular (AO {c})', px81_mw:'a photo of the wound (open fracture)', px81_and:' and ',
+  px81_view:'Which view is this X-ray?', px81_AP:'AP', px81_LAT:'Lateral', px81_OBL:'Oblique', px81_OTH:'Other view', px81_have:'added: {v}',
+  px81_col:'This picture has colours — an X-ray is black and white. Is it really an X-ray of this patient?', px81_colY:'Yes — it is the X-ray, upload it', px81_colN:'No — choose another picture',
+  wk81_site:'Show the code of:', wk81_er:'ER (ER residents · nurses)', wk81_uses:'uses the ER code', wk81_this:'This week', wk81_next:'Next week', wk81_none:'not set yet'
+});
+Object.assign(I18N.ar, {
+  pw81_t:'أكّد بكلمة السر بتاعتك', pw81_cpr:'🫀 ودّي المريض ده الإنعاش — تمريض الإنعاش ونواب الطوارئ هيتبلغوا دلوقتي.', pw81_mot:'طريقة / وقت الإصابة اللي اخترتهم مختلفين عن الطوارئ. بتوعك هما اللي هيتحفظوا في الملف.',
+  pw81_ph:'كلمة السر (اللي بتدخل بيها)', pw81_ok:'تأكيد', pw81_no:'إلغاء', ERR_PASS_WRONG:'كلمة السر غلط.', ERR_PASS_LOCK:'غلطت كتير — استنى ١٠ دقايق.', ERR_PASS_NEED:'أكّد بكلمة السر الأول.',
+  rm81_note:'✎ ضيف ملحوظة', rm81_noteH:'ملحوظة على المريض ده (كل اللي على اللوحة يشوفها)', rm81_save:'احفظ الملحوظة', rm81_saved:'اتحفظت الملحوظة',
+  mb81_q:'👉 من غير ما تبص على الطوارئ: اختار طريقة الإصابة ووقتها بنفسك', mb81_g:'طريقة الإصابة', mb81_when:'حصلت إمتى؟', mb81_dot:'تاريخ الإصابة', mb81_tot:'وقت الإصابة', mb81_same:'✓ زي الطوارئ — اتأكد', mb81_diff:'مختلف عن الطوارئ', mb81_er:'الطوارئ كتبت', mb81_you:'إنت اخترت',
+  mb81_keep:'بتوعك هما اللي هيتحفظوا في الملف (بتاع الطوارئ يفضل في السجل).', mb81_conf:'🔐 أكّد بتوعي بكلمة السر', mb81_done:'✓ بتوعك اتحفظوا (اتأكدوا بكلمة السر)', mb81_redo:'اختار تاني', mb81_hid:'(طريقة ووقت الطوارئ يظهروا بعد ما تختار)',
+  et81_lock:'🔒 رأي الطوارئ يظهر بعد ما تكتب تشخيصك وتدوس Enter.', et81_hid:'(يظهر بعد ما تكتب تشخيصك)',
+  ERR_MOT_AR:'اكتب اللي حصل بالعربي — كلمتين كفاية (مثلاً: كان راكب ورا موتوسيكل واتقلب).', mt81_ph:'إيه اللي حصل — بالعربي (إجباري)، مثلاً: كان ماشي في الشارع وعربية خبطته',
+  px81_xr:'أشعة', px81_views:'أمامي + جانبي', px81_ct:'مقطعية', px81_art:'داخل المفصل',
+  px81_rule:'مطلوب قبل الحفظ: أشعة لكل كسر — أمامي وجانبي (صورتين). ومقطعية كمان لو الكسر داخل المفصل (AO نوع B/C في طرف العظمة).',
+  px81_miss:'{d}: ضيف {w} قبل الحفظ.', px81_mx:'صور الأشعة — أمامي وجانبي ({n} من ٢)', px81_mct:'صور المقطعية — الكسر داخل المفصل (AO {c})', px81_mw:'صورة الجرح (كسر مفتوح)', px81_and:' و',
+  px81_view:'الأشعة دي أنهي وضع؟', px81_AP:'أمامي AP', px81_LAT:'جانبي Lateral', px81_OBL:'مائل Oblique', px81_OTH:'وضع تاني', px81_have:'اتضاف: {v}',
+  px81_col:'الصورة دي فيها ألوان — الأشعة أبيض وأسود. هي فعلاً أشعة المريض ده؟', px81_colY:'أيوه — دي الأشعة، ارفعها', px81_colN:'لأ — اختار صورة تانية',
+  wk81_site:'اعرض كود:', wk81_er:'الطوارئ (نواب الطوارئ · التمريض)', wk81_uses:'بيستخدم كود الطوارئ', wk81_this:'الأسبوع ده', wk81_next:'الأسبوع الجاي', wk81_none:'لسه ما اتحددش'
+});
+(function(){ var st = document.createElement('style'); st.textContent =
+  '.rm9 .c .sp81{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.35}.rm9 .c .dx{white-space:normal;overflow:visible}' +
+  '.rm9 .c .nt81{font-size:12.5px;margin-top:5px;background:#FFF8E1;border-radius:8px;padding:4px 8px}.rm9 .c .nt81 .m{white-space:normal}.rm9 .c .nb81{margin-top:6px}' +
+  '.mb81{border:2px solid #F9A825;border-radius:12px;padding:10px;margin:8px 0;background:#FFFBEB}.mb81 .q{font-weight:800;margin-bottom:6px}.mb81 .cmp{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;margin:6px 0}' +
+  '.mb81 .ok{color:#1B5E20;font-weight:800}.mb81 .bad{color:#B71C1C;font-weight:800}.et81{font-size:12.5px;color:var(--mut);margin-top:6px}' +
+  '.wk81s{border:1.5px solid var(--line2);border-radius:12px;padding:10px;margin:0 0 10px}.wk81s select{width:100%;min-height:40px;border-radius:9px;margin:4px 0 8px}.wk81s .c{display:flex;gap:8px;align-items:center;margin:4px 0}.wk81s .c b.mono{font-size:22px;letter-spacing:3px;color:var(--pri)}';
+  document.head.appendChild(st); })();
+
+/* ---------- 🔐 the password box → a ticket for THIS action on THIS patient ---------- */
+function pass81(why, iid, msg){
+  return new Promise(function(res){
+    var done = false, fin = function(tok){ if (done) return; done = true; closeModal(); res(tok || ''); };
+    modal('<h3 style="margin-top:0">🔐 ' + esc(t('pw81_t')) + '</h3><div class="hint" style="margin-bottom:8px">' + esc(msg || t('pw81_' + why)) + '</div>' +
+      '<input type="password" id="pw81" data-enter-keep="1" autocomplete="current-password" placeholder="' + esc(t('pw81_ph')) + '" style="width:100%;min-height:44px">' +
+      '<div id="pw81e" class="hint" style="color:var(--err);font-weight:700;min-height:18px"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" style="flex:1" data-pw81="no">' + esc(t('pw81_no')) + '</button><button class="btn" style="flex:1" data-pw81="ok">' + esc(t('pw81_ok')) + '</button></div>');
+    var inp = document.getElementById('pw81'); setTimeout(function(){ try { inp.focus(); } catch (e) {} }, 60);
+    var go = function(){
+      var v = inp.value; if (!v) return; var b = document.querySelector('[data-pw81="ok"]'); if (b) b.disabled = true;
+      api('apiCheckPass', A(), v, why + '|' + iid).then(function(r){
+        if (b) b.disabled = false;
+        if (r && r.ok) return fin(r.tok);
+        var e = document.getElementById('pw81e'); if (e) e.textContent = t((r && r.code) || 'ERR_PASS_WRONG'); inp.value = ''; inp.focus();
+      }).catch(function(){ if (b) b.disabled = false; var e = document.getElementById('pw81e'); if (e) e.textContent = t('net_slow'); });
+    };
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    document.querySelector('[data-pw81="ok"]').onclick = go;
+    document.querySelector('[data-pw81="no"]').onclick = function(){ fin(''); };
+  });
+}
+
+/* ---------- 🚪 Rooms: ✎ Add a note ---------- */
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-rmnt]'); if (!b) return;
+  e.preventDefault(); var id = b.getAttribute('data-rmnt'), box = b.parentNode;
+  if (box.querySelector('textarea')) return;
+  box.innerHTML = '<div class="hint" style="margin:0 0 4px">' + esc(t('rm81_noteH')) + '</div><textarea rows="2" dir="auto" data-rmnt81="' + esc(id) + '" style="width:100%;border-radius:9px;border:1.5px solid var(--line2);padding:6px 8px"></textarea>' +
+    '<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:4px"><button class="chip" data-rmntx="1">' + esc(t('pw81_no')) + '</button><button class="btn sm" data-rmnts="' + esc(id) + '">' + esc(t('rm81_save')) + '</button></div>';
+  box.querySelector('textarea').focus();
+});
+document.addEventListener('click', function(e){
+  var x = e.target.closest && e.target.closest('[data-rmntx]'); if (x) { e.preventDefault(); rmDraw(); return; }
+  var b = e.target.closest && e.target.closest('[data-rmnts]'); if (!b) return;
+  e.preventDefault(); var id = b.getAttribute('data-rmnts'), ta = document.querySelector('[data-rmnt81="' + id + '"]'), v = ta ? ta.value.trim() : '';
+  if (v.length < 2) { if (ta) ta.focus(); return; }
+  b.disabled = true;
+  api('apiRoundNote', A(), id, v).then(function(r){
+    if (!r || !r.ok) { b.disabled = false; toast(t(r && r.code) || 'ERR', 'err'); return; }
+    var p = RM9.r && RM9.r.list.filter(function(y){ return y.id === id; })[0];
+    if (p) { p.nt = (p.nt || []).concat([{ t: v, n: (S.auth && S.auth.name) || '', s: '', at: Date.now() }]).slice(-2); }
+    toast(t('rm81_saved'), 'ok', 1400); rmDraw();
+  }).catch(function(){ b.disabled = false; });
+});
+
+/* =====================================================================================
+   8) 🚑 blind MOT / time of injury (the specialty page, "From the ER")
+   ===================================================================================== */
+function mb81Er(){ var g = S.DXG || {}; return { mot: String(g.mot || ''), dot: String(g.dot || ''), tot: String(g.tot || '') }; }
+function mb81Ms(d, tm){ if (!d) return NaN; var p = String(d).split('-'), h = String(tm || '00:00').split(':'); return new Date(+p[0], +p[1] - 1, +p[2], +h[0] || 0, +h[1] || 0).getTime(); }
+/** same = same MOT and within 2 hours (date only from the ER → same day) */
+function mb81Same(b){
+  var e = mb81Er(); if (!b.mot || !b.dot) return null;
+  if (b.mot !== e.mot) return false;
+  if (!e.dot) return true;
+  if (!e.tot || !b.tot) return b.dot === e.dot;
+  return Math.abs(mb81Ms(b.dot, b.tot) - mb81Ms(e.dot, e.tot)) <= 2 * 3600000;
+}
+function mb81Html(){
+  var b = DX.mb81 = DX.mb81 || {}, e = mb81Er(), G = typeof motGroups === 'function' ? motGroups() : [], lab = function(c){ var m = motRow(c); return m ? (m.x1 || '') + ' ' + lkLabel(m) : c; };
+  var h = '<div class="mb81"><div class="q">' + esc(t('mb81_q')) + '</div>';
+  if (!b.mot) {
+    h += '<div class="hint" style="margin:0 0 4px">' + esc(t('mb81_g')) + '</div><div class="mot8g">' + G.map(function(q){ return '<button type="button" class="tile' + (b.g === q[0] ? ' on' : (b.g ? ' dim' : '')) + '" data-mb81g="' + q[0] + '"><span class="e">' + q[1] + '</span><b style="font-size:13px">' + esc(t('mg_' + q[0])) + '</b></button>'; }).join('') + '</div>';
+    var cg = G.filter(function(q){ return q[0] === b.g; })[0];
+    if (cg) h += '<div class="mot8sub"><div class="tiles">' + cg[2].map(function(cd){ var mm = motRow(cd) || { code: cd }; return '<button type="button" class="tile" data-mb81m="' + esc(cd) + '"><span class="e">' + esc(mm.x1 || '•') + '</span><b>' + esc(cd) + '</b><small>' + esc(lkLabel(mm) || cd) + '</small></button>'; }).join('') + '</div></div>';
+  } else h += '<button type="button" class="mot8sel" data-mb81m=""><span class="e">' + esc((motRow(b.mot) || {}).x1 || '•') + '</span><span><b>' + esc(lab(b.mot)) + '</b></span><span class="ch">' + esc(t('mg_change')) + '</span></button>';
+  /* the time — the same quick choices as the ER registration (now · 15 min … 24 h · days ago · exact date) */
+  var Q = [[0,'now'],[15,'m'],[30,'m'],[60,'h'],[120,'h'],[240,'h'],[360,'h'],[720,'h'],[1440,'h']];
+  h += '<div class="hint" style="margin:10px 0 4px">' + esc(t('mb81_when')) + '</div><div class="chips" data-mb81q="1">' + Q.map(function(o){
+      var lbl = o[0] === 0 ? t('now') : o[1] === 'm' ? t('minAgo', { n: o[0] }) : t('hAgo', { n: o[0] / 60 });
+      return '<button type="button" class="chip' + (String(b.ago) === String(o[0]) ? ' on' : '') + '" data-mb81ago="' + o[0] + '" style="min-height:36px;padding:6px 12px;font-size:13px">' + esc(lbl) + '</button>'; }).join('') +
+    '<span class="qt-days"><input data-mb81days="1" type="number" inputmode="numeric" min="1" max="90" placeholder="…" value="' + esc(b.days || '') + '"><span>' + esc(t('daysAgo')) + '</span></span></div>' +
+    '<div class="g2" style="margin-top:8px"><div><label class="l">' + esc(t('mb81_dot')) + '</label><input type="date" data-mb81d="dot" value="' + esc(b.dot || '') + '"></div><div><label class="l">' + esc(t('mb81_tot')) + '</label><input type="time" data-mb81d="tot" value="' + esc(b.tot || '') + '"></div></div>';
+  var same = mb81Same(b);
+  if (same === true) h += '<div class="ok" style="margin-top:8px">' + esc(t('mb81_same')) + '</div>';
+  else if (same === false) {
+    h += '<div class="bad" style="margin-top:8px">⚠ ' + esc(t('mb81_diff')) + '</div><div class="cmp"><span>' + esc(t('mb81_er')) + ':</span><b>' + esc(lab(e.mot) + ' · ' + e.dot + ' ' + e.tot) + '</b><span>' + esc(t('mb81_you')) + ':</span><b>' + esc(lab(b.mot) + ' · ' + b.dot + ' ' + (b.tot || '')) + '</b></div>' +
+      '<div class="hint" style="margin:0 0 6px">' + esc(t('mb81_keep')) + '</div>' +
+      (DX.mvTok ? '<div class="ok">' + esc(t('mb81_done')) + '</div>' : '<button type="button" class="btn sm" data-mb81p="1">' + esc(t('mb81_conf')) + '</button>');
+  } else h += '<div class="hint" style="margin-top:6px">' + esc(t('mb81_hid')) + '</div>';
+  return h + '</div>';
+}
+/** apply the answer to DX: same → motOk · different + password → his values are saved */
+function mb81Apply(){
+  var b = DX.mb81 || {}, same = mb81Same(b);
+  if (same === true) { DX.motOk = true; DX.erOk = true; DX.motNew = ''; DX.dotNew = ''; DX.totNew = ''; DX.mvTok = ''; }
+  else if (same === false && DX.mvTok) { DX.motOk = false; DX.erOk = true; DX.motNew = b.mot !== mb81Er().mot ? b.mot : ''; DX.dotNew = b.dot; DX.totNew = b.tot || ''; }
+  else { DX.erOk = false; DX.motOk = false; DX.motNew = ''; DX.dotNew = ''; DX.totNew = ''; }
+}
+if (typeof xbErHtml === 'function') { var _v81Er = xbErHtml; xbErHtml = function(){
+  if (!DX || DX.spec !== 'ORT' && DX.spec == null) return _v81Er.apply(this, arguments);
+  var h = _v81Er.apply(this, arguments);
+  try {
+    var done = mb81Same(DX.mb81 || {}) === true || (mb81Same(DX.mb81 || {}) === false && DX.mvTok);
+    if (!done) h = h.replace(/<li><b>[^<]*<\/b> <span class="[^"]*" dir="auto">[^<]*<\/span><\/li>/g, function(li){ return (li.indexOf('>' + t('er_mot') + '<') >= 0 || li.indexOf('>' + t('er_dot') + '<') >= 0) ? '' : li; });
+    if (!DX.et81) h = h.replace(/<li><b>[^<]*<\/b> <span class="[^"]*" dir="auto">[^<]*<\/span><\/li>/g, function(li){ return li.indexOf('>' + t('er_dx') + '<') >= 0 ? '<li><b>' + esc(t('er_dx')) + '</b> <span class="hint">' + esc(t('et81_hid')) + '</span></li>' : li; });
+    /* the old "Correct / Change" (and its MOT picker) → the blind choice */
+    h = h.replace(/<div class="erq8">[\s\S]*?<\/div><\/div>/, '').replace(/<label class="l req">[^<]*<\/label><div class="seg" data-dxk="motOk"[\s\S]*?<\/div>/, '');
+    h = h.replace(/<div class="mot8g">[\s\S]*?<div class="chips" style="margin-top:6px">[\s\S]*?<\/div>/, '').replace(/<button type="button" class="mot8sel" data-amch="1"[\s\S]*?<\/button><div class="g2"[\s\S]*?<div class="chips" style="margin-top:6px">[\s\S]*?<\/div>/, '');
+    h = h.split('<label class="l req">' + esc(t('dx_mot')) + '</label>').join('').split('<div class="hint" style="margin-top:8px">' + esc(t('xb_motPick')) + '</div>').join('');   /* the old heading + hint */
+    var at = h.indexOf('<label class="l'); var ins = mb81Html();
+    h = at > 0 ? h.slice(0, at) + ins + h.slice(at) : h.replace('</details>', ins + '</details>');
+    if (!done) h = h.replace('<details class="as-er"', '<details class="as-er" open').replace('<details class="as-er" open open', '<details class="as-er" open');
+  } catch (e) { console.warn('mb81: ' + e); }
+  return h; }; }
+document.addEventListener('click', function(e){
+  if (typeof DX === 'undefined' || !DX) return;
+  var g = e.target.closest && e.target.closest('[data-mb81g]'), m = e.target.closest && e.target.closest('[data-mb81m]'), p = e.target.closest && e.target.closest('[data-mb81p]');
+  if (!g && !m && !p) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var b = DX.mb81 = DX.mb81 || {};
+  if (g) { var gk = g.getAttribute('data-mb81g'), grp = motGroups().filter(function(x){ return x[0] === gk; })[0]; b.g = b.g === gk ? '' : gk; if (grp && grp[2].length === 1) b.mot = grp[2][0]; }
+  if (m) { b.mot = m.getAttribute('data-mb81m'); if (!b.mot) b.g = ''; DX.mvTok = ''; }
+  if (p) { return pass81('mot', S.P.InternalID).then(function(tok){ if (!tok) return; DX.mvTok = tok; mb81Apply(); asDraw(); try { saveDxDraft && saveDxDraft(); } catch (x) {} }); }
+  mb81Apply(); asDraw();
+  setTimeout(function(){ var nx = document.querySelector('.mb81 .mot8sub') || (b.mot && !b.dot ? document.querySelector('[data-mb81d="dot"]') : null); if (nx) ask81(nx); }, 40);
+}, true);
+document.addEventListener('change', function(e){
+  if (typeof DX === 'undefined' || !DX) return;
+  var el = e.target.closest && e.target.closest('[data-mb81d]'), dy = e.target.closest && e.target.closest('[data-mb81days]');
+  var b = DX.mb81 = DX.mb81 || {};
+  if (el) { b[el.getAttribute('data-mb81d')] = el.value; b.ago = ''; b.days = ''; }
+  else if (dy) { var n = +dy.value; if (!(n >= 1 && n <= 90)) return; mb81At(b, n * 1440); b.ago = ''; b.days = String(n); }
+  else return;
+  DX.mvTok = ''; mb81Apply(); asDraw();
+}, true);
+/** "2 h ago" → the date and the time */
+function mb81At(b, mins){ var d = new Date(Date.now() - mins * 60000), p = function(n){ return ('0' + n).slice(-2); }; b.dot = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); b.tot = p(d.getHours()) + ':' + p(d.getMinutes()); }
+document.addEventListener('click', function(e){
+  var q = e.target.closest && e.target.closest('[data-mb81ago]'); if (!q || typeof DX === 'undefined' || !DX) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var b = DX.mb81 = DX.mb81 || {}, m = +q.getAttribute('data-mb81ago'); mb81At(b, m); b.ago = String(m); b.days = '';
+  DX.mvTok = ''; mb81Apply(); asDraw();
+}, true);
+/* the step is done only when answered: same, or different + password */
+if (typeof xbSteps === 'function') { var _v81Steps = xbSteps; xbSteps = function(){
+  var st = _v81Steps.apply(this, arguments);
+  try { if (DX) { var s = mb81Same(DX.mb81 || {}), ok = s === true || (s === false && !!DX.mvTok); st = st.map(function(x){ return x[0] === 'er' ? ['er', x[1] && ok] : x; }); } } catch (e) {}
+  return st; }; }
+/* the password ticket goes with the save (it is not kept in the draft beyond 12 h on the server) */
+if (typeof api === 'function') { var _v81Api = api; api = function(fn){
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (fn === 'apiDxSave' && args[2] && typeof args[2] === 'object' && typeof DX !== 'undefined' && DX) { args[2].v81 = true; args[2].mvTok = DX.mvTok || ''; }
+  return _v81Api.apply(this, [fn].concat(args)); }; }
+
+/* =====================================================================================
+   9) ER thought only after HE writes his diagnosis and presses Enter
+   ===================================================================================== */
+if (typeof asDraw === 'function') { var _v81AsDraw = asDraw; asDraw = function(){
+  var r = _v81AsDraw.apply(this, arguments);
+  try {
+    if (DX && !DX.et81) $$('#asCard .ert8').forEach(function(u){ var hint = u.parentNode; hint.innerHTML = '<div class="et81">' + esc(t('et81_lock')) + '</div>'; });
+    if (DX && !DX.et81) { var ub = $('#asCard [data-as="useEr"]'); if (ub && ub.parentNode) ub.parentNode.innerHTML = '<div class="et81">' + esc(t('et81_lock')) + '</div>'; }
+  } catch (e) {}
+  return r; }; }
+document.addEventListener('keydown', function(e){
+  if (e.key !== 'Enter' || typeof DX === 'undefined' || !DX || DX.et81) return;
+  var ta = e.target; if (!ta || ta.id !== 'asProv' || String(ta.value || '').trim().length < 3) return;
+  DX.prov = ta.value; DX.et81 = true; setTimeout(function(){ asDraw(); var a = document.querySelector('#asCard .ert8'); if (a) ask81(a.parentNode); }, 30);
+});
+
+/* =====================================================================================
+   10) ER registration: "what happened" — in Arabic, required
+   ===================================================================================== */
+(function(){ var i = document.querySelector('[data-k="motText"]'); if (i) { i.setAttribute('dir', 'auto'); } })();
+Object.assign(I18N.en, { motDetailsPh: I18N.en.mt81_ph, motDetails: 'What happened — in Arabic *' });
+Object.assign(I18N.ar, { motDetailsPh: I18N.ar.mt81_ph, motDetails: 'إيه اللي حصل — بالعربي *' });
+if (typeof validate === 'function') { var _v81Val = validate; validate = function(){
+  var E = _v81Val.apply(this, arguments);
+  try { if (F.mot && !/[؀-ۿ]{2,}/.test(String(F.motText || '')) && !E.some(function(x){ return x.code === 'ERR_MOT_AR'; })) E.push({ f: 'motText', code: 'ERR_MOT_AR' }); } catch (e) {}
+  return E; }; }
+
+/* =====================================================================================
+   11) 🦴 pictures per diagnosis: X-ray AP + lateral · CT if articular · is it an X-ray?
+   ===================================================================================== */
+/** AO: an end segment (1 or 3) type B/C enters the joint — but 11 & 31 only type C; 44 (malleoli) and shafts (2) never */
+function ao81Art(code){
+  var m = String(code || '').toUpperCase().replace(/\s+/g, '').match(/^(\d{1,2})([RUFT]?)(\d)([ABC])/); if (!m) return false;
+  var bone = m[1] + m[2], seg = m[3], ty = m[4], key = m[1].length === 2 ? m[1] : bone + seg;
+  if (m[1].length === 2) { seg = m[1][1]; bone = m[1][0] + m[2]; key = m[1]; }
+  if (seg === '2') return false;
+  if (key === '44' || (bone + seg) === '44') return false;
+  if (key === '11' || key === '31' || (bone + seg) === '11' || (bone + seg) === '31') return ty === 'C';
+  return (seg === '1' || seg === '3') && (ty === 'B' || ty === 'C');
+}
+function px81ArtCode(l){ var L = (l.aoList || (l.ao ? String(l.ao).split(/,\s*/) : [])).concat(l.aoW ? [String(l.aoW)] : []); for (var i = 0; i < L.length; i++) if (ao81Art(L[i])) return String(L[i]).toUpperCase(); return ''; }
+/** what is still missing for this diagnosis: [] = nothing */
+function px81Miss(l, i){
+  if (!xdBone(l)) return [];
+  var out = [], nx = xbUpN(l, i, 'xray'), art = px81ArtCode(l);
+  if (nx < 2) out.push(t('px81_mx', { n: nx }));
+  if (art && l.ct !== 'Requested' && l.ct !== 'NotNeeded' && xbUpN(l, i, 'ct') < 1) out.push(t('px81_mct', { c: art }));
+  if (l.open === 'Open' && xbUpN(l, i, 'clinical') < 1) out.push(t('px81_mw'));
+  return out;
+}
+if (typeof xdFields === 'function') { var _v81Fields = xdFields; xdFields = function(l){
+  var F2 = _v81Fields.apply(this, arguments);
+  try { var i = DX.lines.indexOf(l); return F2.map(function(f){ return f[0] === 'pics' ? ['pics', !px81Miss(l, i).length, true] : f; }); } catch (e) { return F2; }
+}; }
+if (typeof xdPics === 'function') { var _v81Pics = xdPics; xdPics = function(l, i){
+  var h = _v81Pics.apply(this, arguments);
+  try {
+    var nx = xbUpN(l, i, 'xray'), art = px81ArtCode(l), rule = /^(save|now)$/.test(xdRule()) && xdBone(l), v = (S.xv81 || {})[xbUpKey(l, i)] || [];
+    h = h.replace(/(<button type="button" class=")([^"]*)(" data-xlup="\d+\|xray">)[^<]*(<span class="k">)[^<]*(<\/span><\/button>)/, function(m, a, cls, b, c, d){
+      return a + (rule && nx < 2 ? 'must need' : '') + b + '🦴 ' + esc(t('px81_xr')) + ' <small style="font-weight:600">' + esc(t('px81_views')) + '</small>' + c + (nx ? '✓ ' + nx + '/2' : '＋ 0/2') + d; });
+    if (art) h = h.replace(/(<button type="button" class=")([^"]*)(" data-xlup="\d+\|ct">)([^<]*)/, function(m, a, cls, b, lab){ return a + (rule && xbUpN(l, i, 'ct') < 1 && l.ct !== 'Requested' && l.ct !== 'NotNeeded' ? 'must need' : cls) + b + lab + ' <small style="color:var(--err);font-weight:700">(' + esc(t('px81_art')) + ')</small>'; });
+    if (v.length) h += '<div class="hint" style="margin:2px 0 0">' + esc(t('px81_have', { v: v.join(' · ') })) + '</div>';
+  } catch (e) {}
+  return h; }; }
+I18N.en.xd_picsSave = I18N.en.px81_rule; I18N.ar.xd_picsSave = I18N.ar.px81_rule; I18N.en.xd_picsNow = I18N.en.px81_rule; I18N.ar.xd_picsNow = I18N.ar.px81_rule;
+I18N.en.ERR_UP_XRAY = 'Add the X-ray photos of each fracture — AP and lateral.'; I18N.ar.ERR_UP_XRAY = 'ضيف صور أشعة كل كسر — أمامي وجانبي.';
+I18N.en.ERR_UP_CT = I18N.en.ERR_UP_XRAY; I18N.ar.ERR_UP_CT = I18N.ar.ERR_UP_XRAY;
+/* saving: say exactly what is missing, per diagnosis */
+if (typeof dxSave === 'function') { var _v81Save = dxSave; dxSave = function(){
+  try {
+    if (DX && DX.spec === 'ORT' && /^(save|now)$/.test(xdRule()) && /^(Admit|Conservative)$/.test(DX.decision || '')) {
+      for (var i = 0; i < DX.lines.length; i++) { var l = DX.lines[i], miss = px81Miss(l, i);
+        if (miss.length) {
+          var msg = t('px81_miss', { d: 'D' + (i + 1) + ' · ' + xbSum(l), w: miss.join(t('px81_and')) });
+          DX.tried = true; DX.open = 'dx'; DX.lopen = {}; DX.lopen[i] = true; l._ed = 'pics'; asDraw();
+          var e2 = $('#mErr'); if (e2) { e2.textContent = msg; e2.classList.remove('hide'); }
+          toast(msg, 'err', 7000); try { xcGo('dx'); } catch (x) {}
+          setTimeout(function(){ var b = document.querySelector('#asCard .dl-up .need'); if (b) ask81(b.parentNode); }, 120);
+          return;
+        } }
+    }
+  } catch (e) { console.warn('px81: ' + e); }
+  return _v81Save.apply(this, arguments);
+}; }
+/* the X-ray view + "is it really an X-ray?" (an X-ray / CT / MRI is grey; a normal photo has colours) */
+function px81Colour(img){
+  try {
+    var c = document.createElement('canvas'), n = 64; c.width = n; c.height = n; var g = c.getContext('2d'); g.drawImage(img, 0, 0, n, n);
+    var d = g.getImageData(0, 0, n, n).data, col = 0, tot = 0;
+    for (var k = 0; k < d.length; k += 4) { var mx = Math.max(d[k], d[k + 1], d[k + 2]), mn = Math.min(d[k], d[k + 1], d[k + 2]); tot++; if (mx - mn > 42 && mx > 40) col++; }
+    return col / tot;
+  } catch (e) { return 0; }
+}
+function px81Ask(title, opts){
+  return new Promise(function(res){
+    modal('<h3 style="margin-top:0">' + esc(title) + '</h3><div style="display:grid;gap:8px">' + opts.map(function(o){ return '<button class="btn ' + (o[2] || '') + '" data-px81a="' + esc(o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>');
+    $$('[data-px81a]').forEach(function(b){ b.onclick = function(){ closeModal(); res(b.getAttribute('data-px81a')); }; });
+  });
+}
+if (typeof asUpload === 'function') { var _v81Up = asUpload; asUpload = function(kind, caption, dxId, countKey){
+  if (!countKey || !/^(xray|ct|mri)$/.test(kind) || !S.P) return _v81Up.apply(this, arguments);
+  var lineKey = String(countKey).replace(/\|[a-z]+$/, '');
+  var pickView = kind === 'xray' ? px81Ask(t('px81_view'), [['AP', t('px81_AP')], ['Lateral', t('px81_LAT')], ['Oblique', t('px81_OBL')], ['Other view', t('px81_OTH')], ['', t('pw81_no'), 'ghost']]) : Promise.resolve('-');
+  pickView.then(function(view){
+    if (!view) return;
+    var pick = function(){
+      pickFile().then(function(img){
+        if (!img) return;
+        var send = function(){
+          var ps = typeof photoSize === 'function' ? photoSize(kind) : [2400, 0.9], r = { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight }, cap = caption + (view && view !== '-' ? ' · ' + view : '');
+          upqPush({ id: S.P.InternalID, kind: kind, caption: cap, dx: dxId || '', data: cropToJpeg(img, r, ps[0], ps[1]), thumb: cropToJpeg(img, r, 160, 0.7), short: cap, st: 'wait' });
+          S.asUpL = S.asUpL || {}; S.asUpL[countKey] = (S.asUpL[countKey] || 0) + 1;
+          if (view && view !== '-') { S.xv81 = S.xv81 || {}; (S.xv81[lineKey] = S.xv81[lineKey] || []).push(view); }
+          toast(t('xa_upQ'), 'ok'); asDraw();
+        };
+        if (px81Colour(img) > 0.12) px81Ask(t('px81_col'), [['y', t('px81_colY'), 'ghost'], ['n', t('px81_colN')]]).then(function(a){ if (a === 'y') { caption += ' · ⚠ colour'; send(); } else if (a === 'n') pick(); });
+        else send();
+      });
+    };
+    pick();
+  });
+}; }
+
+/* =====================================================================================
+   12) 🔐 weekly codes: choose a site → its code (this week + next week)
+   ===================================================================================== */
+if (typeof renderAdmin === 'function') { var _v81RA2 = renderAdmin; renderAdmin = function(){
+  var r = _v81RA2.apply(this, arguments);
+  try {
+    var d = S.adm, wc = document.getElementById('admWeek'); if (!d || !d.week || !wc || wc.querySelector('.wk81s')) return r;
+    var specs = d.week.specs || [], cur = S.wk81site || '';
+    var h = '<div class="wk81s"><label class="l" style="margin:0">' + esc(t('wk81_site')) + '</label><select data-wk81site="1"><option value="">' + esc(t('wk81_er')) + '</option>' +
+      specs.map(function(sp){ return '<option value="' + esc(sp) + '"' + (sp === cur ? ' selected' : '') + '>' + esc(spFull81(sp)) + '</option>'; }).join('') + '</select>';
+    [['now', 'wk81_this'], ['next', 'wk81_next']].forEach(function(w){
+      var wk = d.week[w[0]] || { codes: [] }, own = cur ? wk.codes.filter(function(c){ return c.spec === cur; })[0] : null, er = wk.codes.filter(function(c){ return !c.spec; })[0], c = own || er;
+      h += '<div class="c"><span style="min-width:92px" class="hint">' + esc(t(w[1])) + '</span>' + (c ? '<b class="mono">' + esc(c.code) + '</b><button class="mini" data-copy="' + esc(c.code) + '">⧉</button>' + (cur && !own ? '<small class="hint">' + esc(t('wk81_uses')) + '</small>' : '') : '<span class="hint">' + esc(t('wk81_none')) + '</span>') + '</div>';
+    });
+    h += '</div>';
+    var tg = wc.querySelector('[data-wk81]'); tg = tg ? tg.closest('label') : null;
+    if (tg) tg.insertAdjacentHTML('afterend', h); else { var sh = wc.querySelector('.sh'); if (sh) sh.insertAdjacentHTML('afterend', h); else wc.insertAdjacentHTML('afterbegin', h); }
+  } catch (e) { console.warn('wk81s: ' + e); }
+  return r; }; }
+document.addEventListener('change', function(e){ var s = e.target.closest && e.target.closest('[data-wk81site]'); if (!s) return; S.wk81site = s.value; renderAdmin(); });
+Object.assign(I18N.en, { ERR_TG_OFF:'Telegram is switched off (Admin → Settings → Telegram).', ERR_TG_SEND:'Telegram did not take it — try again in a minute; if it repeats, tell the owner.' });
+Object.assign(I18N.ar, { ERR_TG_OFF:'تليجرام مقفول (الإدارة ← الإعدادات ← تليجرام).', ERR_TG_SEND:'تليجرام ما استلمش — جرّب تاني بعد دقيقة؛ لو اتكرر قول للمالك.' });
+/* 13) "Get ready" → a name that says what it does */
+Object.assign(I18N.en, { gr_btn:'📥 Offline rounding', gr_t:'📥 Download for rounding without internet' });
+Object.assign(I18N.ar, { gr_btn:'📥 مرور من غير نت', gr_t:'📥 نزّل للمرور من غير نت' });
+
+/* =====================================================================================
+   14) ONE card for a patient, everywhere (the Bedside Rounding floor card):
+       status on top · name · age · sex · the room box (top corner) · specialties · the injury · the whole diagnosis · notes
+       Rooms board: the room box + "Not here? tap to choose the right room" → the room buttons (hidden until then)
+   ===================================================================================== */
+Object.assign(I18N.en, { pc81_chg:'📍 Not here? Tap to choose the right room', pc81_close:'Close ▴', pc81_pick:'Choose the room', pc81_now:'Now' });
+Object.assign(I18N.ar, { pc81_chg:'📍 مش هنا؟ دوس واختار الغرفة الصح', pc81_close:'اقفل ▴', pc81_pick:'اختار الغرفة', pc81_now:'دلوقتي' });
+(function(){ var st = document.createElement('style'); st.textContent =
+  '.pc81{position:relative;background:var(--surface,#fff);border:1px solid var(--line2);border-inline-start:6px solid var(--c,#607D8B);border-radius:16px;padding:11px 13px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:default}' +
+  '.rm9 .c.pc81{padding:11px 13px;border-radius:16px;border-inline-start-width:6px}' +
+  '.pc81 .tp{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px}.pc81 .pl{font-size:11.5px;font-weight:800;letter-spacing:.3px;padding:2px 9px;border-radius:999px;background:var(--c);color:#fff}' +
+  '.pc81 .pl.soft{background:#EEF2F6;color:#37474F}' +
+  '.pc81 .tp{align-items:center}.pc81 .spx{font-size:12.5px;color:var(--mut);font-weight:600}.pc81 .dx u{text-underline-offset:3px}.pc81 .ar81{color:var(--mut);font-weight:700}.pc81 .dc81{font-weight:700;color:#9A4D00}.pc81 .d0{color:var(--mut)}.pc81 .hd{display:flex;gap:10px;align-items:flex-start}.pc81 .nm{flex:1;min-width:0;cursor:pointer}.pc81 .nm b{font-size:17px;display:block;line-height:1.3}.pc81 .as{font-size:13px;color:var(--mut);margin-top:1px}' +
+  '.pc81 .bx{border:1px solid var(--line2);border-radius:10px;padding:3px 9px;font-size:12.5px;text-align:center;white-space:nowrap;background:var(--bg2,#FAFBFC);min-width:66px;line-height:1.45}.pc81 .bx small{display:block;color:var(--mut);font-size:11.5px}' +
+  '.pc81 button.bx{cursor:pointer;font-weight:700;color:inherit}.pc81 .bx.none{border-style:dashed;color:var(--mut)}' +
+  '.pc81 .sp{font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.35}.pc81 .tr{font-size:13px;color:#791F1F;margin-top:4px}.pc81 .dx{font-size:15px;margin-top:5px;line-height:1.4;white-space:normal}' +
+  '.pc81 .wy81{font-size:13px;font-weight:800;margin-top:5px;background:none;border:0;padding:0}.pc81 .ln{font-size:12.5px;margin-top:5px;color:var(--mut)}.pc81 .ln.ok{color:#1B5E20}.pc81 .ln.bad{color:#B71C1C;font-weight:700}' +
+  '.pc81 .ft{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:9px}.pc81 .chg{font-size:13px;color:var(--pri,#0E7C86);font-weight:700;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}' +
+  '.pc81 .chg.bad81{color:#B71C1C}.rs81r{display:flex;gap:8px;align-items:stretch;margin:0 0 10px}.rs81r.two>button{flex:1}.rs81 button{min-height:42px;border-radius:11px;border:1.5px solid var(--line2);background:var(--surface,#fff);font-weight:800;font-size:14px;cursor:pointer}.rs81 button.on{background:#1E88E5;border-color:#1E88E5;color:#fff}.rs81 .rs81big{padding:0 12px;min-width:92px}.rs81 .cpr{color:#B71C1C}.rs81 .rs81b{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rs81 .rs81b button{min-height:38px;font-size:14px}.rs81 .rs81h{display:flex}.pc81 .ch81{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line2)}.pc81 .ch81[hidden]{display:none}';
+  document.head.appendChild(st); })();
+/* the status as on the floors (for the main specialty — or MY specialty) */
+Object.assign(I18N.en, { st81_new:'🆕 New', st81_seen:'👀 Seen', st81_pre:'Pre', st81_list:'📋 List', st81_post:'Post', st81_done:'✓ Done', st81_no:'Not ours',
+  st81_dPre:'Admit', st81_dList:'on the OR list', st81_dNo:'not ours', st81_dSeen:'seen — no decision yet', st81_op:'Operated' });
+Object.assign(I18N.ar, { st81_new:'🆕 جديد', st81_seen:'👀 اتشاف', st81_pre:'قبل العملية', st81_list:'📋 على القايمة', st81_post:'بعد العملية', st81_done:'✓ اتعمل', st81_no:'مش بتاعنا',
+  st81_dPre:'دخول', st81_dList:'على قايمة العمليات', st81_dNo:'مش بتاعنا', st81_dSeen:'اتشاف — لسه مفيش قرار', st81_op:'اتعملت العملية' });
+var ST81_COL = { new:['#E3F2FD','#0D47A1'], seen:['#E0F2F1','#00695C'], pre:['#FFF3E0','#9A4D00'], list:['#EDE7F6','#4527A0'], post:['#E8F5E9','#1B5E20'], done:['#E8F5E9','#1B5E20'], no:['#ECEFF1','#455A64'] };
+function st81Chip(st){ var c = ST81_COL[st.k] || ST81_COL.new; return '<span class="pl" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(t('st81_' + (st.k || 'new'))) + '</span>'; }
+/** before the decision: the diagnosis BOLD + underlined → the decision · after (operated / slab / treatment): the diagnosis plain → what was done BOLD + underlined */
+function st81Dx(x, st){
+  var dx = (st && st.dx) || x.dx || x.cc || '—', A = ' <span class="ar81">' + (S.lang === 'ar' ? '←' : '→') + '</span> ';
+  if (st && (st.k === 'post' || st.k === 'done')) { var w = st.what === 'Operated' ? t('st81_op') : (st.what || t('st81_' + st.k)); return '<bdi class="d0">' + esc(dx) + '</bdi>' + A + '<b><u><bdi>' + esc(w) + '</bdi></u></b>'; }
+  var dec = !st ? '' : st.k === 'pre' ? t('st81_dPre') : st.k === 'list' ? t('st81_dList') + (st.dop ? ' ' + st.dop : '') : st.k === 'no' ? t('st81_dNo') : st.k === 'seen' ? t('st81_dSeen') : '';
+  return '<b><u><bdi>' + esc(dx) + '</bdi></u></b>' + (dec ? A + '<span class="dc81">' + esc(dec) + '</span>' : '');
+}
+/** Home: the state of the main specialty (or of MY specialty) → the same status */
+function st81Home(x){
+  var my = hnIsSpec() ? String((S.auth && S.auth.spec) || '').toUpperCase() : '', main = String(x.mains || x.specs || '').split(',')[0];
+  var e = (x.state || []).filter(function(s){ return String(s.s).toUpperCase() === (my || main); })[0]; if (!e) return null;
+  return { sp: e.s, k: e.k || (e.seen ? 'seen' : 'new'), dx: e.dx || '', what: e.w || '', dop: e.dop || '' };
+}
+function pc81Stat(cat){ return cat && (store('rmStable') === '1' || !/^stable$/i.test(String(cat).trim())); }
+/** the card. x: {id,name,cat,age,sex,unit,specs,tm,mot,dot,dx,room,at,nt} · o: {open:'data-attr to open', box:html, why:html, body:html, foot:html} */
+function pc81(x, o){
+  o = o || {}; var col = rmCol(x.cat || x.phys || ''), cat = x.cat || x.phys || '', st = o.st || x.st || null;
+  var room = String(x.spot === 'CPR' ? 'CPR' : (x.room || '')), tr = (x.mot || x.dot) ? rmTrauma(typeof x.dot === 'number' ? x : { mot: x.mot, motd: x.motd }) : '';
+  var box = o.box != null ? o.box : '<span class="bx' + (room ? '' : ' none') + '">' + esc(room ? rmRoomL(room) : t('rm_none')) + (x.at ? '<small dir="ltr">🚑 ' + esc(rmAgo(x.at)) + '</small>' : '') + '</span>';
+  return '<div class="c pc81" style="--c:' + col + ';border-inline-start-color:' + col + '"' + (o.attr || '') + '>' +
+    '<div class="tp">' + (pc81Stat(cat) ? '<span class="pl">' + esc(catT(cat)) + '</span>' : '') + (st ? st81Chip(st) : '') +
+      (x.specs || (x.tm || []).length ? '<span class="spx">' + esc(specsFull81(x.specs, x.tm)) + '</span>' : '') + (o.pills || '') + '</div>' +
+    '<div class="hd"><div class="nm"' + (o.open || '') + '><b><bdi>' + esc(x.name || x.id || '') + '</bdi></b>' + (ageSex81(x.age, x.sex, x.unit) ? '<div class="as">' + esc(ageSex81(x.age, x.sex, x.unit)) + '</div>' : '') + '</div>' + box + '</div>' +
+    (tr ? '<div class="tr">🩹 <bdi>' + esc(tr) + '</bdi></div>' : '') +
+    (o.why || '') +
+    '<div class="dx">' + st81Dx(x, st) + '</div>' +
+    (x.nt || []).map(function(n){ return '<div class="nt81">✎ <bdi>' + esc(n.t) + '</bdi> <span class="m">— ' + esc(String(n.n || '').split(' ').slice(0, 2).join(' ') + (n.s ? ' (' + specsFull81(n.s) + ')' : '') + (n.at ? ' · ' + rmHm(n.at) : '')) + '</span></div>'; }).join('') +
+    (o.body || '') + (o.foot || '') + '</div>';
+}
+/* 🚪 the Rooms board card */
+var RM81_OPEN = {};
+rmCard = function(x){
+  var mv = x.move, cf = x.conf, sg = x.sug, id = esc(x.id), room = String(x.room || '');
+  var notHere = !!(cf && cf.kind === 'not' && (!mv || cf.at >= mv.at)), open = RM81_OPEN[x.id] || notHere;
+  var box = '<button type="button" class="bx' + (room ? '' : ' none') + '" data-rm81t="' + id + '">' + esc(room ? rmRoomL(room) : t('rm_none')) + (x.at ? '<small dir="ltr">🚑 ' + esc(rmAgo(x.at)) + '</small>' : '') + '</button>';
+  var body = (x.waiting ? '<div class="ln">🛏 ' + esc(x.waiting) + '</div>' : '') +
+    (mv ? '<div class="ln">' + esc(t('rm_moved', { n: mv.name.split(' ').slice(0, 2).join(' '), t: rmHm(mv.at) })) + '</div>' : '') +
+    (cf ? '<div class="ln ' + (cf.kind === 'here' ? 'ok' : 'bad') + '">' + esc(t(cf.kind === 'here' ? 'rm_here' : 'rm_not', { n: cf.name.split(' ').slice(0, 2).join(' ') + (cf.spec ? ' (' + cf.spec + ')' : ''), t: rmHm(cf.at) })) + (x.nots > 1 ? esc(t('rm_nots', { x: x.nots })) : '') + '</div>' : '') +
+    (sg ? '<div class="sug">' + esc(t('rm_sug', { r: rmRoomL(sg.room), by: sg.by, n: sg.n, t: rmHm(sg.at) })) + (sg.room !== 'CPR' ? ' <button class="chip" data-rmset="' + id + '" data-r="' + esc(sg.room) + '" style="min-height:26px">' + esc(t('rm_move', { r: rmRoomL(sg.room) })) + '</button>' : '') + '</div>' : '');
+  var chooser = '';   /* v8.1: the room buttons live in a small window (rm81Sheet), not under the card */
+  var _old81 = '<div class="ch81"' + (open ? '' : ' hidden') + ' data-rm81c="' + id + '">' +
+    (notHere ? '<input class="rmnote" data-rmnote="' + id + '" placeholder="' + esc(t('rm_note')) + '" style="width:100%;margin-bottom:7px;min-height:34px;border-radius:9px;border:1.5px solid #C62828;padding:4px 8px">' : '') +
+    '<div class="mv">' + [['CPR', t('rm_cprB')], ['3', t('rm_room', { r: 3 })], ['4', t('rm_room', { r: 4 })], ['', t('rm_clear')]].map(function(b){ return '<button data-rmset="' + id + '" data-r="' + b[0] + '" class="' + (room.split('.')[0] === b[0] ? 'on' : '') + '">' + esc(b[1]) + '</button>'; }).join('') + '</div>' +
+    (/^[34]/.test(room) ? '<div class="mv bd">' + [1,2,3,4,5,6,7,8].map(function(n){ var v = room.split('.')[0] + '.' + n; return '<button data-rmset="' + id + '" data-r="' + v + '" class="' + (room === v ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' : '') + '</div>';
+  var foot = '<div class="ft"><span class="nb81"><button class="chip" data-rmnt="' + id + '">' + esc(t('rm81_note')) + '</button></span>' +
+    '<button type="button" class="chg' + (notHere ? ' bad81' : '') + '" data-rm81t="' + id + '">' + esc(t('pc81_chg')) + '</button></div>';
+  return pc81(x, { attr: ' data-rmid="' + id + '"', open: ' data-rmopen="' + id + '"', box: box, body: body, foot: foot });
+};
+/** the room window: 🫀 CPR · — no room · Room 3 (+ beds 1–8) · Room 4 (+ beds 1–8) — one tap */
+function rm81Sheet(id){
+  var x = RM9.r && RM9.r.list.filter(function(y){ return y.id === id; })[0]; if (!x) return;
+  var room = String(x.room || ''), cf = x.conf, mv = x.move, notHere = !!(cf && cf.kind === 'not' && (!mv || cf.at >= mv.at)), e = esc(id);
+  var bt = function(r, lbl, cls){ return '<button type="button" class="' + (cls || '') + (room === r ? ' on' : '') + '" data-rmset="' + e + '" data-r="' + r + '">' + esc(lbl) + '</button>'; };
+  var rw = function(n){ return '<div class="rs81r"><span class="rs81h">' + bt(String(n), t('rm_room', { r: n }), 'rs81big') + '</span><div class="rs81b">' + [1,2,3,4,5,6,7,8].map(function(k){ return bt(n + '.' + k, String(k)); }).join('') + '</div></div>'; };
+  modal('<div class="rs81"><h3 style="margin:0 0 2px"><bdi>' + esc(x.name) + '</bdi></h3><div class="hint" style="margin:0 0 10px">' + esc(t('pc81_now')) + ': <b>' + esc(room ? rmRoomL(room) : t('rm_none')) + '</b></div>' +
+    (notHere ? '<input class="rmnote" data-rmnote="' + e + '" placeholder="' + esc(t('rm_note')) + '" style="width:100%;margin-bottom:10px;min-height:38px;border-radius:10px;border:1.5px solid #C62828;padding:4px 10px">' : '') +
+    rw(3) + rw(4) +
+    '<div class="rs81r two">' + bt('CPR', t('rm_cprB'), 'rs81big cpr') + bt('', t('rm_clear') + ' ' + t('rm_none'), 'rs81big') + '</div>' +
+    '<button type="button" class="btn ghost" style="width:100%;margin-top:10px" data-rs81x="1">' + esc(t('pw81_no')) + '</button></div>');
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-rm81t]'); if (b) { e.preventDefault(); return rm81Sheet(b.getAttribute('data-rm81t')); }
+  if (e.target.closest && e.target.closest('[data-rs81x]')) { e.preventDefault(); return closeModal(); }
+  var s = e.target.closest && e.target.closest('#modalBox .rs81 [data-rmset]');
+  if (s && s.getAttribute('data-r') !== 'CPR') setTimeout(closeModal, 0);     /* a room / a bed → done · CPR: 2 taps + password (its own window) */
+});
+/* 🏠 Home "Patients who need you" + the number lists → the same card */
+function hn81Cards(root){
+  if (!root) return; var by = {}; ((S.home || {}).er || []).forEach(function(x){ by[x.id] = x; });
+  root.querySelectorAll('.hn-i[data-hnp]').forEach(function(el){
+    var x = by[el.getAttribute('data-hnp')]; if (!x) return;
+    var r = el.querySelector('.r'), same = r && pc81Stat(x.phys) && r.textContent.replace(/^\W+/, '').trim() === catT(x.phys).trim(), why = r && !same ? '<div class="wy81" style="color:' + r.style.color + '">' + r.innerHTML + '</div>' : '';
+    var y = Object.assign({}, x, { at: x.regMs || 0, st: st81Home(x) });
+    var w = document.createElement('div'); w.innerHTML = pc81(y, { attr: ' data-hnp="' + esc(x.id) + '"', why: why });
+    var card = w.firstChild; card.style.cursor = 'pointer'; card.classList.add('hn-i'); card.style.display = 'block'; el.replaceWith(card);
+  });
+}
+var _v81Draw2 = hnDraw; hnDraw = function(){ var r = _v81Draw2.apply(this, arguments); try { hn81Cards(document.getElementById('hnBox')); } catch (e) {} return r; };
+var _v81List2 = hnList; hnList = function(k){ var r = _v81List2.apply(this, arguments); try { hn81Cards(document.getElementById('modalBox')); } catch (e) {} return r; };
+Object.assign(I18N.en, { xa_tgWait81:'⏳ Telegram: posted when {s} admits' });
+Object.assign(I18N.ar, { xa_tgWait81:'⏳ تليجرام: بيتنشر لما {s} يقبله' });
 
 /* V4-END */
 /* =====================================================================
