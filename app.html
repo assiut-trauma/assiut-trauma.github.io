@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- ══ TER-FILE Index.html v8.1 · 15-Dec-2026 ══ before this: v8.0 · 14-Dec-2026 ══ -->
+<!-- ══ TER-FILE Index.html v8.2 · 15-Dec-2026 ══ before this: v8.1 · 15-Dec-2026 ══ -->
 <html lang="en" dir="ltr" data-theme="dark" translate="no">
 <head>
 <title>Assiut Trauma Hospital</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '8.1';
+<script>var GH_V = '8.2';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -6962,6 +6962,18 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 /* V4-START (generated from v4/*.js — edit those files) */
 /* =====================================================================
    v4.0 — SIGN-IN RULES · AHWAL DESK · TEST COPY  (server: Rules.gs)
@@ -11494,7 +11506,7 @@ Object.assign(I18N.en, {
   ts_dm:'Private alerts to the resident on duty', ts_dmS:'With buttons: opened · coming · seen · not ours.',
   ts_thread:'Progress notes in the discussion', ts_threadS:'Sent to a floor, admitted, trauma team, not accepted…',
   ts_photos:'Copy the specialty’s photos to its discussion', ts_photosS:'X-rays and clinical photos uploaded in the app (sent by the every-minute job).',
-  ts_appBtn:'"Open in the ER app" button', ts_appBtnS:'Under each post and alert.',
+  ts_appBtn:'"Open in the ER app" button', ts_appBtnS:'Under each post and alert.', ts_linkReq:'Everyone must link Telegram', ts_linkReqS:'At sign-in the app asks each person to open the bot and press START (one tap). You are never blocked.',
   ts_names:'Patient name in Telegram', ts_full:'Full name', ts_init:'Initials only (privacy)',
   ts_specs:'Specialties that get Telegram (tap to switch off)', ts_saved:'Saved.',
   us_t:'Google accounts — usage', us_sub:'Each account: today’s requests, the busiest 10 minutes, alerts sent and Google Drive. Approximate. Updated every 20 minutes.',
@@ -11512,7 +11524,7 @@ Object.assign(I18N.ar, {
   ts_dm:'تنبيهات خاصة للنوبتجي', ts_dmS:'بأزرار: فتح · جاي · كشف · مش بتاعنا.',
   ts_thread:'ملاحظات المتابعة في النقاش', ts_threadS:'اتبعت للدور، اتحجز، فريق الإصابات، اترفض…',
   ts_photos:'نسخ صور التخصص للنقاش بتاعه', ts_photosS:'الأشعة والصور اللي بتترفع في التطبيق (المهمة كل دقيقة بتبعتها).',
-  ts_appBtn:'زرار "افتح في تطبيق الطوارئ"', ts_appBtnS:'تحت كل بوست وتنبيه.',
+  ts_appBtn:'زرار "افتح في تطبيق الطوارئ"', ts_appBtnS:'تحت كل بوست وتنبيه.', ts_linkReq:'لازم الكل يربط تليجرام', ts_linkReqS:'عند الدخول التطبيق بيطلب من كل واحد يفتح البوت ويدوس START (دوسة واحدة). إنت مش هتتقفل أبداً.',
   ts_names:'اسم المريض في تليجرام', ts_full:'الاسم كامل', ts_init:'أول حروف بس (خصوصية)',
   ts_specs:'التخصصات اللي ليها تليجرام (دوس عشان تقفل)', ts_saved:'اتحفظ.',
   us_t:'حسابات جوجل — الاستخدام', us_sub:'كل حساب: طلبات النهارده، أزحم ١٠ دقايق، التنبيهات اللي اتبعتت، ومساحة الدرايف. تقريبي. بيتحدّث كل ٢٠ دقيقة.',
@@ -11529,7 +11541,7 @@ function tsPaint(){
   var el = $('#tsCard'); if (!el || !TS) return;
   var c = TS.cfg, row = function(k){ return '<label class="tog" style="margin-top:6px'+(k !== 'on' && !c.on ? ';opacity:.5' : '')+'"><input type="checkbox" data-ts="'+k+'" '+(c[k]?'checked':'')+'><span class="sw"></span><span><b>'+esc(t('ts_'+k))+'</b><small>'+esc(t('ts_'+k+'S'))+'</small></span></label>'; };
   el.innerHTML = '<div class="sh"><span class="n">✈️</span><span>'+esc(t('ts_t'))+'</span></div><div class="hint">'+esc(t('ts_sub'))+'</div>'+(TS.token ? '' : '<div class="alert red" style="margin-top:6px">'+esc(t('ts_noTok'))+'</div>')+
-    row('on')+row('post')+row('edit')+row('dm')+row('thread')+row('photos')+row('appBtn')+
+    row('on')+row('post')+row('edit')+row('dm')+row('thread')+row('photos')+row('appBtn')+row('linkReq')+
     '<h4 style="margin:12px 0 6px">'+esc(t('ts_names'))+'</h4><div class="filt" style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip'+(c.names!=='initials'?' on':'')+'" data-tsn="full">'+esc(t('ts_full'))+'</button><button class="chip'+(c.names==='initials'?' on':'')+'" data-tsn="initials">'+esc(t('ts_init'))+'</button></div>'+
     '<h4 style="margin:12px 0 6px">'+esc(t('ts_specs'))+'</h4><div class="filt" style="display:flex;gap:6px;flex-wrap:wrap">'+(TS.specs||[]).map(function(s){ var off = c.off.indexOf(s) >= 0; return '<button class="chip'+(off?'':' on')+'" data-tss="'+esc(s)+'">'+(off?'✕ ':'')+esc(specName(s))+'</button>'; }).join('')+'</div>';
 }
@@ -17154,6 +17166,55 @@ var _v81Draw2 = hnDraw; hnDraw = function(){ var r = _v81Draw2.apply(this, argum
 var _v81List2 = hnList; hnList = function(k){ var r = _v81List2.apply(this, arguments); try { hn81Cards(document.getElementById('modalBox')); } catch (e) {} return r; };
 Object.assign(I18N.en, { xa_tgWait81:'⏳ Telegram: posted when {s} admits' });
 Object.assign(I18N.ar, { xa_tgWait81:'⏳ تليجرام: بيتنشر لما {s} يقبله' });
+
+/* =====================================================================================
+   v8.2 ✈️ Telegram linking REQUIRED at sign-in (when the bot is ready and the owner's switch is on)
+   "Open Telegram" → the bot opens → START → linked (no codes) → the app sees it by itself → his channel + comments links
+   ===================================================================================== */
+Object.assign(I18N.en, { tl82_t:'✈️ Link your Telegram — required', tl82_s:'The hospital sends your alerts, patients and photos on Telegram. It takes one tap:',
+  tl82_1:'1 · Tap "Open Telegram"', tl82_2:'2 · Press START in the bot', tl82_3:'3 · Come back — the app continues by itself',
+  tl82_open:'✈️ Open Telegram', tl82_check:'I pressed START', tl82_wait:'Waiting for Telegram…', tl82_ok:'✅ Telegram linked', tl82_join:'Join your specialty\'s channel and its comments:', tl82_done:'Done', tl82_none:'Not linked yet — open Telegram and press START.' });
+Object.assign(I18N.ar, { tl82_t:'✈️ اربط تليجرام — إجباري', tl82_s:'المستشفى بتبعتلك التنبيهات والمرضى والصور على تليجرام. دوسة واحدة:',
+  tl82_1:'١ · دوس "افتح تليجرام"', tl82_2:'٢ · دوس START في البوت', tl82_3:'٣ · ارجع — التطبيق هيكمل لوحده',
+  tl82_open:'✈️ افتح تليجرام', tl82_check:'دوست START', tl82_wait:'مستنيين تليجرام…', tl82_ok:'✅ تليجرام اتربط', tl82_join:'اشترك في قناة تخصصك والتعليقات:', tl82_done:'تمام', tl82_none:'لسه ما اتربطش — افتح تليجرام ودوس START.' });
+var TL82 = { t: null, busy: false, shown: false };
+function tl82Check(first){
+  if (TL82.busy || !S.auth) return; TL82.busy = true;
+  api('apiTgLinkState', A()).then(function(r){
+    TL82.busy = false; if (!r || !r.ok) return;
+    if (r.need) { tl82Gate(r); if (!first) { var w = document.getElementById('tl82w'); if (w) w.textContent = t('tl82_none'); } return; }
+    if (TL82.shown && r.linked) tl82Done(r);
+  }).catch(function(){ TL82.busy = false; });
+}
+function tl82Gate(r){
+  if (TL82.shown && document.getElementById('tl82')) return; TL82.shown = true;
+  modal('<div id="tl82"><h3 style="margin-top:0">' + esc(t('tl82_t')) + '</h3><div class="hint">' + esc(t('tl82_s')) + '</div>' +
+    '<ol style="padding-inline-start:18px;margin:10px 0;line-height:1.9"><li style="list-style:none">' + esc(t('tl82_1')) + '</li><li style="list-style:none">' + esc(t('tl82_2')) + '</li><li style="list-style:none">' + esc(t('tl82_3')) + '</li></ol>' +
+    '<a class="btn" style="width:100%;text-align:center;display:block" href="' + esc(r.url) + '" target="_blank" rel="noopener" data-tl82o="1">' + esc(t('tl82_open')) + '</a>' +
+    '<button class="btn ghost" style="width:100%;margin-top:8px" data-tl82c="1">' + esc(t('tl82_check')) + '</button>' +
+    '<div class="hint" id="tl82w" style="text-align:center;margin-top:8px"></div></div>');
+  $('#modal').dataset.lock = '1';
+  clearInterval(TL82.t); TL82.t = setInterval(function(){ if (!document.getElementById('tl82')) return clearInterval(TL82.t); if (!document.hidden) tl82Check(false); }, 4000);
+}
+function tl82Done(r){
+  clearInterval(TL82.t); TL82.shown = false;
+  var L = r.links || [], a = function(x, k){ return x[k] && x[k].link ? '<a class="btn ghost" style="width:100%;margin-top:6px;display:block;text-align:center" href="' + esc(x[k].link) + '" target="_blank" rel="noopener">' + (k === 'channel' ? '📢 ' : '💬 ') + esc(x[k].title || specName(x.spec)) + '</a>' : ''; };
+  modal('<h3 style="margin-top:0">' + esc(t('tl82_ok')) + '</h3>' + (r.name ? '<div class="hint">' + esc(r.name) + '</div>' : '') +
+    (L.length ? '<div class="hint" style="margin-top:8px">' + esc(t('tl82_join')) + '</div>' + L.map(function(x){ return a(x, 'channel') + a(x, 'group'); }).join('') : '') +
+    '<button class="btn" style="width:100%;margin-top:12px" data-tl82d="1">' + esc(t('tl82_done')) + '</button>');
+}
+document.addEventListener('click', function(e){
+  if (e.target.closest && e.target.closest('[data-tl82c]')) { e.preventDefault(); var w = document.getElementById('tl82w'); if (w) w.textContent = t('tl82_wait'); tl82Check(false); }
+  if (e.target.closest && e.target.closest('[data-tl82o]')) { var w2 = document.getElementById('tl82w'); if (w2) w2.textContent = t('tl82_wait'); }
+  if (e.target.closest && e.target.closest('[data-tl82d]')) { e.preventDefault(); closeModal(); }
+});
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && document.getElementById('tl82')) tl82Check(false); });
+/* once per opening of the app, after sign-in (Home is the first screen) */
+if (typeof go === 'function') { var _v82Go = go; go = function(v){ var r = _v82Go.apply(this, arguments);
+  try { if (S.auth && !TL82.asked && (v === 'home' || v === 'patients')) { TL82.asked = true; setTimeout(function(){ tl82Check(true); }, 1500); } } catch (e) {}
+  return r; }; }
+/* the dark backdrop does not close the "link Telegram" window */
+document.addEventListener('click', function(e){ if (e.target && e.target.id === 'modal' && document.getElementById('tl82')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 
 /* V4-END */
 /* =====================================================================
