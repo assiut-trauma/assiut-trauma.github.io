@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- ══ TER-FILE Index.html v8.3 · 15-Dec-2026 ══ before this: v8.2 · 15-Dec-2026 ══ -->
+<!-- ══ TER-FILE Index.html v8.6 · 17-Dec-2026 ══ before this: v8.4 · 15-Dec-2026 ══ -->
 <html lang="en" dir="ltr" data-theme="dark" translate="no">
 <head>
 <title>Assiut Trauma Hospital</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '8.3';
+<script>var GH_V = '8.6';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -4988,7 +4988,7 @@ function dutyToggle(after){
 }
 function orthoSite(){
   modal('<h3>🩺 '+esc(t('du_whereT'))+'</h3><p class="hint">'+esc(t('du_whereSub'))+'</p><div class="btns" style="flex-direction:column;gap:8px">'+
-    [['ER','du_siteER'],['3rd','du_site3'],['4th','du_site4'],['MICRO','du_siteMicro'],['PELVIS','du_sitePelvis'],['ARTHRO','du_siteArthro']].map(function(x){ return '<button class="btn" data-act="dutyHere" data-site="'+x[0]+'">'+esc(t(x[1]))+'</button>'; }).join('')+
+    [['ER','du_siteER'],['3rd','du_site3'],['4th','du_site4'],['MICRO','du_siteMicro'],['PELVIS','du_sitePelvis'],['ARTHRO','du_siteArthro'],['PEDS','du_sitePeds']].map(function(x){ return '<button class="btn" data-act="dutyHere" data-site="'+x[0]+'">'+esc(t(x[1]))+'</button>'; }).join('')+
     '<button class="btn ghost" data-act="modalClose">'+esc(t('cancel'))+'</button></div>');
 }
 function dutyStart(site){ dutyGo(true, site); }
@@ -5312,7 +5312,7 @@ function renderNoDuty(){
         return '<div class="cr'+(c.escalated?' esc':'')+'"><div class="cm"><b>'+esc(c.spec)+' · '+esc(c.floor)+' '+esc(c.bed)+'</b> — <bdi>'+esc(c.name)+'</bdi><div class="hint">'+esc(whenL(c.at))+' · '+esc(callLine(c))+'</div></div></div>'; }).join('')+'</div>' : '');
   }).catch(function(){});
 }
-function specLbl(c){ var at = String(c).split('@'), r = specRow(at[0]); return (r ? at[0]+' · '+lkLabel(r) : at[0])+(at[1] ? ' · '+t(at[1]==='3rd'?'du_site3':at[1]==='MICRO'?'du_siteMicro':at[1]==='PELVIS'?'du_sitePelvis':at[1]==='ARTHRO'?'du_siteArthro':at[1]==='ICU'?'du_site3':'du_site4') : ''); }
+function specLbl(c){ var at = String(c).split('@'), r = specRow(at[0]); return (r ? at[0]+' · '+lkLabel(r) : at[0])+(at[1] ? ' · '+t(at[1]==='3rd'?'du_site3':at[1]==='MICRO'?'du_siteMicro':at[1]==='PELVIS'?'du_sitePelvis':at[1]==='ARTHRO'?'du_siteArthro':at[1]==='PEDS'?'du_sitePeds':at[1]==='ICU'?'du_site3':'du_site4') : ''); }
 document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-ndas]'); if (!b) return;
   var sp = b.getAttribute('data-ndas'), m = (S.nd && S.nd.missing || []).filter(function(x){ return x.spec===sp; })[0] || { people:[] };
@@ -5427,7 +5427,7 @@ function renderStatusRow(){
   var x = '';
   if (typeof d.myDuty === 'boolean' && !(d.myDuty && d.askStill)) {
     x += '<button class="spill '+(d.myDuty?'on':'off')+'" data-act="dutyToggle" title="'+esc(t(d.myDuty?'du_end':'du_start'))+'"><span class="ddot '+(d.myDuty?'on':'')+'"></span>'+
-      esc(t(d.myDuty?'st_on':'st_off'))+(d.myDuty && d.dutySite && d.mySpec==='ORT' ? ' · '+esc(t(d.dutySite==='3rd'?'du_site3':d.dutySite==='4th'?'du_site4':d.dutySite==='MICRO'?'du_siteMicro':d.dutySite==='PELVIS'?'du_sitePelvis':d.dutySite==='ARTHRO'?'du_siteArthro':'du_siteER')) : '')+' <small>'+esc(t(d.myDuty?'st_end':'st_start'))+'</small></button>';
+      esc(t(d.myDuty?'st_on':'st_off'))+(d.myDuty && d.dutySite && d.mySpec==='ORT' ? ' · '+esc(t(d.dutySite==='3rd'?'du_site3':d.dutySite==='4th'?'du_site4':d.dutySite==='MICRO'?'du_siteMicro':d.dutySite==='PELVIS'?'du_sitePelvis':d.dutySite==='ARTHRO'?'du_siteArthro':d.dutySite==='PEDS'?'du_sitePeds':'du_siteER')) : '')+' <small>'+esc(t(d.myDuty?'st_end':'st_start'))+'</small></button>';
   }
   if (S.auth && S.auth.role==='Staff') x += '<button class="spill on" data-tab2="or">🗓 '+esc(t('or_t'))+'</button>';
   var desk = d.desk || [];
@@ -6686,6 +6686,39 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
   ml_cName:'الاسم · السن', ml_cComorb:'الأمراض المزمنة', ml_cTodo:'المطلوب', ml_cLabs:'التحاليل', ml_cCodes:'الأشعة · رقم الطوارئ',
   ld_t:'المستشفى دلوقتي', ft_upd:'آخر تحديث', ld_stats:'الإحصائيات والرسوم', ld_sub:'ابحث عن أي مريض — الطوارئ والأدوار — من المربع تحت. عرض فقط.', ld_ward:'في الأدوار', ld_er:'سجلات الطوارئ',
   st_byHour:'الوصول حسب ساعة اليوم', st_resp:'سرعة كشف كل تخصص (متوسط الدقائق من النداء للكشف)', st_byMot:'طريقة الإصابة', r_Leader:'إدارة', lgAdm:'أدمن / إدارة' });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -8523,7 +8556,7 @@ function dutyNotice(go){
 document.addEventListener('click', function(e){ if (e.target.closest('[data-act="dnGo"]')) { e.preventDefault(); closeModal(); var g = S.dnGo; S.dnGo = null; if (g) g(); } });
 /* ---------- v4.6h: the owner sets the duty limits in the app (Me → 🩺 Duty limits) ---------- */
 function dutyLimName(k){ var m = /^([A-Z]+)(?:@(.+))?$/.exec(k) || []; var base = m[1]==='ER' ? t('bd_er') : specName(m[1]);
-  return base + (m[2] ? ' · ' + ({'3rd':t('na_f3'),'4th':t('na_f4'),'ICU':t('na_fIcu')+' + '+t('na_fHdu'),'MICRO':'Micro','PELVIS':'Pelvis','ARTHRO':'Arthroplasty'}[m[2]] || m[2]) : (m[1]==='ORT' ? ' · '+t('dl_inER') : '')); }
+  return base + (m[2] ? ' · ' + ({'3rd':t('na_f3'),'4th':t('na_f4'),'ICU':t('na_fIcu')+' + '+t('na_fHdu'),'MICRO':'Micro','PELVIS':'Pelvis','ARTHRO':'Arthroplasty','PEDS':'Pediatric'}[m[2]] || m[2]) : (m[1]==='ORT' ? ' · '+t('dl_inER') : '')); }
 function dutyLimCard(){
   var el = $('#meDutyLim'); if (!el) return;
   api('apiDutyLimits', A()).then(function(r){ if (!r || !r.ok) { el.remove(); return; }
@@ -11546,7 +11579,7 @@ function tsPaint(){
   var el = $('#tsCard'); if (!el || !TS) return;
   var c = TS.cfg, row = function(k){ return '<label class="tog" style="margin-top:6px'+(k !== 'on' && !c.on ? ';opacity:.5' : '')+'"><input type="checkbox" data-ts="'+k+'" '+(c[k]?'checked':'')+'><span class="sw"></span><span><b>'+esc(t('ts_'+k))+'</b><small>'+esc(t('ts_'+k+'S'))+'</small></span></label>'; };
   el.innerHTML = '<div class="sh"><span class="n">✈️</span><span>'+esc(t('ts_t'))+'</span></div><div class="hint">'+esc(t('ts_sub'))+'</div>'+(TS.token ? '' : '<div class="alert red" style="margin-top:6px">'+esc(t('ts_noTok'))+'</div>')+
-    row('on')+row('post')+row('edit')+row('dm')+row('thread')+row('photos')+row('appBtn')+row('linkReq')+
+    row('on')+row('post')+row('edit')+row('dm')+row('thread')+row('photos')+row('appBtn')+row('linkReq')+row('cmt')+row('cmtIn')+
     '<h4 style="margin:12px 0 6px">'+esc(t('ts_names'))+'</h4><div class="filt" style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip'+(c.names!=='initials'?' on':'')+'" data-tsn="full">'+esc(t('ts_full'))+'</button><button class="chip'+(c.names==='initials'?' on':'')+'" data-tsn="initials">'+esc(t('ts_init'))+'</button></div>'+
     '<h4 style="margin:12px 0 6px">'+esc(t('ts_specs'))+'</h4><div class="filt" style="display:flex;gap:6px;flex-wrap:wrap">'+(TS.specs||[]).map(function(s){ var off = c.off.indexOf(s) >= 0; return '<button class="chip'+(off?'':' on')+'" data-tss="'+esc(s)+'">'+(off?'✕ ':'')+esc(specName(s))+'</button>'; }).join('')+'</div>';
 }
@@ -15895,7 +15928,7 @@ function rmTrauma(x){
   return [x.mot + (x.motd ? ' (' + x.motd + ')' : ''), w].filter(String).join(' · ');
 }
 function rmCard(x){
-  var TM = { PELVIS:'⚕ Pelvis', ARTHRO:'⚕ Arthroplasty', MICRO:'🔬 Micro' }, mv = x.move, cf = x.conf, sg = x.sug;
+  var TM = { PELVIS:'⚕ Pelvis', ARTHRO:'⚕ Arthroplasty', MICRO:'🔬 Micro', PEDS:'🧒 Pediatric' }, mv = x.move, cf = x.conf, sg = x.sug;
   return '<div class="c" style="border-inline-start-color:' + rmCol(x.cat) + '" data-rmid="' + esc(x.id) + '">' +
     /* v8.1: status ABOVE the name · name · age · sex · specialties in full · the injury · the WHOLE diagnosis · last notes */
     ((x.cat && (store('rmStable') === '1' || !/^stable$/i.test(String(x.cat).trim()))) || x.waiting ? '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;margin-bottom:2px">' +
@@ -15988,7 +16021,7 @@ Object.assign(I18N.en, { wn_t:'📍 Now', wn_er:'ER', wn_up:'Upstairs — {f}', 
 Object.assign(I18N.ar, { wn_t:'📍 دلوقتي', wn_er:'الطوارئ', wn_up:'فوق — {f}', wn_wait:'مستني سرير في {f}', wn_docs:'الدكاترة النوبتجية دلوقتي', wn_nurses:'التمريض النوبتجي دلوقتي', wn_none:'مفيش حد نوبتجي', wn_specs:'التخصصات اللي لسه معاه' });
 function wnBox(w, b){
   if (!w) return '';
-  var TM = { PELVIS:'⚕ Pelvis', ARTHRO:'⚕ Arthroplasty', MICRO:'🔬 Micro' };
+  var TM = { PELVIS:'⚕ Pelvis', ARTHRO:'⚕ Arthroplasty', MICRO:'🔬 Micro', PEDS:'🧒 Pediatric' };
   var where = w.up ? t('wn_up', { f: w.floor || '?' }) : t('wn_er') + (w.room ? ' · ' + rmRoomL(w.room) : ' · ' + t('rm_none')) + (w.waiting ? ' · ' + t('wn_wait', { f: w.waiting }) : '');
   var ppl = function(L){ return L.map(function(x, i){ return '<div style="display:flex;gap:8px;align-items:center;padding:7px 0;' + (i ? 'border-top:1px solid #D5DEE8' : '') + '"><span style="flex:1;min-width:0"><b>' + esc(x.name) + '</b> <span class="hint">' + esc([specsFull81(x.spec), TM[x.team] || '', x.site || ''].filter(String).join(' · ')) + '</span></span>' + (x.phone ? '<a class="chip" href="tel:' + esc(x.phone) + '" style="text-decoration:none">📞 ' + esc(x.phone) + '</a>' : '') + '</div>'; }).join(''); };
   var dn = (w.docs || []).map(function(x){ return String(x.name || '').split(' ').slice(0, 2).join(' '); });
@@ -16538,7 +16571,7 @@ function ageSex81(age, sex, unit){
   var s = String(sex || '').trim(); if (/^m/i.test(s) || s === 'ذكر') out.push(t('a81_m')); else if (/^f/i.test(s) || s === 'أنثى') out.push(t('a81_f'));
   return out.join(' · ');
 }
-var TM81 = { PELVIS:['Pelvis','الحوض'], ARTHRO:['Arthroplasty','المفاصل'], MICRO:['Micro','الميكرو'] };
+var TM81 = { PELVIS:['Pelvis','الحوض'], ARTHRO:['Arthroplasty','المفاصل'], MICRO:['Micro','الميكرو'], PEDS:['Pediatric','الأطفال'] };
 function spFull81(c){ var n = ''; try { n = specName(c); } catch (e) {} return n || c; }
 /** "ORT,VS" + teams [PELVIS, MICRO] → "Orthopedics (Pelvis, Micro) · Vascular Surgery" */
 function specsFull81(csv, tm){
@@ -17350,6 +17383,563 @@ document.addEventListener('change', function(ev){
   '#ivType button,#iv83h button{min-width:0;min-height:46px;font-size:13px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;padding:6px 4px}' +
   '#iv83n{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px}#iv83n button{min-width:0}';
   document.head.appendChild(st); })();
+
+/* =====================================================================================
+   v8.4 — 15 Dec 2026 — Telegram channels: "request to join" links, the bot lets app users in
+   (the server does the work: Telegram.gs tgJoinReq_ · tgJoinWaiting_ · tgKickUser_ · tgResetLinks)
+   ===================================================================================== */
+Object.assign(I18N.en, { tl82_join: 'Join your channel and its comments — tap each one → "Request to join". The bot lets you in within seconds.' });
+Object.assign(I18N.ar, { tl82_join: 'اشترك في قناتك والتعليقات — دوس على كل واحدة ← «طلب الانضمام». البوت هيدخلك في ثواني.' });
+
+/* =====================================================================================
+   v8.5 — 15 Dec 2026 — 📋 the Ortho units' PRE-LISTS (Micro · Arthroplasty · Pelvis · Pediatric)
+   • the unit's resident ON DUTY confirms each round's pre-list (default 9 AM and 9 PM) before using the app
+   • the link the bot posts in the unit group opens the pre-list (?page=unitpre&p=MICRO)
+   • the owner: Settings → 📋 Unit pre-lists — reminders on/off · the block on/off · the times
+   • Ortho duty site + 🧒 Pediatric
+   ===================================================================================== */
+Object.assign(I18N.en, {
+  du_sitePeds: '🧒 Pediatric (team)',
+  up85_MICRO: '🔬 Micro', up85_ARTHRO: '⚕ Arthroplasty', up85_PELVIS: '⚕ Pelvis', up85_PEDS: '🧒 Pediatric',
+  up85_t: '📋 {u} pre-list', up85_sub: 'Inpatients of the unit not operated yet — the oldest first.', up85_need: 'You are on duty for {u}: check the pre-list and confirm it to go on.',
+  up85_ok: '✓ I checked the pre-list', up85_done: '✓ Confirmed for this round', up85_by: 'Confirmed by {n} · {t}', up85_none: 'Nobody is waiting for the operation.',
+  up85_days: '{d} d', up85_close: 'Close', up85_el: 'AUH Ortho', up85_septic: 'septic', up85_round: 'Round: {s}',
+  us85_t: '📋 Unit pre-lists (Micro · Arthroplasty · Pelvis · Pediatric)', us85_sub: 'The bot posts the pre-list link in each unit group, and the unit\'s resident on duty confirms it in the app.',
+  us85_post: 'Post the pre-list link in the unit groups', us85_postS: 'At the times below, in each linked unit group.',
+  us85_block: 'Block the app until the unit\'s resident confirms', us85_blockS: 'Only the Ortho resident on duty for that unit (site Micro / Pelvis / Arthroplasty / Pediatric).',
+  us85_times: 'Times', us85_add: '＋ Add', us85_max: 'Up to 4 times a day.', us85_linked: 'Linked groups', us85_how: 'Not linked: in the unit\'s Telegram group, an admin types  /link {c}',
+  us85_saved: '✓ Saved',
+  uo_btn: '⚙ Orders', uo_or: '⬇ To the OR', uo_none: '—', uo_today: 'Today', uo_tom: 'Tomorrow', uo_n: 'His place on the list (optional)', uo_npoNeed: 'He goes to the OR: choose when he fasts from', ERR_UO_NPO: 'He goes to the OR: choose when he fasts from (now, 12 AM or 6 AM).', uo_npo: '🍽 Fasting from', uo_now: 'Now', uo_12: '12 AM', uo_6: '6 AM',
+  uo_eq: '🧰 Get ready', uo_other: 'Other (write it)…', uo_send: 'Send to the floor', uo_cancel: 'Cancel', uo_sent: '✓ Sent — the floor nurse has it as a to-do', uo_sentNo: '✓ Saved (he is not on a floor — no to-do)',
+  uo_sOR: '⬇ OR {d}', uo_sN: '#{n}', uo_sNpo: '🍽 from {t}', uo_by: 'by {n}', uo_hint: 'The floor nurse gets it as a to-do; it is posted under him in the unit group.',
+  ts_cmt: 'People can write in the comments', ts_cmtS: 'Off → the bot locks the comments and unit groups: notes are written only in the app (they still appear in the comments, under the writer\'s name). You can always write.',
+  ts_cmtIn: 'Copy Telegram comments into the patient\'s file', ts_cmtInS: 'What a doctor writes under a post (channels, ER channel, unit groups) is saved as a note in the file — on his card, in Bedside Rounding and in the file — with his name and 💬 · Telegram. Off → nothing is copied.'
+});
+Object.assign(I18N.ar, {
+  du_sitePeds: '🧒 أطفال (فريق)',
+  up85_MICRO: '🔬 ميكرو', up85_ARTHRO: '⚕ مفاصل صناعية', up85_PELVIS: '⚕ حوض', up85_PEDS: '🧒 أطفال',
+  up85_t: '📋 قايمة {u} قبل العمليات', up85_sub: 'مرضى الوحدة اللي في الأقسام ولسه ما اتعملوش — الأقدم الأول.', up85_need: 'إنت نوبتجي {u}: راجع القايمة وأكّدها عشان تكمل.',
+  up85_ok: '✓ راجعت القايمة', up85_done: '✓ اتأكدت للدور ده', up85_by: 'أكّدها {n} · {t}', up85_none: 'مفيش حد مستني العملية.',
+  up85_days: '{d} يوم', up85_close: 'قفل', up85_el: 'عظام الجامعة', up85_septic: 'صديد', up85_round: 'الدور: {s}',
+  us85_t: '📋 قوايم الوحدات (ميكرو · مفاصل · حوض · أطفال)', us85_sub: 'البوت بيبعت لينك القايمة في جروب كل وحدة، ونوبتجي الوحدة بيأكّدها في التطبيق.',
+  us85_post: 'ابعت لينك القايمة في جروبات الوحدات', us85_postS: 'في المواعيد اللي تحت، في كل جروب وحدة مربوط.',
+  us85_block: 'اقفل التطبيق لحد ما نوبتجي الوحدة يأكّد', us85_blockS: 'نوبتجي العظام بتاع الوحدة بس (مكان ميكرو / حوض / مفاصل / أطفال).',
+  us85_times: 'المواعيد', us85_add: '＋ ضيف', us85_max: 'لحد ٤ مواعيد في اليوم.', us85_linked: 'الجروبات المربوطة', us85_how: 'مش مربوط: في جروب الوحدة على تليجرام، الأدمن يكتب  /link {c}',
+  us85_saved: '✓ اتحفظ',
+  uo_btn: '⚙ أوامر', uo_or: '⬇ ينزل العمليات', uo_none: '—', uo_today: 'النهارده', uo_tom: 'بكرة', uo_n: 'ترتيبه في القايمة (مش لازم)', uo_npoNeed: 'نازل العمليات: اختار صايم من إمتى', ERR_UO_NPO: 'نازل العمليات: اختار صايم من إمتى (دلوقتي، ١٢ بالليل أو ٦ الصبح).', uo_npo: '🍽 صايم من', uo_now: 'دلوقتي', uo_12: '١٢ بالليل', uo_6: '٦ الصبح',
+  uo_eq: '🧰 يجهز', uo_other: 'حاجة تانية (اكتبها)…', uo_send: 'ابعت للدور', uo_cancel: 'إلغاء', uo_sent: '✓ اتبعت — ممرضة الدور عندها مهمة', uo_sentNo: '✓ اتحفظ (مش في دور — مفيش مهمة)',
+  uo_sOR: '⬇ عمليات {d}', uo_sN: '#{n}', uo_sNpo: '🍽 صايم من {t}', uo_by: '{n}', uo_hint: 'ممرضة الدور بتاخدها مهمة، وبتتبعت تحت المريض في جروب الوحدة.',
+  ts_cmt: 'الناس تقدر تكتب في التعليقات', ts_cmtS: 'مقفول ← البوت بيقفل جروبات التعليقات والوحدات: الملاحظات بتتكتب في التطبيق بس (وبتظهر في التعليقات باسم اللي كتبها). إنت دايماً تقدر تكتب.',
+  ts_cmtIn: 'انسخ تعليقات تليجرام في ملف المريض', ts_cmtInS: 'اللي الدكتور بيكتبه تحت البوست (القنوات وقناة الطوارئ وجروبات الوحدات) بيتسجل ملاحظة في الملف — على الكارت وفي الراوند وفي الملف — باسمه و💬 · تليجرام. مقفول ← مفيش حاجة بتتنسخ.'
+});
+var UP85 = { busy: false, asked: false, last: 0, deep: false };
+function up85Name(k){ return t('up85_' + k) !== 'up85_' + k ? t('up85_' + k) : k; }
+function up85When(ms){ return ms ? new Date(ms).toLocaleString(S.lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : ''; }
+function up85Open(unit, lock){
+  UP85.cur = { unit: unit, lock: !!lock };
+  api('apiUnitPre', A(), unit).then(function(r){
+    if (!r || !r.ok) return;
+    UP85.r = r; UP85.ed = null; UP85.draft = null;
+    up85Render(r, lock);
+  }).catch(function(){});
+}
+function up85Render(r, lock){
+  {
+    var L = r.list || [], nm = up85Name(r.unit);
+    var rows = L.length ? L.map(function(x, i){
+      return '<div style="padding:8px 0;' + (i ? 'border-top:1px solid var(--line)' : '') + '"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;min-width:0">' + esc(x.name) + '</b>' +
+        (x.days != null ? '<span class="pill" style="' + (x.days >= 7 ? 'background:var(--err-s);color:var(--err)' : x.days >= 3 ? 'background:var(--warn-s)' : '') + '">' + esc(t('up85_days', { d: x.days })) + '</span>' : '') + '</div>' +
+        '<div class="hint" style="margin:2px 0 0">' + esc([x.place, x.bed ? '🛏 ' + x.bed : '', x.code ? '#' + x.code : '', x.status].filter(String).join(' · ')) + (x.septic ? ' · <b style="color:var(--err)">' + esc(t('up85_septic')) + '</b>' : '') + '</div>' +
+        (x.dx ? '<div style="font-size:13.5px;margin-top:2px">' + esc(x.dx) + '</div>' : '') + (x.dec || x.plan ? '<div class="hint" style="margin:2px 0 0">➜ ' + esc(x.plan || x.dec) + '</div>' : '') +
+        uo85Line(x.ord, r.equip) + (r.can ? '<button class="btn ghost sm" style="margin-top:6px" data-uo85="' + i + '">' + esc(t('uo_btn')) + '</button>' : '') +
+        (UP85.ed === i ? uo85Editor(x, r.equip) : '') + '</div>';
+    }).join('') : '<div class="empty">' + esc(t('up85_none')) + '</div>';
+    var foot = r.can && r.slot ? (r.done ? '<div class="alert" style="margin-top:10px">' + esc(t('up85_done')) + '</div>' : '<button class="btn" style="width:100%;margin-top:12px" data-up85ok="' + esc(r.unit) + '">' + esc(t('up85_ok')) + '</button>') : '';
+    modal('<div id="up85"' + (lock ? ' data-lock="1"' : '') + '><h3 style="margin-top:0">' + esc(t('up85_t', { u: nm })) + ' <span class="pill">' + L.length + '</span></h3>' +
+      (lock ? '<div class="alert red" style="margin:6px 0">' + esc(t('up85_need', { u: nm })) + '</div>' : '<div class="hint">' + esc(t('up85_sub')) + '</div>') +
+      (r.slot ? '<div class="hint">' + esc(t('up85_round', { s: r.slot })) + (r.last ? ' · ' + esc(t('up85_by', { n: r.last.by, t: up85When(r.last.at) })) : '') + '</div>' : '') +
+      '<div style="max-height:56vh;overflow:auto;margin-top:6px">' + rows + '</div>' + foot +
+      (lock && !r.done ? '' : '<button class="btn ghost" style="width:100%;margin-top:8px" data-act="modalClose">' + esc(t('up85_close')) + '</button>') + '</div>');
+    if (lock && !r.done) $('#modal').dataset.lock = '1';
+  }
+}
+function up85Shown(id){ var m = document.getElementById('modal'); return !!(document.getElementById(id) && m && m.classList.contains('on')); }   // a closed window stays in the page, hidden
+function up85Check(){
+  if (UP85.busy || !S.auth) return;
+  if (up85Shown('tl82')) return setTimeout(up85Check, 4000);                   // the Telegram link first
+  if (up85Shown('up85')) return;
+  UP85.busy = true; UP85.last = Date.now();
+  api('apiUnitGate', A()).then(function(r){
+    UP85.busy = false;
+    if (r && r.ok && r.need && r.need.length) return up85Open(r.need[0], true);
+    if (UP85.deep) { UP85.deep = false; up85Open(UP85.deep0, false); }
+  }).catch(function(){ UP85.busy = false; });
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-up85ok]'); if (!b) return;
+  e.preventDefault(); b.disabled = true; var u = b.getAttribute('data-up85ok');
+  api('apiUnitPreOk', A(), u).then(function(r){
+    if (!r || !r.ok) { b.disabled = false; return toast(t((r && r.code) || 'ERR_NET'), 'err'); }
+    delete $('#modal').dataset.lock; closeModal(); var o = document.getElementById('up85'); if (o) o.remove(); toast(t('up85_done')); setTimeout(up85Check, 300);
+  }).catch(function(){ b.disabled = false; });
+});
+/* the locked window: the backdrop does not close it */
+document.addEventListener('click', function(e){ if (e.target && e.target.id === 'modal' && up85Shown('up85') && document.querySelector('#up85[data-lock]') && $('#modal').dataset.lock) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && S.auth && Date.now() - UP85.last > 60000) up85Check(); });
+setInterval(function(){ if (!document.hidden && S.auth) up85Check(); }, 5 * 60000);
+if (typeof go === 'function') { var _v85Go = go; go = function(v){ var r = _v85Go.apply(this, arguments);
+  try { if (S.auth && !UP85.asked && (v === 'home' || v === 'patients')) { UP85.asked = true;
+    if (typeof BOOT === 'object' && BOOT && BOOT.page === 'unitpre' && BOOT.pid) { UP85.deep = true; UP85.deep0 = String(BOOT.pid).toUpperCase(); }
+    setTimeout(up85Check, 2500); } } catch (e) {}
+  return r; }; }
+
+/* ---------- the owner's card: Settings → 📋 Unit pre-lists ---------- */
+var US85 = null;
+function us85Paint(){
+  var el = $('#upCard'); if (!el || !US85) return;
+  var c = US85.cfg, tog = function(k){ return '<label class="tog" style="margin-top:6px"><input type="checkbox" data-us85="' + k + '" ' + (c[k] ? 'checked' : '') + '><span class="sw"></span><span><b>' + esc(t('us85_' + k)) + '</b><small>' + esc(t('us85_' + k + 'S')) + '</small></span></label>'; };
+  el.innerHTML = '<div class="sh"><span class="n">📋</span><span>' + esc(t('us85_t')) + '</span></div><div class="hint">' + esc(t('us85_sub')) + '</div>' + tog('post') + tog('block') +
+    '<h4 style="margin:12px 0 6px">' + esc(t('us85_times')) + '</h4><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+    c.times.map(function(x){ return '<span class="pill" style="display:inline-flex;gap:10px;align-items:center;padding:7px 12px;font-size:15px;font-weight:700" dir="ltr">🕘 ' + esc(x) +
+      ' <a href="#" data-us85rm="' + esc(x) + '" title="✕" style="color:var(--err);font-weight:900;text-decoration:none;font-size:16px">✕</a></span>'; }).join('') +
+    (c.times.length < 4 ? '<input type="time" id="us85t" value="09:00" style="width:auto;min-height:38px"><button class="btn ghost sm" data-us85add="1">' + esc(t('us85_add')) + '</button>' : '') + '</div>' +
+    '<div class="hint">' + esc(t('us85_max')) + '</div>' +
+    '<h4 style="margin:12px 0 6px">' + esc(t('us85_linked')) + '</h4>' + ['MICRO', 'ARTHRO', 'PELVIS', 'PEDS'].map(function(k){
+      var g = US85.linked && US85.linked[k];
+      return '<div class="hint" style="margin:3px 0">' + esc(up85Name(k)) + ': ' + (g ? '✅ ' + esc(g) : esc(t('us85_how', { c: k }))) + '</div>'; }).join('');
+}
+function us85Save(){ api('apiUnitCfgSave', A(), US85.cfg).then(function(r){ if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); US85.cfg = r.cfg; us85Paint(); toast(t('us85_saved')); }); }
+document.addEventListener('change', function(e){ var k = e.target.getAttribute && e.target.getAttribute('data-us85'); if (!k || !US85) return; US85.cfg[k] = !!e.target.checked; us85Paint(); us85Save(); });
+document.addEventListener('click', function(e){
+  if (!e.target.closest || !US85) return;
+  var rm = e.target.closest('[data-us85rm]'); if (rm) { e.preventDefault(); var v = rm.getAttribute('data-us85rm'); US85.cfg.times = US85.cfg.times.filter(function(x){ return x !== v; }); us85Paint(); return us85Save(); }
+  if (e.target.closest('[data-us85add]')) { var v2 = ($('#us85t') || {}).value || ''; if (/^\d{2}:\d{2}$/.test(v2) && US85.cfg.times.indexOf(v2) < 0) { US85.cfg.times.push(v2); US85.cfg.times.sort(); us85Paint(); us85Save(); } }
+});
+var _v85RenderAdmin = renderAdmin;
+renderAdmin = function(){
+  _v85RenderAdmin.apply(this, arguments);
+  var host = $('#admBody'); if (!host || !S.adm || !S.adm.me || S.adm.me.role !== 'Owner') return;
+  var el = $('#upCard');
+  if (!el) { el = document.createElement('div'); el.className = 'card'; el.id = 'upCard'; var ts = $('#tsCard'); if (ts) ts.after(el); else host.appendChild(el);
+    apiQuiet('apiUnitCfg', A()).then(function(r){ if (r && r.ok) { US85 = r; us85Paint(); } }); }
+  el.classList.toggle('hide', S.admTab !== 'set');
+};
+
+/* ---------- ⚙ the unit resident's orders on a pre-list patient ---------- */
+function uo85Npo(k){ return { now: t('uo_now'), '00:00': t('uo_12'), '06:00': t('uo_6') }[k] || k; }
+function uo85Eq(k, eq){ var e = (eq || []).filter(function(x){ return x[0] === k; })[0]; return e ? (S.lang === 'ar' ? e[2] : e[1]) : k; }
+function uo85Line(o, eq){
+  if (!o) return '';
+  var p = [];
+  if (o.day === 'today' || o.day === 'tomorrow') p.push('<b style="color:var(--err)">' + esc(t('uo_sOR', { d: t(o.day === 'today' ? 'uo_today' : 'uo_tom') })) + (o.n ? ' ' + esc(t('uo_sN', { n: o.n })) : '') + '</b>');
+  if (o.npo) p.push(esc(t('uo_sNpo', { t: uo85Npo(o.npo) })));
+  var e = (o.equip || []).map(function(k){ return uo85Eq(k, eq); }).concat(o.other ? [o.other] : []);
+  if (e.length) p.push('🧰 ' + esc(e.join(' · ')));
+  return p.length ? '<div style="margin-top:4px;padding:5px 8px;border-radius:8px;background:var(--warn-s);font-size:13px">' + p.join(' · ') + (o.by ? ' <span class="hint" style="margin:0">— ' + esc(o.by) + '</span>' : '') + '</div>' : '';
+}
+function uo85Editor(x, eq){
+  var o = UP85.draft || {}, chip = function(attr, v, on, label){ return '<button class="chip' + (on ? ' on' : '') + '" data-uo85' + attr + '="' + esc(v) + '">' + esc(label) + '</button>'; };
+  return '<div id="uo85" style="margin-top:8px;padding:10px;border:1.5px solid var(--brand);border-radius:12px">' +
+    '<div class="l" style="font-weight:800">' + esc(t('uo_or')) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      chip('d', '', !o.day, t('uo_none')) + chip('d', 'today', o.day === 'today', t('uo_today')) + chip('d', 'tomorrow', o.day === 'tomorrow', t('uo_tom')) + '</div>' +
+    (o.day ? '<div class="hint" style="margin:6px 0 2px">' + esc(t('uo_n')) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' + [1,2,3,4,5,6,7,8].map(function(n){ return chip('n', n, o.n === n, '#' + n); }).join('') + '</div>' : '') +
+    '<div class="l" style="font-weight:800;margin-top:10px' + (o.day && !o.npo ? ';color:var(--err)' : '') + '">' + esc(t('uo_npo')) + (o.day ? ' *' : '') + '</div>' + (o.day && !o.npo ? '<div class="hint" style="margin:2px 0 4px;color:var(--err)">' + esc(t('uo_npoNeed')) + '</div>' : '') + '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      chip('f', '', !o.npo, t('uo_none')) + ['now', '00:00', '06:00'].map(function(k){ return chip('f', k, o.npo === k, uo85Npo(k)); }).join('') + '</div>' +
+    '<div class="l" style="font-weight:800;margin-top:10px">' + esc(t('uo_eq')) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      (eq || []).map(function(e){ return chip('e', e[0], (o.equip || []).indexOf(e[0]) >= 0, S.lang === 'ar' ? e[2] : e[1]); }).join('') + '</div>' +
+    '<input id="uo85o" maxlength="80" placeholder="' + esc(t('uo_other')) + '" value="' + esc(o.other || '') + '" style="margin-top:8px">' +
+    '<div class="hint">' + esc(t('uo_hint')) + '</div>' +
+    '<div class="btns" style="margin-top:8px"><button class="btn ghost" data-uo85x="1">' + esc(t('uo_cancel')) + '</button><button class="btn" data-uo85go="1">' + esc(t('uo_send')) + '</button></div></div>';
+}
+function uo85Paint(){ if (UP85.r && UP85.cur) { var keep = document.querySelector('#up85 [style*="max-height"]'), top = keep ? keep.scrollTop : 0; up85Render(UP85.r, UP85.cur.lock); var k2 = document.querySelector('#up85 [style*="max-height"]'); if (k2) k2.scrollTop = top; } }
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-uo85],[data-uo85d],[data-uo85n],[data-uo85f],[data-uo85e],[data-uo85x],[data-uo85go]'); if (!b || !UP85.r) return;
+  e.preventDefault(); e.stopPropagation();
+  var o = UP85.draft = UP85.draft || {}, inp = document.getElementById('uo85o'); if (inp) o.other = inp.value;
+  if (b.hasAttribute('data-uo85')) { var i = +b.getAttribute('data-uo85'), x = UP85.r.list[i];
+    if (UP85.ed === i) { UP85.ed = null; return uo85Paint(); }
+    var c = x.ord || {}; UP85.ed = i; UP85.draft = { day: c.day === 'today' || c.day === 'tomorrow' ? c.day : '', n: c.n || 0, npo: c.npo || '', equip: (c.equip || []).slice(), other: c.other || '' }; return uo85Paint(); }
+  if (b.hasAttribute('data-uo85d')) { o.day = b.getAttribute('data-uo85d'); if (!o.day) o.n = 0; return uo85Paint(); }
+  if (b.hasAttribute('data-uo85n')) { var n = +b.getAttribute('data-uo85n'); o.n = o.n === n ? 0 : n; return uo85Paint(); }
+  if (b.hasAttribute('data-uo85f')) { o.npo = b.getAttribute('data-uo85f'); return uo85Paint(); }
+  if (b.hasAttribute('data-uo85e')) { var k = b.getAttribute('data-uo85e'); o.equip = o.equip || []; var j = o.equip.indexOf(k); if (j >= 0) o.equip.splice(j, 1); else o.equip.push(k); return uo85Paint(); }
+  if (b.hasAttribute('data-uo85x')) { UP85.ed = null; UP85.draft = null; return uo85Paint(); }
+  if (b.hasAttribute('data-uo85go')) { var x2 = UP85.r.list[UP85.ed]; if (!x2) return;
+    if (o.day && !o.npo) return toast(t('ERR_UO_NPO'), 'err');                 /* v8.5: to the OR = the day AND the fasting time */
+    b.disabled = true;
+    api('apiUnitOrder', A(), UP85.r.unit, { code: x2.code || '', name: x2.name, day: o.day || '', n: o.n || 0, npo: o.npo || '', equip: o.equip || [], other: o.other || '' }).then(function(r){
+      if (!r || !r.ok) { b.disabled = false; return toast(t((r && r.code) || 'ERR_NET'), 'err'); }
+      x2.ord = r.order || null; UP85.ed = null; UP85.draft = null; toast(t(r.task ? 'uo_sent' : 'uo_sentNo')); uo85Paint();
+    }).catch(function(){ b.disabled = false; });
+  }
+}, true);
+
+/* =====================================================================================
+   v8.6 — 17 Dec 2026
+   ⭐ SAVED CASES — save a patient into my list: folder + #hashtags + "what I learned" · share one folder (read-only)
+   📒 LOGBOOK — record an operation / procedure once for the whole team · ER / CPR procedures by themselves ·
+      the PDF (download or to my Telegram), like the Ortho logbook
+   ===================================================================================== */
+Object.assign(I18N.en, {
+  lc_save: '⭐ Save case', lc_saved: '⭐ Saved', lc_lb: '📒 Add to logbook', lc_lbN: '📒 Logbook ({n})',
+  lc_t: '⭐ Save this case', lc_folder: 'Folder', lc_noFolder: '— no folder —', lc_newFolder: '＋ New folder…', lc_newFolderPh: 'Folder name (e.g. Pelvis, Missed injuries)',
+  lc_tags: '#Hashtags', lc_tagsPh: '#pelvis #missed #teaching', lc_learned: 'What I learned', lc_learnedPh: 'The lesson, the pitfall, what I would do next time…',
+  lc_doSave: '⭐ Save', lc_remove: 'Remove from my cases', lc_removeQ: 'Remove this case from your list? (What you wrote is lost.)', lc_ok: '✓ Saved in your cases', lc_gone: '✓ Removed',
+  lc_my: '📚 My cases', lc_mySub: 'Patients you saved to learn from — by folder and #hashtag.', lc_all: 'All', lc_none: 'No saved cases yet — open a patient and tap ⭐ Save case.',
+  lc_search: 'Search name, diagnosis, what I learned…', lc_open: 'Open the patient', lc_edit: '✏ Edit', lc_shared: '👥 Shared with me', lc_sharedBy: 'from {n}',
+  lc_fSet: '⚙ Folder', lc_fName: 'Name', lc_fShare: 'Share this folder (read-only)', lc_fSpec: 'Everyone in my specialty', lc_fPeople: 'Or chosen people:',
+  lc_fPeoplePh: 'Search a name…', lc_fDel: 'Delete the folder (its cases stay, without a folder)', lc_fDelQ: 'Delete the folder “{n}”? Its cases stay in your list.',
+  lc_fSaved: '✓ Folder saved', lc_fHint: 'Shared people see the cases without the patient\'s name: age, sex, diagnosis and what you learned.',
+  lc_meT: 'Learning', lc_meS: 'Your saved cases and your operative logbook.',
+  ERR_CASE_MANY: 'Too many — delete some first.',
+  lb_t: '📒 Add to the logbook', lb_edit: '📒 Edit the logbook entry', lb_pt: 'Patient', lb_ptName: 'Patient name', lb_age: 'Age', lb_dx: 'Diagnosis', lb_xray: 'X-ray code (optional)',
+  lb_spec: 'Specialty', lb_setting: 'Where', lb_proc: 'Operation / procedure', lb_procPh: 'Type or choose…', lb_dop: 'Date',
+  lb_team: 'The team', lb_main: 'Main surgeon', lb_asst: 'Assistant', lb_addMe: '＋ Me', lb_find: 'Add a person: search a name, or type a senior\'s name',
+  lb_addName: '＋ add “{n}” (not in the app)', lb_note: 'Note (optional)', lb_save: '📒 Save', lb_saved: '✓ In the logbook of everyone in the team',
+  lb_teamHint: 'One Main surgeon. It counts at once for everyone in the team who uses the app.',
+  lb_my: '📒 My logbook', lb_of: '📒 Logbook — {n}', lb_who: 'Resident (owner / leaders)', lb_allSpec: 'All specialties', lb_any: 'Main & Assistant',
+  lb_onlyM: 'Main surgeon', lb_onlyA: 'Assistant', lb_from: 'From', lb_to: 'To', lb_count: '{n} operation(s) · Main {m} · Assistant {a}',
+  lb_new: '＋ Record an operation', lb_pdf: '📄 Download PDF', lb_tg: '✈️ Send to my Telegram', lb_tgOther: '✈️ Send to his Telegram', lb_sent: '✓ Sent to Telegram',
+  lb_none: 'Nothing recorded yet.', lb_delQ: 'Delete this entry from the logbook of everyone in it?', lb_del: '🗑', lb_src_cpr: '🫀 from CPR',
+  lb_rM: 'Main', lb_rA: 'Assistant', lb_by: 'written by {n}',
+  ERR_LB_PROC: 'Write the operation / procedure.', ERR_LB_DATE: 'Choose a real date (not in the future).', ERR_LB_MAIN: 'Choose exactly one Main surgeon.',
+  ERR_LB_NOTIN: 'You must be in the team (Main or assistant) to write it.', ERR_LB_PT: 'Write the patient\'s name.', ERR_LB_NOTG: 'His Telegram is not linked to the app yet.',
+  ERR_LB_TGFAIL: 'Telegram did not take it — try again.', ERR_LB_PDF: 'The PDF could not be made — try again.', ERR_TG_OFF: 'The Telegram bot is not set up.'
+});
+Object.assign(I18N.ar, {
+  lc_save: '⭐ احفظ الحالة', lc_saved: '⭐ محفوظة', lc_lb: '📒 سجّل في اللوج بوك', lc_lbN: '📒 اللوج بوك ({n})',
+  lc_t: '⭐ احفظ الحالة دي', lc_folder: 'الفولدر', lc_noFolder: '— من غير فولدر —', lc_newFolder: '＋ فولدر جديد…', lc_newFolderPh: 'اسم الفولدر (مثلاً حوض، إصابات اتنست)',
+  lc_tags: '#هاشتاجات', lc_tagsPh: '#حوض #اتنست #تعليم', lc_learned: 'اتعلمت إيه', lc_learnedPh: 'الدرس، الغلطة اللي ممكن تحصل، هعمل إيه المرة الجاية…',
+  lc_doSave: '⭐ احفظ', lc_remove: 'شيلها من حالاتي', lc_removeQ: 'تشيل الحالة دي من قايمتك؟ (اللي كتبته هيضيع.)', lc_ok: '✓ اتحفظت في حالاتك', lc_gone: '✓ اتشالت',
+  lc_my: '📚 حالاتي', lc_mySub: 'المرضى اللي حفظتهم عشان تتعلم منهم — بالفولدر والهاشتاج.', lc_all: 'الكل', lc_none: 'مفيش حالات محفوظة لسه — افتح مريض واضغط ⭐ احفظ الحالة.',
+  lc_search: 'دوّر بالاسم أو التشخيص أو اللي اتعلمته…', lc_open: 'افتح المريض', lc_edit: '✏ تعديل', lc_shared: '👥 متشاركة معايا', lc_sharedBy: 'من {n}',
+  lc_fSet: '⚙ الفولدر', lc_fName: 'الاسم', lc_fShare: 'شارك الفولدر (قراءة بس)', lc_fSpec: 'كل اللي في تخصصي', lc_fPeople: 'أو ناس معينين:',
+  lc_fPeoplePh: 'دوّر على اسم…', lc_fDel: 'امسح الفولدر (الحالات بتفضل من غير فولدر)', lc_fDelQ: 'تمسح فولدر «{n}»؟ الحالات بتفضل في قايمتك.',
+  lc_fSaved: '✓ الفولدر اتحفظ', lc_fHint: 'اللي متشارك معاهم بيشوفوا الحالات من غير اسم المريض: السن والنوع والتشخيص واللي اتعلمته.',
+  lc_meT: 'التعلّم', lc_meS: 'حالاتك المحفوظة واللوج بوك بتاعك.',
+  ERR_CASE_MANY: 'كتير — امسح شوية الأول.',
+  lb_t: '📒 سجّل في اللوج بوك', lb_edit: '📒 تعديل التسجيل', lb_pt: 'المريض', lb_ptName: 'اسم المريض', lb_age: 'السن', lb_dx: 'التشخيص', lb_xray: 'كود الأشعة (مش لازم)',
+  lb_spec: 'التخصص', lb_setting: 'فين', lb_proc: 'العملية / الإجراء', lb_procPh: 'اكتب أو اختار…', lb_dop: 'التاريخ',
+  lb_team: 'الفريق', lb_main: 'الجراح الأساسي', lb_asst: 'مساعد', lb_addMe: '＋ أنا', lb_find: 'ضيف حد: دوّر على اسم، أو اكتب اسم سينيور',
+  lb_addName: '＋ ضيف «{n}» (مش على التطبيق)', lb_note: 'ملاحظة (مش لازم)', lb_save: '📒 احفظ', lb_saved: '✓ اتسجلت في لوج بوك كل اللي في الفريق',
+  lb_teamHint: 'جراح أساسي واحد. بتتحسب على طول لكل اللي في الفريق وعلى التطبيق.',
+  lb_my: '📒 اللوج بوك بتاعي', lb_of: '📒 لوج بوك — {n}', lb_who: 'النايب (المالك / القادة)', lb_allSpec: 'كل التخصصات', lb_any: 'أساسي ومساعد',
+  lb_onlyM: 'جراح أساسي', lb_onlyA: 'مساعد', lb_from: 'من', lb_to: 'لحد', lb_count: '{n} عملية · أساسي {m} · مساعد {a}',
+  lb_new: '＋ سجّل عملية', lb_pdf: '📄 نزّل PDF', lb_tg: '✈️ ابعته على تليجرامي', lb_tgOther: '✈️ ابعته على تليجرامه', lb_sent: '✓ اتبعت على تليجرام',
+  lb_none: 'مفيش حاجة متسجلة لسه.', lb_delQ: 'تمسح التسجيل ده من لوج بوك كل اللي فيه؟', lb_del: '🗑', lb_src_cpr: '🫀 من الإنعاش',
+  lb_rM: 'أساسي', lb_rA: 'مساعد', lb_by: 'كتبه {n}',
+  ERR_LB_PROC: 'اكتب العملية / الإجراء.', ERR_LB_DATE: 'اختار تاريخ صحيح (مش في المستقبل).', ERR_LB_MAIN: 'اختار جراح أساسي واحد بس.',
+  ERR_LB_NOTIN: 'لازم تكون في الفريق (أساسي أو مساعد) عشان تسجلها.', ERR_LB_PT: 'اكتب اسم المريض.', ERR_LB_NOTG: 'التليجرام بتاعه لسه مش مربوط بالتطبيق.',
+  ERR_LB_TGFAIL: 'تليجرام ما استلمش — جرّب تاني.', ERR_LB_PDF: 'الـ PDF ما اتعملش — جرّب تاني.', ERR_TG_OFF: 'بوت التليجرام مش متظبط.'
+});
+var LC86 = { r: null, f: '', tag: '', q: '' };
+var LB86 = { meta: null, d: null, f: { who: '', spec: '', role: '', from: '', to: '' }, r: null };
+function lc86Doc(){ return !!(S.auth && /^(Owner|Leader|ER Resident|Resident|Staff)$/.test(S.auth.role || '')); }
+function lc86Err(r){ toast(t((r && r.code) || 'ERR_NET'), 'err'); }
+function lc86Load(){ return apiQuiet('apiCaseList', A()).then(function(r){ if (r && r.ok) LC86.r = r; return r; }); }
+function lc86Of(iid){ return LC86.r ? LC86.r.cases.filter(function(c){ return String(c.iid) === String(iid); })[0] || null : null; }
+function lc86Today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+/* ---------- the patient page: ⭐ / 📒 ---------- */
+SEC_OF.lc86Pt = 'sum';
+function lc86PtDraw(){
+  var b = $('#ptBody'), p = S.P; if (!b || !p || !S.auth) return;
+  var el = $('#lc86Pt');
+  if (!el) { el = document.createElement('div'); el.id = 'lc86Pt'; el.className = 'card'; el.setAttribute('data-sec', 'sum'); var fc = $('#fileCard'); if (fc) fc.after(el); else b.appendChild(el); }
+  var c = lc86Of(p.InternalID), n = LB86.ptN && LB86.ptN.id === String(p.InternalID) ? LB86.ptN.n : 0;
+  el.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    '<button class="btn ' + (c ? '' : 'ghost ') + 'sm" data-lc86save="1" style="flex:1">' + esc(c ? t('lc_saved') + ' · ✏' : t('lc_save')) + '</button>' +
+    (lc86Doc() ? '<button class="btn ghost sm" data-lb86new="pt" style="flex:1">' + esc(n ? t('lc_lbN', { n: n }) : t('lc_lb')) + '</button>' : '') + '</div>' +
+    (c && (c.tags.length || c.learned) ? '<div class="hint" style="margin:6px 0 0">' + esc(c.tags.join(' ')) + (c.learned ? (c.tags.length ? ' · ' : '') + '💡 ' + esc(c.learned.slice(0, 120)) : '') + '</div>' : '');
+}
+var _v86RenderPatient = renderPatient;
+renderPatient = function(p){
+  var r = _v86RenderPatient.apply(this, arguments);
+  try {
+    if (p && !p.notFound && !p.noAccess) {
+      lc86PtDraw();
+      if (!LC86.r) lc86Load().then(function(){ if (S.P && S.P === p) lc86PtDraw(); });
+      if (lc86Doc() && (!LB86.ptN || LB86.ptN.id !== String(p.InternalID))) {
+        LB86.ptN = { id: String(p.InternalID), n: 0 };
+        apiQuiet('apiLbList', A(), { pid: String(p.InternalID) }).then(function(x){ if (x && x.ok && LB86.ptN && LB86.ptN.id === String(p.InternalID)) { LB86.ptN.n = x.n; LB86.ptN.list = x.list; if (S.P === p) lc86PtDraw(); } });
+      }
+    }
+  } catch (e) {}
+  return r;
+};
+
+/* ---------- ⭐ save / edit a case ---------- */
+function lc86SaveOpen(iid, c){
+  c = c || lc86Of(iid);
+  var F = (LC86.r && LC86.r.folders) || [], mine = {};
+  (LC86.r ? LC86.r.cases : []).forEach(function(x){ x.tags.forEach(function(g){ mine[g] = (mine[g] || 0) + 1; }); });
+  var tags = Object.keys(mine).sort(function(a, b){ return mine[b] - mine[a]; }).slice(0, 14);
+  LC86.ed = { iid: iid, id: c ? c.id : '' };
+  modal('<div id="lc86s"><h3 style="margin-top:0">' + esc(t('lc_t')) + '</h3>' +
+    (c && c.snap && c.snap.name ? '<div class="hint" style="margin-top:-4px"><bdi>' + esc(c.snap.name) + '</bdi>' + (c.snap.dx ? ' · ' + esc(c.snap.dx.slice(0, 90)) : '') + '</div>' : (S.P ? '<div class="hint" style="margin-top:-4px"><bdi>' + esc(S.P.Name || '') + '</bdi></div>' : '')) +
+    '<label class="lbl">' + esc(t('lc_folder')) + '</label><select id="lc86f"><option value="">' + esc(t('lc_noFolder')) + '</option>' +
+      F.map(function(f){ return '<option value="' + esc(f.id) + '"' + (c && c.folder === f.id ? ' selected' : '') + '>📁 ' + esc(f.name) + '</option>'; }).join('') +
+      '<option value="__new">' + esc(t('lc_newFolder')) + '</option></select>' +
+    '<input id="lc86nf" class="hide" maxlength="40" placeholder="' + esc(t('lc_newFolderPh')) + '" style="margin-top:6px">' +
+    '<label class="lbl" style="margin-top:10px">' + esc(t('lc_tags')) + '</label><input id="lc86t" dir="auto" maxlength="300" placeholder="' + esc(t('lc_tagsPh')) + '" value="' + esc(c ? c.tags.join(' ') : '') + '">' +
+    (tags.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + tags.map(function(g){ return '<button type="button" class="chip" style="min-height:32px;padding:4px 10px;font-size:13px" data-lc86tag="' + esc(g) + '">' + esc(g) + '</button>'; }).join('') + '</div>' : '') +
+    '<label class="lbl" style="margin-top:10px">💡 ' + esc(t('lc_learned')) + '</label><textarea id="lc86l" dir="auto" rows="5" maxlength="3000" placeholder="' + esc(t('lc_learnedPh')) + '">' + esc(c ? c.learned : '') + '</textarea>' +
+    '<div class="btns" style="margin-top:10px"><button class="btn" data-lc86go="1">' + esc(t('lc_doSave')) + '</button><button class="btn ghost" data-act="modalClose">' + esc(t('cancel')) + '</button></div>' +
+    (c ? '<button class="btn ghost sm" style="margin-top:8px;color:var(--err)" data-lc86del="' + esc(c.id) + '">' + esc(t('lc_remove')) + '</button>' : '') + '</div>');
+  var sel = $('#lc86f'); if (sel) sel.addEventListener('change', function(){ $('#lc86nf').classList.toggle('hide', sel.value !== '__new'); if (sel.value === '__new') $('#lc86nf').focus(); });
+}
+function lc86After(){ if (S.view === 'patient' && S.P) lc86PtDraw(); if (document.getElementById('lc86m') && $('#modal').classList.contains('on')) lc86MyDraw(); }
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-lc86save],[data-lc86tag],[data-lc86go],[data-lc86del],[data-lc86open],[data-lc86f],[data-lc86tg],[data-lc86ed],[data-lc86fs],[data-lc86fgo],[data-lc86fdel],[data-lc86pp],[data-lc86my],[data-lc86x]');
+  if (!b) return; e.preventDefault();
+  if (b.hasAttribute('data-lc86save')) { if (!S.P) return; var go1 = function(){ lc86SaveOpen(String(S.P.InternalID)); }; return LC86.r ? go1() : lc86Load().then(go1); }
+  if (b.hasAttribute('data-lc86tag')) { var ti = $('#lc86t'), g = b.getAttribute('data-lc86tag'); if (ti && (' ' + ti.value + ' ').toLowerCase().indexOf(' ' + g.toLowerCase() + ' ') < 0) ti.value = (ti.value.trim() + ' ' + g).trim(); b.classList.add('on'); return; }
+  if (b.hasAttribute('data-lc86go')) {
+    var sel = $('#lc86f').value, d = { id: LC86.ed.id, pid: LC86.ed.iid, tags: $('#lc86t').value, learned: $('#lc86l').value };
+    if (sel === '__new') { d.newFolder = $('#lc86nf').value.trim(); if (!d.newFolder) { $('#lc86nf').focus(); return; } } else d.folder = sel;
+    b.disabled = true;
+    return api('apiCaseSave', A(), d).then(function(r){
+      if (!r || !r.ok) { b.disabled = false; return lc86Err(r); }
+      closeModal(); toast(t('lc_ok'), 'ok'); lc86Load().then(lc86After);
+    }).catch(function(){ b.disabled = false; });
+  }
+  if (b.hasAttribute('data-lc86del')) {
+    if (!confirm(t('lc_removeQ'))) return;
+    return api('apiCaseDel', A(), b.getAttribute('data-lc86del')).then(function(r){ if (!r || !r.ok) return lc86Err(r); closeModal(); toast(t('lc_gone'), 'ok'); lc86Load().then(lc86After); });
+  }
+  if (b.hasAttribute('data-lc86my')) return lc86MyOpen();
+  if (b.hasAttribute('data-lc86open')) { closeModal(); return go('patient', b.getAttribute('data-lc86open')); }
+  if (b.hasAttribute('data-lc86f')) { LC86.f = b.getAttribute('data-lc86f'); LC86.tag = ''; return lc86MyDraw(); }
+  if (b.hasAttribute('data-lc86tg')) { var tg = b.getAttribute('data-lc86tg'); LC86.tag = LC86.tag === tg ? '' : tg; return lc86MyDraw(); }
+  if (b.hasAttribute('data-lc86ed')) { var cc = (LC86.r.cases || []).filter(function(x){ return x.id === b.getAttribute('data-lc86ed'); })[0]; if (cc) lc86SaveOpen(cc.iid, cc); return; }
+  if (b.hasAttribute('data-lc86fs')) return lc86FolderOpen(b.getAttribute('data-lc86fs'));
+  if (b.hasAttribute('data-lc86pp')) { var c2 = b.getAttribute('data-lc86pp'), L = LC86.fs.share, i = L.indexOf(c2); if (i >= 0) L.splice(i, 1); else L.push(c2); return lc86FolderDraw(); }
+  if (b.hasAttribute('data-lc86fgo')) {
+    b.disabled = true;
+    return api('apiCaseFolderSave', A(), { id: LC86.fs.id, name: $('#lc86fn').value, share: LC86.fs.share, spec: $('#lc86fsp').checked }).then(function(r){
+      if (!r || !r.ok) { b.disabled = false; return lc86Err(r); } toast(t('lc_fSaved'), 'ok'); lc86Load().then(lc86MyOpen); }).catch(function(){ b.disabled = false; });
+  }
+  if (b.hasAttribute('data-lc86fdel')) {
+    var f0 = (LC86.r.folders || []).filter(function(x){ return x.id === LC86.fs.id; })[0];
+    if (!confirm(t('lc_fDelQ', { n: f0 ? f0.name : '' }))) return;
+    return api('apiCaseFolderSave', A(), { id: LC86.fs.id, del: true }).then(function(r){ if (!r || !r.ok) return lc86Err(r); LC86.f = ''; lc86Load().then(lc86MyOpen); });
+  }
+  if (b.hasAttribute('data-lc86x')) return lc86MyOpen();
+});
+
+/* ---------- 📚 my cases ---------- */
+function lc86MyOpen(){
+  var show = function(){ modal('<div id="lc86m"></div>'); lc86MyDraw(); };
+  return lc86Load().then(show);
+}
+function lc86Card(c, shared){
+  var s = c.snap || {}, when = c.up ? new Date(c.up).toLocaleDateString(S.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: '2-digit' }) : '';
+  return '<div style="padding:9px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:baseline">' +
+    '<b style="flex:1;min-width:0">' + (shared ? esc([s.age, s.sex].filter(String).join(' ')) : '<bdi>' + esc(s.name || '—') + '</bdi> <small class="hint" style="margin:0">' + esc([s.age, s.sex].filter(String).join(' ')) + '</small>') + '</b>' +
+    '<small class="hint" style="margin:0">' + esc(when) + '</small></div>' +
+    (s.dx ? '<div style="font-size:13.5px;margin-top:2px">' + esc(s.dx.slice(0, 200)) + '</div>' : '') +
+    (s.mot || s.dispo ? '<div class="hint" style="margin:2px 0 0">' + esc([s.mot, s.dispo].filter(String).join(' · ')) + '</div>' : '') +
+    (c.tags.length ? '<div style="margin-top:3px;font-size:13px;color:var(--acc)">' + esc(c.tags.join(' ')) + '</div>' : '') +
+    (c.learned ? '<div style="margin-top:4px;padding:6px 8px;border-radius:8px;background:var(--warn-s);font-size:13.5px;white-space:pre-wrap" dir="auto">💡 ' + esc(c.learned) + '</div>' : '') +
+    (shared ? '' : '<div style="display:flex;gap:6px;margin-top:6px">' + (c.iid ? '<button class="btn ghost sm" data-lc86open="' + esc(c.iid) + '">' + esc(t('lc_open')) + '</button>' : '') +
+      '<button class="btn ghost sm" data-lc86ed="' + esc(c.id) + '">' + esc(t('lc_edit')) + '</button></div>') + '</div>';
+}
+function lc86MyDraw(){
+  var box = $('#lc86m'), r = LC86.r; if (!box || !r) return;
+  var keepQ = ($('#lc86q') || {}).value; if (keepQ != null) LC86.q = keepQ;
+  var F = r.folders || [], q = String(LC86.q || '').toLowerCase().trim();
+  var inF = function(c){ return !LC86.f ? true : LC86.f === '__none' ? !c.folder : c.folder === LC86.f; };
+  var tagN = {}; r.cases.filter(inF).forEach(function(c){ c.tags.forEach(function(g){ tagN[g] = (tagN[g] || 0) + 1; }); });
+  var L = r.cases.filter(function(c){
+    if (!inF(c)) return false; if (LC86.tag && c.tags.indexOf(LC86.tag) < 0) return false;
+    if (!q) return true; var s = c.snap || {}; return [s.name, s.dx, s.mot, c.learned, c.tags.join(' ')].join(' ').toLowerCase().indexOf(q) >= 0;
+  });
+  var chip = function(attr, v, on, label){ return '<button class="chip' + (on ? ' on' : '') + '" style="min-height:34px;padding:5px 11px;font-size:13.5px" ' + attr + '="' + esc(v) + '">' + label + '</button>'; };
+  var curF = F.filter(function(f){ return f.id === LC86.f; })[0];
+  box.innerHTML = '<h3 style="margin-top:0">' + esc(t('lc_my')) + ' <span class="pill">' + r.cases.length + '</span></h3><div class="hint">' + esc(t('lc_mySub')) + '</div>' +
+    '<input id="lc86q" dir="auto" placeholder="' + esc(t('lc_search')) + '" value="' + esc(LC86.q || '') + '" style="margin:6px 0">' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap">' + chip('data-lc86f', '', !LC86.f, esc(t('lc_all'))) +
+      F.map(function(f){ var n = r.cases.filter(function(c){ return c.folder === f.id; }).length; return chip('data-lc86f', f.id, LC86.f === f.id, '📁 ' + esc(f.name) + ' <small>' + n + '</small>' + (f.spec || f.share.length ? ' 👥' : '')); }).join('') +
+      (r.cases.some(function(c){ return !c.folder; }) && F.length ? chip('data-lc86f', '__none', LC86.f === '__none', esc(t('lc_noFolder'))) : '') + '</div>' +
+    (curF ? '<button class="btn ghost sm" style="margin-top:6px" data-lc86fs="' + esc(curF.id) + '">' + esc(t('lc_fSet')) + ' · ' + esc(curF.name) + '</button>' : '') +
+    (Object.keys(tagN).length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + Object.keys(tagN).sort(function(a, b){ return tagN[b] - tagN[a]; }).slice(0, 20)
+      .map(function(g){ return chip('data-lc86tg', g, LC86.tag === g, esc(g) + ' <small>' + tagN[g] + '</small>'); }).join('') + '</div>' : '') +
+    '<div style="max-height:52vh;overflow:auto;margin-top:6px">' + (L.length ? L.map(function(c){ return lc86Card(c, false); }).join('') : '<div class="empty">' + esc(t('lc_none')) + '</div>') +
+    (r.shared && r.shared.length ? '<h4 style="margin:14px 0 4px">' + esc(t('lc_shared')) + '</h4>' + r.shared.map(function(f){
+      return '<details style="margin:4px 0"><summary><b>📁 ' + esc(f.name) + '</b> <small class="hint">' + esc(t('lc_sharedBy', { n: f.owner })) + ' · ' + f.cases.length + '</small></summary>' +
+        f.cases.map(function(c){ return lc86Card(c, true); }).join('') + '</details>'; }).join('') : '') + '</div>' +
+    '<button class="btn ghost" style="width:100%;margin-top:8px" data-act="modalClose">' + esc(t('up85_close')) + '</button>';
+  var qi = $('#lc86q'); if (qi) { qi.addEventListener('input', function(){ LC86.q = qi.value; clearTimeout(LC86.qt); LC86.qt = setTimeout(function(){ lc86MyDraw(); var x = $('#lc86q'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 250); }); }
+}
+/* ⚙ a folder: name · share */
+function lc86FolderOpen(id){
+  var f = (LC86.r.folders || []).filter(function(x){ return x.id === id; })[0]; if (!f) return;
+  LC86.fs = { id: id, name: f.name, share: f.share.slice(), spec: f.spec, q: '' };
+  var go1 = function(){ lc86FolderDraw(); };
+  if (LC86.people) return go1();
+  apiQuiet('apiCasePeople', A()).then(function(r){ LC86.people = (r && r.people) || []; go1(); });
+}
+function lc86FolderDraw(){
+  var fs = LC86.fs, P = LC86.people || [], nm = ($('#lc86fn') || {}).value; if (nm != null) fs.name = nm;
+  var sp = $('#lc86fsp'); if (sp) fs.spec = sp.checked; var qq = $('#lc86pq'); if (qq) fs.q = qq.value;
+  var q = String(fs.q || '').toLowerCase().trim(), byC = {}; P.forEach(function(p){ byC[p.c.toUpperCase()] = p; });
+  var hits = q ? P.filter(function(p){ return (p.n + ' ' + p.c).toLowerCase().indexOf(q) >= 0 && fs.share.indexOf(p.c.toUpperCase()) < 0 && fs.share.indexOf(p.c) < 0; }).slice(0, 8) : [];
+  modal('<div id="lc86fbox"><h3 style="margin-top:0">' + esc(t('lc_fSet')) + '</h3>' +
+    '<label class="lbl">' + esc(t('lc_fName')) + '</label><input id="lc86fn" maxlength="40" value="' + esc(fs.name) + '">' +
+    '<h4 style="margin:12px 0 4px">👥 ' + esc(t('lc_fShare')) + '</h4>' +
+    '<label class="tog"><input type="checkbox" id="lc86fsp"' + (fs.spec ? ' checked' : '') + '><span class="sw"></span><span><b>' + esc(t('lc_fSpec')) + '</b></span></label>' +
+    '<div class="hint" style="margin-top:8px">' + esc(t('lc_fPeople')) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      fs.share.map(function(c){ var p = byC[String(c).toUpperCase()]; return '<button class="chip on" style="min-height:32px;padding:4px 10px;font-size:13px" data-lc86pp="' + esc(c) + '">' + esc(p ? p.n : c) + ' ✕</button>'; }).join('') + '</div>' +
+    '<input id="lc86pq" dir="auto" placeholder="' + esc(t('lc_fPeoplePh')) + '" value="' + esc(fs.q || '') + '" style="margin-top:6px">' +
+    '<div>' + hits.map(function(p){ return '<button class="chip" style="min-height:32px;padding:4px 10px;font-size:13px;margin:4px 4px 0 0" data-lc86pp="' + esc(p.c) + '">＋ ' + esc(p.n) + ' <small>' + esc(p.s) + '</small></button>'; }).join('') + '</div>' +
+    '<div class="hint" style="margin-top:8px">' + esc(t('lc_fHint')) + '</div>' +
+    '<div class="btns" style="margin-top:10px"><button class="btn" data-lc86fgo="1">' + esc(t('lc_doSave')) + '</button><button class="btn ghost" data-lc86x="1">' + esc(t('cancel')) + '</button></div>' +
+    '<button class="btn ghost sm" style="margin-top:8px;color:var(--err)" data-lc86fdel="1">' + esc(t('lc_fDel')) + '</button></div>');
+  var pi = $('#lc86pq'); if (pi) pi.addEventListener('input', function(){ clearTimeout(LC86.pt); LC86.pt = setTimeout(function(){ lc86FolderDraw(); var x = $('#lc86pq'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 250); });
+}
+
+/* ---------- 📒 record an operation ---------- */
+function lb86Meta(){ return LB86.meta ? Promise.resolve(LB86.meta) : apiQuiet('apiLbMeta', A()).then(function(r){ if (r && r.ok) LB86.meta = r; return LB86.meta; }); }
+function lb86New(src, entry){
+  lb86Meta().then(function(m){
+    if (!m) return toast(t('ERR_NO_PERM'), 'err');
+    if (entry) LB86.d = { id: entry.id, pid: entry.iid, name: entry.name, age: entry.age, dx: entry.dx, xray: entry.xray, spec: entry.spec, setting: entry.setting, proc: entry.proc, dop: entry.dop,
+                          team: entry.team.map(function(x){ return { c: x.c, n: x.n, r: x.r }; }), note: entry.note, q: '' };
+    else {
+      var p = src === 'pt' && S.P ? S.P : null;
+      LB86.d = { id: '', pid: p ? String(p.InternalID) : '', name: p ? String(p.Name || '') : '', age: p ? String(p.Age || '') : '', dx: p ? String(p.Diagnosis || '') : '', xray: '', spec: m.me.s,
+                 setting: m.me.s === 'ER' ? 'ER' : 'OR', proc: '', dop: lc86Today(), team: [{ c: m.me.c, n: m.me.n, r: 'M' }], note: '', q: '' };
+    }
+    lb86Draw();
+  });
+}
+function lb86Keep(){
+  var d = LB86.d; if (!d || !$('#lb86')) return;
+  ['name', 'age', 'dx', 'xray', 'proc', 'dop', 'note', 'q'].forEach(function(k){ var el = $('#lb86_' + k); if (el) d[k] = el.value; });
+  var sp = $('#lb86_spec'); if (sp) d.spec = sp.value; var st = $('#lb86_setting'); if (st) d.setting = st.value;
+}
+function lb86Draw(){
+  var d = LB86.d, m = LB86.meta, keepFocus = document.activeElement && document.activeElement.id; if (!d || !m) return;
+  var procs = (m.procs[d.spec] || []).concat(d.spec !== 'ER' ? [] : []), q = String(d.q || '').toLowerCase().trim();
+  var inTeam = {}; d.team.forEach(function(x){ if (x.c) inTeam[x.c.toUpperCase()] = 1; });
+  var hits = q.length >= 2 ? m.people.filter(function(p){ return !inTeam[p.c.toUpperCase()] && (p.n + ' ' + p.c).toLowerCase().indexOf(q) >= 0; }).slice(0, 8) : [];
+  var row = function(x, i){ return '<div style="display:flex;gap:6px;align-items:center;padding:4px 0"><b style="flex:1;min-width:0" dir="auto">' + esc(x.n) + (x.c ? '' : ' <small class="hint">✍</small>') + '</b>' +
+    '<button class="chip' + (x.r === 'M' ? ' on' : '') + '" style="min-height:32px;padding:3px 10px;font-size:13px" data-lb86r="' + i + '|M">' + esc(t('lb_main')) + '</button>' +
+    '<button class="chip' + (x.r === 'A' ? ' on' : '') + '" style="min-height:32px;padding:3px 10px;font-size:13px" data-lb86r="' + i + '|A">' + esc(t('lb_asst')) + '</button>' +
+    '<button class="btn ghost sm" style="min-height:32px;padding:2px 8px" data-lb86rm="' + i + '">✕</button></div>'; };
+  modal('<div id="lb86"><h3 style="margin-top:0">' + esc(d.id ? t('lb_edit') : t('lb_t')) + '</h3>' +
+    '<label class="lbl">' + esc(t('lb_pt')) + '</label>' +
+    (d.pid ? '<div class="hint" style="margin:0 0 4px"><bdi>' + esc(d.name) + '</bdi>' + (d.age ? ' · ' + esc(d.age) : '') + '</div>' :
+      '<input id="lb86_name" dir="auto" maxlength="80" placeholder="' + esc(t('lb_ptName')) + '" value="' + esc(d.name) + '"><div class="grid2" style="margin-top:6px"><input id="lb86_age" maxlength="12" placeholder="' + esc(t('lb_age')) + '" value="' + esc(d.age) + '">' +
+      '<input id="lb86_xray" inputmode="numeric" maxlength="12" placeholder="' + esc(t('lb_xray')) + '" value="' + esc(d.xray) + '"></div>') +
+    '<input id="lb86_dx" dir="auto" maxlength="300" placeholder="' + esc(t('lb_dx')) + '" value="' + esc(d.dx) + '" style="margin-top:6px">' +
+    '<div class="grid2" style="margin-top:8px"><div><label class="lbl">' + esc(t('lb_spec')) + '</label><select id="lb86_spec">' + m.specs.map(function(s){ return '<option value="' + esc(s.c) + '"' + (s.c === d.spec ? ' selected' : '') + '>' + esc(s.n) + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="lbl">' + esc(t('lb_setting')) + '</label><select id="lb86_setting">' + m.settings.map(function(s){ return '<option' + (s === d.setting ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div></div>' +
+    '<label class="lbl" style="margin-top:8px">' + esc(t('lb_proc')) + ' *</label><input id="lb86_proc" list="lb86pl" dir="auto" maxlength="160" placeholder="' + esc(t('lb_procPh')) + '" value="' + esc(d.proc) + '">' +
+      '<datalist id="lb86pl">' + procs.map(function(x){ return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' +
+    '<label class="lbl" style="margin-top:8px">' + esc(t('lb_dop')) + ' *</label><input id="lb86_dop" type="date" max="' + lc86Today() + '" value="' + esc(d.dop) + '">' +
+    '<h4 style="margin:12px 0 2px">👥 ' + esc(t('lb_team')) + '</h4><div class="hint" style="margin:0 0 4px">' + esc(t('lb_teamHint')) + '</div>' + d.team.map(row).join('') +
+    (inTeam[String(m.me.c).toUpperCase()] ? '' : '<button class="btn ghost sm" data-lb86me="1">' + esc(t('lb_addMe')) + '</button>') +
+    '<input id="lb86_q" dir="auto" placeholder="' + esc(t('lb_find')) + '" value="' + esc(d.q) + '" style="margin-top:6px">' +
+    '<div>' + hits.map(function(p){ return '<button class="chip" style="min-height:32px;padding:4px 10px;font-size:13px;margin:4px 4px 0 0" data-lb86add="' + esc(p.c) + '">＋ ' + esc(p.n) + ' <small>' + esc(p.s) + '</small></button>'; }).join('') +
+      (q.length >= 3 ? '<button class="chip" style="min-height:32px;padding:4px 10px;font-size:13px;margin:4px 4px 0 0" data-lb86addn="1">' + esc(t('lb_addName', { n: d.q.trim() })) + '</button>' : '') + '</div>' +
+    '<label class="lbl" style="margin-top:8px">' + esc(t('lb_note')) + '</label><input id="lb86_note" dir="auto" maxlength="300" value="' + esc(d.note) + '">' +
+    '<div class="btns" style="margin-top:10px"><button class="btn" data-lb86go="1">' + esc(t('lb_save')) + '</button><button class="btn ghost" data-act="modalClose">' + esc(t('cancel')) + '</button></div></div>');
+  var qi = $('#lb86_q'); if (qi) qi.addEventListener('input', function(){ clearTimeout(LB86.qt); LB86.qt = setTimeout(function(){ lb86Keep(); lb86Draw(); }, 250); });
+  var sp = $('#lb86_spec'); if (sp) sp.addEventListener('change', function(){ lb86Keep(); lb86Draw(); });
+  if (keepFocus) { var f = document.getElementById(keepFocus); if (f && f.focus) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} } }
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-lb86new],[data-lb86r],[data-lb86rm],[data-lb86me],[data-lb86add],[data-lb86addn],[data-lb86go],[data-lb86my],[data-lb86ed],[data-lb86del],[data-lb86pdf],[data-lb86tg],[data-lb86fl]');
+  if (!b) return; e.preventDefault();
+  if (b.hasAttribute('data-lb86new')) return lb86New(b.getAttribute('data-lb86new'));
+  if (b.hasAttribute('data-lb86my')) return lb86MyOpen();
+  if (b.hasAttribute('data-lb86ed')) { var en = (LB86.r && LB86.r.list || []).concat((LB86.ptN && LB86.ptN.list) || []).filter(function(x){ return x.id === b.getAttribute('data-lb86ed'); })[0]; if (en) lb86New('', en); return; }
+  if (b.hasAttribute('data-lb86del')) {
+    if (!confirm(t('lb_delQ'))) return;
+    return api('apiLbDel', A(), b.getAttribute('data-lb86del')).then(function(r){ if (!r || !r.ok) return lc86Err(r); toast('✓', 'ok'); LB86.ptN = null; lb86MyLoad(); });
+  }
+  if (b.hasAttribute('data-lb86pdf') || b.hasAttribute('data-lb86tg')) { lb86FKeep(); var tg = b.hasAttribute('data-lb86tg'); b.disabled = true;
+    return api(tg ? 'apiLbSend' : 'apiLbPdf', A(), LB86.f).then(function(r){
+      b.disabled = false; if (!r || !r.ok) return lc86Err(r);
+      if (tg) return toast(t('lb_sent'), 'ok');
+      saveData('data:application/pdf;base64,' + r.b64, r.name);
+    }).catch(function(){ b.disabled = false; });
+  }
+  if (b.hasAttribute('data-lb86fl')) { lb86FKeep(); var kv = b.getAttribute('data-lb86fl').split('='); LB86.f[kv[0]] = kv[1]; return lb86MyLoad(); }
+  var d = LB86.d; if (!d) return; lb86Keep();
+  if (b.hasAttribute('data-lb86r')) { var z = b.getAttribute('data-lb86r').split('|'), i = +z[0];
+    if (z[1] === 'M') d.team.forEach(function(x, j){ if (x.r === 'M' && j !== i) x.r = 'A'; });
+    d.team[i].r = z[1]; return lb86Draw(); }
+  if (b.hasAttribute('data-lb86rm')) { d.team.splice(+b.getAttribute('data-lb86rm'), 1); return lb86Draw(); }
+  if (b.hasAttribute('data-lb86me')) { d.team.push({ c: LB86.meta.me.c, n: LB86.meta.me.n, r: d.team.some(function(x){ return x.r === 'M'; }) ? 'A' : 'M' }); return lb86Draw(); }
+  if (b.hasAttribute('data-lb86add')) { var p = LB86.meta.people.filter(function(x){ return x.c === b.getAttribute('data-lb86add'); })[0];
+    if (p) d.team.push({ c: p.c, n: p.n, r: d.team.some(function(x){ return x.r === 'M'; }) ? 'A' : 'M' }); d.q = ''; return lb86Draw(); }
+  if (b.hasAttribute('data-lb86addn')) { var nm = String(d.q || '').trim(); if (nm) d.team.push({ c: '', n: nm, r: d.team.some(function(x){ return x.r === 'M'; }) ? 'A' : 'M' }); d.q = ''; return lb86Draw(); }
+  if (b.hasAttribute('data-lb86go')) {
+    b.disabled = true;
+    return api('apiLbSave', A(), { id: d.id, pid: d.pid, name: d.name, age: d.age, dx: d.dx, xray: d.xray, spec: d.spec, setting: d.setting, proc: d.proc, dop: d.dop, team: d.team, note: d.note }).then(function(r){
+      if (!r || !r.ok) { b.disabled = false; return lc86Err(r); }
+      closeModal(); toast(t('lb_saved'), 'ok'); LB86.d = null; LB86.ptN = null;
+      if (S.view === 'patient' && S.P) renderPatient(S.P);
+      if (LB86.back) { LB86.back = false; lb86MyOpen(); }
+    }).catch(function(){ b.disabled = false; });
+  }
+});
+
+/* ---------- 📒 my logbook (the owner / leaders: anybody's) ---------- */
+function lb86FKeep(){ var f = LB86.f; ['who', 'spec', 'from', 'to'].forEach(function(k){ var el = $('#lb86f_' + k); if (el) f[k] = el.value; }); }
+function lb86MyOpen(){ lb86Meta().then(function(m){ if (!m) return toast(t('ERR_NO_PERM'), 'err'); modal('<div id="lb86m"><div class="empty">…</div></div>'); lb86MyLoad(); }); }
+function lb86MyLoad(){ return api('apiLbList', A(), LB86.f).then(function(r){ if (!r || !r.ok) return lc86Err(r); LB86.r = r; lb86MyDraw(); }); }
+function lb86MyDraw(){
+  var box = $('#lb86m'), r = LB86.r, m = LB86.meta, f = LB86.f; if (!box || !r || !m) return;
+  var other = f.who && String(f.who).toUpperCase() !== String(m.me.c).toUpperCase();
+  var chip = function(k, v, label){ return '<button class="chip' + ((f[k] || '') === v ? ' on' : '') + '" style="min-height:34px;padding:5px 11px;font-size:13.5px" data-lb86fl="' + k + '=' + esc(v) + '">' + esc(label) + '</button>'; };
+  var item = function(x){
+    var others = x.team.filter(function(y){ return !(y.c && String(y.c).toUpperCase() === String(r.who.c).toUpperCase()); }).map(function(y){ return (y.r === 'M' ? '★ ' : '') + y.n; }).join(', ');
+    return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;min-width:0">' + esc(x.proc) + '</b><small class="hint" style="margin:0" dir="ltr">' + esc(x.dop) + '</small></div>' +
+      '<div class="hint" style="margin:2px 0 0"><span class="pill">' + esc(x.role === 'M' ? t('lb_rM') : t('lb_rA')) + '</span> ' + esc([x.specName, x.setting].filter(String).join(' · ')) + (x.src === 'cpr' ? ' · ' + esc(t('lb_src_cpr')) : '') + '</div>' +
+      '<div style="font-size:13.5px;margin-top:2px"><bdi>' + esc(x.name) + '</bdi>' + (x.age ? ' · ' + esc(x.age) : '') + (x.dx ? ' — ' + esc(x.dx.slice(0, 120)) : '') + '</div>' +
+      (others ? '<div class="hint" style="margin:2px 0 0">👥 ' + esc(others) + '</div>' : '') +
+      '<div style="display:flex;gap:6px;margin-top:4px"><button class="btn ghost sm" style="min-height:34px" data-lb86ed="' + esc(x.id) + '">✏</button><button class="btn ghost sm" style="min-height:34px" data-lb86del="' + esc(x.id) + '">' + esc(t('lb_del')) + '</button>' +
+      (x.iid ? '<button class="btn ghost sm" style="min-height:34px" data-lc86open="' + esc(x.iid) + '">' + esc(t('lc_open')) + '</button>' : '') + '</div></div>';
+  };
+  box.innerHTML = '<h3 style="margin-top:0">' + esc(other ? t('lb_of', { n: r.who.n }) : t('lb_my')) + '</h3>' +
+    (m.boss ? '<label class="lbl">' + esc(t('lb_who')) + '</label><select id="lb86f_who" onchange="lb86FKeep();lb86MyLoad()"><option value="">' + esc(m.me.n) + '</option>' +
+      m.people.filter(function(p){ return p.c !== m.me.c; }).sort(function(a, b){ return a.n < b.n ? -1 : 1; }).map(function(p){ return '<option value="' + esc(p.c) + '"' + (f.who === p.c ? ' selected' : '') + '>' + esc(p.n + ' · ' + p.s) + '</option>'; }).join('') + '</select>' : '') +
+    '<div class="grid2" style="margin-top:6px"><select id="lb86f_spec" onchange="lb86FKeep();lb86MyLoad()"><option value="">' + esc(t('lb_allSpec')) + '</option>' +
+      m.specs.map(function(s){ return '<option value="' + esc(s.c) + '"' + (f.spec === s.c ? ' selected' : '') + '>' + esc(s.n) + '</option>'; }).join('') + '</select>' +
+      '<div style="display:flex;gap:4px">' + chip('role', '', t('lb_any')) + chip('role', 'M', t('lb_onlyM')) + chip('role', 'A', t('lb_onlyA')) + '</div></div>' +
+    '<div class="grid2" style="margin-top:6px"><label class="hint" style="margin:0">' + esc(t('lb_from')) + '<input id="lb86f_from" type="date" value="' + esc(f.from) + '" onchange="lb86FKeep();lb86MyLoad()"></label>' +
+      '<label class="hint" style="margin:0">' + esc(t('lb_to')) + '<input id="lb86f_to" type="date" value="' + esc(f.to) + '" onchange="lb86FKeep();lb86MyLoad()"></label></div>' +
+    '<div class="alert" style="margin-top:8px">' + esc(t('lb_count', { n: r.n, m: r.main, a: r.assist })) + '</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-lb86pdf="1" style="flex:1">' + esc(t('lb_pdf')) + '</button><button class="btn ghost sm" data-lb86tg="1" style="flex:1">' + esc(other ? t('lb_tgOther') : t('lb_tg')) + '</button></div>' +
+    (other ? '' : '<button class="btn ghost sm" style="width:100%;margin-top:6px" data-lb86new="my">' + esc(t('lb_new')) + '</button>') +
+    '<div style="max-height:44vh;overflow:auto;margin-top:6px">' + (r.list.length ? r.list.map(item).join('') : '<div class="empty">' + esc(t('lb_none')) + '</div>') + '</div>' +
+    '<button class="btn ghost" style="width:100%;margin-top:8px" data-act="modalClose">' + esc(t('up85_close')) + '</button>';
+}
+/* a new entry from "My logbook" comes back to it */
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-lb86new="my"]')) LB86.back = true; }, true);
+
+/* ---------- Me: 📚 Learning (saved cases + logbook) ---------- */
+/* its own group at the top of the Me page */
+ME_G.unshift(['learn', '📚', ['lc86Me'], 'lc_meT', 'lc_meS']);
+var _v86Pick = mePick;
+mePick = function(c){ return c && c.id === 'lc86Me' ? 'learn' : _v86Pick.apply(this, arguments); };
+var _v86Me = renderMe;
+renderMe = function(){
+  var r = _v86Me.apply(this, arguments);
+  setTimeout(function(){
+    try {
+      var host = $('#meBody'); if (!host || !S.auth || $('#lc86Me')) return;
+      var el = document.createElement('div'); el.className = 'card'; el.id = 'lc86Me';
+      el.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" style="flex:1" data-lc86my="1">' + esc(t('lc_my')) + '</button>' +
+        (lc86Doc() ? '<button class="btn ghost sm" style="flex:1" data-lb86my="1">' + esc(t('lb_my')) + '</button>' : '') + '</div>';
+      host.appendChild(el); try { meHub(); } catch (e) {}
+    } catch (e) {}
+  }, 30);
+  return r;
+};
 
 /* V4-END */
 /* =====================================================================
