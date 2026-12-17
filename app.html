@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- ══ TER-FILE Index.html v8.6 · 17-Dec-2026 ══ before this: v8.4 · 15-Dec-2026 ══ -->
+<!-- ══ TER-FILE Index.html v8.7 · 17-Dec-2026 ══ before this: v8.6 · 17-Dec-2026 ══ -->
 <html lang="en" dir="ltr" data-theme="dark" translate="no">
 <head>
 <title>Assiut Trauma Hospital</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '8.6';
+<script>var GH_V = '8.7';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -2573,7 +2573,7 @@ var BOOT = (function(){
    ===================================================================== */
 var I18N = {
 en:{ app:'Assiut Trauma Hospital', hosp:'Assiut Trauma Hospital', hospSub:'Emergency & Trauma', designed:'Designed by', back:'Back',
-  loginTitle:'Sign in', loginSub:'Once per device. The weekly ER code changes every Friday.', resident:'Resident code', weekly:'Weekly code (staff: leave it empty)',
+  loginTitle:'Sign in', loginSub:'Once per device. The weekly ER code changes every Friday.', resident:'Your code or username', weekly:'Weekly ER code (staff and Ahwal desk nurses: leave it empty)',
   signin:'Sign in', signout:'Sign out', signedAs:'Signed in as', hello:'Hello', newPatient:'Register new patient',
   newPatientSub:'New ER intake — under a minute', searchPh:'Search name, number, phone, national ID…', today:'Today', inErNow:'In ER now',
   total:'Total', tabEr:'In ER now', tabRecent:'Recent', noPatients:'No patients here', noMatch:'No matches', loading:'Loading…',
@@ -2619,13 +2619,13 @@ en:{ app:'Assiut Trauma Hospital', hosp:'Assiut Trauma Hospital', hospSub:'Emerg
   ERR_RESIDENCE:'Choose residence', ERR_TIME:'Enter date and time of trauma', ERR_NID:'National ID must be 14 valid digits', ERR_MOT:'Choose the mechanism of trauma',
   ERR_GCS:'Complete the GCS', ERR_VITALS:'Enter SBP, HR, RR and SpO₂ — or tick “Walking & talking”', ERR_DX:'Enter complaint / diagnosis',
   ERR_SPECS:'Choose at least one specialty', ERR_SPEC_WHY:'Tell why each specialty is needed (tap a reason or write one).',
-  why_t:'Why {s}?', why_ph:'Details (e.g. Rt femur, deformity, pulse absent)', why_main:'★ Main', why_also:'☆ Also', why_auto:'added automatically', ERR_OVERRIDE:'Write why you changed the category', ERR_AUTH_MISSING:'Enter resident code and weekly code',
-  ERR_AUTH_USER:'Resident code not found or inactive', ERR_AUTH_WEEK:'Weekly ER code is wrong for this week (Fri → Thu)',
+  why_t:'Why {s}?', why_ph:'Details (e.g. Rt femur, deformity, pulse absent)', why_main:'★ Main', why_also:'☆ Also', why_auto:'added automatically', ERR_OVERRIDE:'Write why you changed the category', ERR_AUTH_MISSING:'Enter your username and the weekly ER code (staff and Ahwal desk nurses: no weekly code)',
+  ERR_AUTH_USER:'Username / code not found or stopped', ERR_AUTH_WEEK:'Weekly ER code is wrong for this week (Fri → Thu)',
   ERR_CONSULT:'Specialty, diagnosis and decision are required', ERR_NOTFOUND:'Patient not found', ERR_DISPO:'Choose a decision',
   ERR_ADMIT_SPEC:'Choose the admitting specialty', ERR_REFER:'Write where the patient is referred to',
   ERR_TG_CHAT:'No Telegram chat for this specialty (Lookups → Extra1)', ERR_TG_SEND:'Telegram failed — check TELEGRAM_TOKEN', ERR_FUTURE:'Time of trauma is in the future' },
-ar:{ app:'مستشفى أسيوط للإصابات', hosp:'مستشفى أسيوط للإصابات', hospSub:'الطوارئ والإصابات', designed:'تصميم', back:'رجوع',
-  loginTitle:'تسجيل الدخول', loginSub:'مرة واحدة على كل جهاز. كود الطوارئ الأسبوعي يتغير كل جمعة.', resident:'كود الطبيب المقيم', weekly:'الكود الأسبوعي (الاستاف: سيبه فاضي)',
+ar:{ app:'مستشفى إصابات أسيوط', hosp:'مستشفى إصابات أسيوط', hospSub:'الطوارئ والإصابات', designed:'تصميم', back:'رجوع',
+  loginTitle:'تسجيل الدخول', loginSub:'مرة واحدة على كل جهاز. كود الطوارئ الأسبوعي يتغير كل جمعة.', resident:'الكود أو اسم المستخدم', weekly:'كود الطوارئ الأسبوعي (الاستاف وتمريض الأحوال: سيبه فاضي)',
   signin:'دخول', signout:'تسجيل الخروج', signedAs:'مسجل باسم', hello:'أهلاً', newPatient:'تسجيل مريض جديد',
   newPatientSub:'استقبال طوارئ جديد — أقل من دقيقة', searchPh:'ابحث بالاسم أو الرقم أو التليفون أو الرقم القومي…', today:'النهارده', inErNow:'في الطوارئ',
   total:'الإجمالي', tabEr:'في الطوارئ الآن', tabRecent:'الأحدث', noPatients:'لا يوجد مرضى هنا', noMatch:'لا توجد نتائج', loading:'جاري التحميل…',
@@ -2671,8 +2671,8 @@ ar:{ app:'مستشفى أسيوط للإصابات', hosp:'مستشفى أسيو
   ERR_RESIDENCE:'اختر محل الإقامة', ERR_TIME:'اكتب تاريخ ووقت الإصابة', ERR_NID:'الرقم القومي لازم 14 رقم صحيح', ERR_MOT:'اختر طريقة الإصابة',
   ERR_GCS:'أكمل GCS', ERR_VITALS:'اكتب الضغط والنبض والتنفس والأكسجين — أو اختر "ماشي وبيتكلم"', ERR_DX:'اكتب الشكوى / التشخيص',
   ERR_SPECS:'اختر تخصص واحد على الأقل', ERR_SPEC_WHY:'قول ليه كل تخصص مطلوب (اختار سبب أو اكتبه).',
-  why_t:'ليه {s}؟', why_ph:'تفاصيل (مثلاً: فخذ يمين، تشوه، النبض مش موجود)', why_main:'★ أساسي', why_also:'☆ كمان', why_auto:'اتضاف تلقائي', ERR_OVERRIDE:'اكتب سبب تغيير التصنيف', ERR_AUTH_MISSING:'اكتب كود المقيم والكود الأسبوعي',
-  ERR_AUTH_USER:'كود المقيم غير موجود أو غير مفعل', ERR_AUTH_WEEK:'الكود الأسبوعي غلط للأسبوع ده (جمعة ← خميس)',
+  why_t:'ليه {s}؟', why_ph:'تفاصيل (مثلاً: فخذ يمين، تشوه، النبض مش موجود)', why_main:'★ أساسي', why_also:'☆ كمان', why_auto:'اتضاف تلقائي', ERR_OVERRIDE:'اكتب سبب تغيير التصنيف', ERR_AUTH_MISSING:'اكتب اسم المستخدم وكود الطوارئ الأسبوعي (الاستاف وتمريض الأحوال: من غير كود أسبوعي)',
+  ERR_AUTH_USER:'اسم المستخدم / الكود مش موجود أو متوقف', ERR_AUTH_WEEK:'الكود الأسبوعي غلط للأسبوع ده (جمعة ← خميس)',
   ERR_CONSULT:'التخصص والتشخيص والقرار مطلوبين', ERR_NOTFOUND:'المريض غير موجود', ERR_DISPO:'اختر القرار',
   ERR_ADMIT_SPEC:'اختر تخصص الحجز', ERR_REFER:'اكتب المستشفى المحوّل إليها',
   ERR_TG_CHAT:'لا يوجد شات تليجرام لهذا التخصص (Lookups ← Extra1)', ERR_TG_SEND:'فشل إرسال تليجرام — راجع TELEGRAM_TOKEN', ERR_FUTURE:'وقت الإصابة في المستقبل' }
@@ -3825,7 +3825,7 @@ function renderUsers(){
     var ini = u.name.replace(/^(dr\.?|د\.?)\s*/i,'').split(/\s+/).slice(0,2).map(function(w){ return w.charAt(0); }).join('').toUpperCase();
     return '<div class="urow'+(u.active?'':' off')+'" data-ucode="'+esc(u.code)+'"><div class="av'+(u.role==='Admin'||u.role==='Owner'?' adm':'')+'">'+esc(ini||'?')+'</div>'+
       '<div class="m"><b>'+esc(u.name)+(u.code===S.adm.me.code?' <small>('+esc(t('ad_you'))+')</small>':'')+'</b><small>'+(u.role==='Owner'?'':'<span class="mono">'+esc(u.code)+'</span>'+(u.username?' · 👤 <span class="mono">'+esc(u.username)+'</span>':'')+' · ')+esc(roleTxt(u.role))+(u.spec?' · '+esc(specName(u.spec)):'')+(u.active?'':' · '+esc(t('ad_off')))+'</small></div>'+
-      (u.role==='ER Nurse'?' · '+(u.site==='CPR'?'🫀 '+esc(t('st_CPR')):'🚪 '+esc(t('st_ER'))):'')+      (u.onDuty?'<span class="dot" title="'+esc(t('ad_duty'))+'"></span>':'')+(u.tg?'<span class="tg">TG</span>':'')+'</div>';
+      (u.role==='ER Nurse'?' · '+(u.site==='CPR'?'🫀 '+esc(t('st_CPR')):'🚪 '+esc(t('st_ER'))):'')+(u.nadmin?' · 🛡 '+esc(t('ad87_yes')):'')+      (u.onDuty?'<span class="dot" title="'+esc(t('ad_duty'))+'"></span>':'')+(u.tg?'<span class="tg">TG</span>':'')+'</div>';
   }).join('') : '<div class="empty">—</div>';
 }
 function nextCode(role, spec){
@@ -4074,7 +4074,7 @@ Object.assign(I18N.en, {
 Object.assign(I18N.ar, {
   jn_t:'الانضمام لطوارئ الإصابات', jn_link:'لينك انضمام', jn_linkSub:'الشخص بيكتب بياناته وصوره بنفسه. اللينك يشتغل مرة واحدة لمدة ٧ أيام.',
   jn_for:'لمين؟ (الأدمن بس اللي يشوفها)', jn_letChoose:'— هو يختار —', jn_create:'اعمل اللينك', jn_ready:'اللينك جاهز',
-  jn_msg:'طوارئ الإصابات · مستشفى أسيوط للإصابات\nاكتب بياناتك للانضمام (لشخص واحد، شغال ٧ أيام):', jn_share:'مشاركة',
+  jn_msg:'طوارئ الإصابات · مستشفى إصابات أسيوط\nاكتب بياناتك للانضمام (لشخص واحد، شغال ٧ أيام):', jn_share:'مشاركة',
   jn_reqs:'طلبات الانضمام', jn_open:'لينكات مفتوحة', jn_none:'مفيش طلبات لسه.', jn_expIn:'يقفل {d}', jn_revoke:'إلغاء اللينك', jn_revokeQ:'تلغي اللينك ده؟ هيقف فوراً.',
   jn_pending:'منتظر', jn_Accepted:'مقبول', jn_Rejected:'مرفوض', jn_Pending:'منتظر', jn_grade:'الدرجة', jn_wa:'واتساب', jn_email:'الإيميل',
   jn_invBy:'اللينك من', jn_sent:'اتبعت', jn_photo:'صورة شخصية', jn_proof:'إثبات (كارنيه المستشفى / كارنيه التخصص)', jn_show:'عرض',
@@ -4172,7 +4172,9 @@ function reqModal(id){
       row('ad_phone', '<a href="tel:'+esc(r.phone)+'" class="mono">'+esc(r.phone)+'</a>')+
       row('jn_wa', r.wa?'<a target="_blank" href="https://wa.me/2'+esc(r.wa)+'" class="mono">'+esc(r.wa)+'</a>':'')+row('jn_email', r.email?'<a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>':'')+
       row('sp_supL', r.sup ? esc(r.sup)+' — '+esc(t(r.supStatus==='Confirmed'?'sp_stOk':r.supStatus==='Refused'?'sp_stNo':'sp_stWait')) : '')+
-      row('jn_invBy', '<span class="mono">'+esc(r.by)+'</span>')+row('jn_sent', esc(r.at))+'</dl>'+
+      row('jn_invBy', '<span class="mono">'+esc(r.by)+'</span>')+row('jn_sent', esc(r.at))+
+      (r.status==='Accepted' && r.nadmin!=null && /^(ER Nurse|Nurse)$/.test(r.type) ? row('nj_adm', (r.nadmin ? '<b style="color:var(--ok)">🛡 '+esc(t('ad87_yes'))+'</b>' : '<span>'+esc(t('ad87_no'))+'</span>')+
+        (canUsers87() ? ' <button class="btn ghost sm" style="min-height:34px;margin-inline-start:8px" data-nadm87="'+esc(r.code)+'|'+(r.nadmin?'0':'1')+'">'+esc(t(r.nadmin?'ad87_off':'ad87_on'))+'</button>' : '')) : '')+'</dl>'+
     '<div class="g2">'+['photo','proof'].map(function(w){ return '<div><label class="l">'+esc(t(w==='photo'?'jn_photo':'jn_proof'))+'</label>'+
       '<div class="jimg" id="ji-'+w+'"><button class="btn ghost sm" data-jimg="'+w+'" style="width:100%">👁 '+esc(t('jn_show'))+'</button></div></div>'; }).join('')+'</div>';
   if (r.status==='Pending') {
@@ -4261,7 +4263,7 @@ function renderJoinPage(){
     (JF[k] ? '<img src="'+JF[k]+'" style="width:64px;height:64px;object-fit:cover;border-radius:10px">' : '<span style="font-size:26px">📷</span>')+
     '<span><b style="font-size:14px">'+esc(t('jn_tap'))+'</b><br><small style="color:var(--mut)">'+esc(t(hint))+'</small></span></div>'; };
   var x = '<div class="card">'+head+'<div style="font-size:15px">'+esc(t('jn_hello'))+' <b>'+who+'</b></div><div class="hint">'+esc(t('jn_until',{d:fmtDay(r.expires)}))+'</div>'+
-    (r.test ? '<button class="btn ghost sm" type="button" data-act="jTestFill" style="margin-top:10px">🧪 '+esc(t('na_fill'))+'</button>' : '')+
+    (r.test && S.auth && S.auth.role==='Owner' ? '<button class="btn ghost sm" type="button" data-act="jTestFill" style="margin-top:10px">🧪 '+esc(t('na_fill'))+'</button>' : '')+   /* v8.7: the owner only */
     '<label class="l req">'+esc(t('jn_name'))+'</label><input id="jName" value="'+esc(JF.name)+'" autocomplete="name">'+
     '<label class="l req">'+esc(t('jn_nid'))+'</label><input id="jNid" inputmode="numeric" class="mono" dir="ltr" maxlength="14" value="'+esc(JF.nid)+'"><div class="hint'+(nidP?' ok':'')+'" id="jNidHint">'+(nidP ? '✓ '+esc(t('nidOk',{dob:nidP.dob, sex:t(nidP.sex), gov:govName_(nidP.gov)[S.lang==='ar'?1:0]})) : esc(t('jn_nidHint')))+'</div>'+
     '<div class="g2"><div><label class="l req">'+esc(t('age'))+'</label><input id="jAge" type="number" inputmode="numeric" min="16" max="80" value="'+esc(JF.age)+'"></div>'+
@@ -4309,8 +4311,9 @@ function sendJoin(){
   if (r.type==='Resident' && !r.spec && !JF.spec) return joinErr('ERR_SPEC_REQ');
   if (r.type!=='Admin' && !JF.grade) return joinErr('ERR_JOIN_GRADE');
   if (JF.grade==='Intern' && !JF.sup) return joinErr('ERR_SUP_PICK');
-  if (!JF.photo && !r.test) return joinErr('ERR_JOIN_PHOTO');
-  if (!JF.proof && !r.test) return joinErr('ERR_JOIN_PROOF');
+  var tOwn = r.test && S.auth && S.auth.role==='Owner';           // v8.7: only the owner's simulation skips the photos
+  if (!JF.photo && !tOwn) return joinErr('ERR_JOIN_PHOTO');
+  if (!JF.proof && !tOwn) return joinErr('ERR_JOIN_PROOF');
   if (JF.pin.length<6) return joinErr('ERR_PIN_LEN'); if (JF.pin!==JF.pin2) return joinErr('ERR_PIN_MATCH');
   var btn = $('#jSendBtn'); btn.disabled = true; btn.textContent = t('jn_sending');
   api('apiJoinSubmit', S.id || BOOT.pid, { name:JF.name, nid:JF.nid, age:JF.age, sex:JF.sex, phone:ph, wa:JF.waSame?'':JF.wa, email:JF.email.trim().toLowerCase(), spec:JF.spec, grade:JF.grade, sup:JF.grade==='Intern'?JF.sup:'', photo:JF.photo, proof:JF.proof, pin:JF.pin, mailCode:JF.mailCode }).then(function(res){
@@ -6304,7 +6307,7 @@ document.addEventListener('click', function(e){
 });
 function passMsg(url, exp, mode){
   var until = new Date(exp).toLocaleString('ar-EG',{weekday:'long',hour:'2-digit',minute:'2-digit'});
-  return 'مستشفى أسيوط للإصابات — Assiut Trauma Hospital\n'+(mode==='signup' ? 'رابط التسجيل في التطبيق:' : mode==='signin' ? 'رابط الدخول للتطبيق (بدل كود الأسبوع):' : 'رابط الدخول أو التسجيل في التطبيق:')+'\n'+url+'\nشغال لحد '+until+'.';
+  return 'مستشفى إصابات أسيوط — Assiut Trauma Hospital\n'+(mode==='signup' ? 'رابط التسجيل في التطبيق:' : mode==='signin' ? 'رابط الدخول للتطبيق (بدل كود الأسبوع):' : 'رابط الدخول أو التسجيل في التطبيق:')+'\n'+url+'\nشغال لحد '+until+'.';
 }
 function passModal(made){
   var x = '<h3>🔗 '+esc(t('pm_t'))+'</h3>';
@@ -6376,7 +6379,7 @@ Object.assign(I18N.en, {
   po_print:'Print A4', po_renew:'New code', po_renewQ:'Make a new poster code? The old printed poster will stop working.', copied:'Copied'
 });
 Object.assign(I18N.ar, {
-  ps_t:'رابط للتطبيق', ps_posterT:'انضم لتطبيق مستشفى أسيوط للإصابات', ps_from:'من {n}، مسؤولة التمريض.', ps_until:'الرابط شغال لحد', ps_have:'عندي حساب',
+  ps_t:'رابط للتطبيق', ps_posterT:'انضم لتطبيق مستشفى إصابات أسيوط', ps_from:'من {n}، مسؤولة التمريض.', ps_until:'الرابط شغال لحد', ps_have:'عندي حساب',
   ps_haveSub:'ادخل باسم المستخدم وكلمة السر — مش محتاج كود الأسبوع مع الرابط ده.', ps_new:'أنا جديد', ps_who:'إنت', ps_specRes:'نائب تخصص', ps_go:'كمّل للاستمارة',
   ps_newSub:'هتملا بياناتك وتأكد الجيميل وتختار كلمة سر. الأدمن يوافق وبعدها تدخل.', ps_pickWho:'اختار طوارئ أو نائب تخصص.', ps_askNew:'اطلب رابط جديد من مسؤولة التمريض.',
   ERR_PASS_GONE:'الرابط ده مش شغال.', ERR_PASS_EXPIRED:'الرابط ده انتهى.', ERR_PASS_USED:'الرابط ده اتستخدم خلاص.', ERR_PASS_MODE:'الرابط ده مش لده.', ERR_POSTER_NONE:'المالك لسه ما عملش رابط البوستر.',
@@ -6686,6 +6689,16 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
   ml_cName:'الاسم · السن', ml_cComorb:'الأمراض المزمنة', ml_cTodo:'المطلوب', ml_cLabs:'التحاليل', ml_cCodes:'الأشعة · رقم الطوارئ',
   ld_t:'المستشفى دلوقتي', ft_upd:'آخر تحديث', ld_stats:'الإحصائيات والرسوم', ld_sub:'ابحث عن أي مريض — الطوارئ والأدوار — من المربع تحت. عرض فقط.', ld_ward:'في الأدوار', ld_er:'سجلات الطوارئ',
   st_byHour:'الوصول حسب ساعة اليوم', st_resp:'سرعة كشف كل تخصص (متوسط الدقائق من النداء للكشف)', st_byMot:'طريقة الإصابة', r_Leader:'إدارة', lgAdm:'أدمن / إدارة' });
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -8726,7 +8739,7 @@ Object.assign(I18N.ar, {
   na_pickKind:'اختار إنت إيه.', na_pickWhere:'اختار الطوارئ أو تخصصك.', na_pickSite:'اختار مكانك.',
   na_make:'كود حساب جديد', na_codeT:'كود لمرة واحدة لحساب جديد',
   na_codeSub:'اديه لشخص جديد واحد بس. بيشتغل مرة واحدة لمدة {h} ساعات. يفتح التطبيق ← إنشاء حساب (أنا جديد) ← يكتبه.',
-  na_waMsg:'الكود بتاعك لتطبيق مستشفى أسيوط للإصابات: {c}\nافتح التطبيق ← إنشاء حساب (أنا جديد) ← اكتبه. بيشتغل مرة واحدة.',
+  na_waMsg:'الكود بتاعك لتطبيق مستشفى إصابات أسيوط: {c}\nافتح التطبيق ← إنشاء حساب (أنا جديد) ← اكتبه. بيشتغل مرة واحدة.',
   na_fill:'املا بيانات تجربة (نسخة التجربة)', na_filled:'اتملت بيانات تجربة · كلمة السر: test1234 · اختار الدرجة، دوس "ابعتلي كود"، وبعدين ابعت.',
   na_testCode:'نسخة التجربة: الكود {c} (مفيش إيميل بيتبعت).',
   sp_t:'مشرف الطوارئ بتاعك دلوقتي', sp_sub:'الامتياز يدخل بس تحت مشرف طوارئ نوبتجي دلوقتي. هو بيأكد من موبايله.',
@@ -17577,11 +17590,11 @@ document.addEventListener('click', function(e){
 /* =====================================================================================
    v8.6 — 17 Dec 2026
    ⭐ SAVED CASES — save a patient into my list: folder + #hashtags + "what I learned" · share one folder (read-only)
-   📒 LOGBOOK — record an operation / procedure once for the whole team · ER / CPR procedures by themselves ·
+   📒 LOGBOOK — v8.7: only the operations whose FU card was printed, for everyone on it (Main / assistant), by themselves ·
       the PDF (download or to my Telegram), like the Ortho logbook
    ===================================================================================== */
 Object.assign(I18N.en, {
-  lc_save: '⭐ Save case', lc_saved: '⭐ Saved', lc_lb: '📒 Add to logbook', lc_lbN: '📒 Logbook ({n})',
+  lc_save: '⭐ Save case', lc_saved: '⭐ Saved',
   lc_t: '⭐ Save this case', lc_folder: 'Folder', lc_noFolder: '— no folder —', lc_newFolder: '＋ New folder…', lc_newFolderPh: 'Folder name (e.g. Pelvis, Missed injuries)',
   lc_tags: '#Hashtags', lc_tagsPh: '#pelvis #missed #teaching', lc_learned: 'What I learned', lc_learnedPh: 'The lesson, the pitfall, what I would do next time…',
   lc_doSave: '⭐ Save', lc_remove: 'Remove from my cases', lc_removeQ: 'Remove this case from your list? (What you wrote is lost.)', lc_ok: '✓ Saved in your cases', lc_gone: '✓ Removed',
@@ -17592,22 +17605,16 @@ Object.assign(I18N.en, {
   lc_fSaved: '✓ Folder saved', lc_fHint: 'Shared people see the cases without the patient\'s name: age, sex, diagnosis and what you learned.',
   lc_meT: 'Learning', lc_meS: 'Your saved cases and your operative logbook.',
   ERR_CASE_MANY: 'Too many — delete some first.',
-  lb_t: '📒 Add to the logbook', lb_edit: '📒 Edit the logbook entry', lb_pt: 'Patient', lb_ptName: 'Patient name', lb_age: 'Age', lb_dx: 'Diagnosis', lb_xray: 'X-ray code (optional)',
-  lb_spec: 'Specialty', lb_setting: 'Where', lb_proc: 'Operation / procedure', lb_procPh: 'Type or choose…', lb_dop: 'Date',
-  lb_team: 'The team', lb_main: 'Main surgeon', lb_asst: 'Assistant', lb_addMe: '＋ Me', lb_find: 'Add a person: search a name, or type a senior\'s name',
-  lb_addName: '＋ add “{n}” (not in the app)', lb_note: 'Note (optional)', lb_save: '📒 Save', lb_saved: '✓ In the logbook of everyone in the team',
-  lb_teamHint: 'One Main surgeon. It counts at once for everyone in the team who uses the app.',
-  lb_my: '📒 My logbook', lb_of: '📒 Logbook — {n}', lb_who: 'Resident (owner / leaders)', lb_allSpec: 'All specialties', lb_any: 'Main & Assistant',
-  lb_onlyM: 'Main surgeon', lb_onlyA: 'Assistant', lb_from: 'From', lb_to: 'To', lb_count: '{n} operation(s) · Main {m} · Assistant {a}',
-  lb_new: '＋ Record an operation', lb_pdf: '📄 Download PDF', lb_tg: '✈️ Send to my Telegram', lb_tgOther: '✈️ Send to his Telegram', lb_sent: '✓ Sent to Telegram',
-  lb_none: 'Nothing recorded yet.', lb_delQ: 'Delete this entry from the logbook of everyone in it?', lb_del: '🗑', lb_src_cpr: '🫀 from CPR',
-  lb_rM: 'Main', lb_rA: 'Assistant', lb_by: 'written by {n}',
-  ERR_LB_PROC: 'Write the operation / procedure.', ERR_LB_DATE: 'Choose a real date (not in the future).', ERR_LB_MAIN: 'Choose exactly one Main surgeon.',
-  ERR_LB_NOTIN: 'You must be in the team (Main or assistant) to write it.', ERR_LB_PT: 'Write the patient\'s name.', ERR_LB_NOTG: 'His Telegram is not linked to the app yet.',
-  ERR_LB_TGFAIL: 'Telegram did not take it — try again.', ERR_LB_PDF: 'The PDF could not be made — try again.', ERR_TG_OFF: 'The Telegram bot is not set up.'
+  lb_my: '📒 My logbook', lb_of: '📒 Logbook — {n}', lb_sub: 'Only operations whose FU card was printed, with you on it as Main surgeon or assistant — added by themselves.',
+  lb_who: 'Resident (owner / leaders)', lb_allSpec: 'All specialties', lb_any: 'Main & Assistant', lb_onlyM: 'Main surgeon', lb_onlyA: 'Assistant',
+  lb_from: 'From', lb_to: 'To', lb_count: '{n} operation(s) · Main {m} · Assistant {a}', lb_pdf: '📄 Download PDF', lb_tg: '✈️ Send to my Telegram', lb_tgOther: '✈️ Send to his Telegram',
+  lb_sent: '✓ Sent to Telegram', lb_none: 'No printed FU card has you on it yet.', lb_rM: 'Main', lb_rA: 'Assistant', lb_fu: 'FU card', lb_post: 'his post',
+  lb_names: 'My name on the FU cards', lb_namesHis: 'His name on the FU cards', lb_namesHint: 'You are found by your app code and your full name. If the FU cards write you differently (another spelling, the code from the surgeons list), add that name here:',
+  lb_namesFind: 'Search the surgeons list of the FU cards…', lb_namesNone: 'Not in the surgeons list.', lb_linked: '✓ Added — your operations with that name are in your logbook now',
+  ERR_LB_NOTG: 'His Telegram is not linked to the app yet.', ERR_LB_TGFAIL: 'Telegram did not take it — try again.', ERR_LB_PDF: 'The PDF could not be made — try again.', ERR_TG_OFF: 'The Telegram bot is not set up.'
 });
 Object.assign(I18N.ar, {
-  lc_save: '⭐ احفظ الحالة', lc_saved: '⭐ محفوظة', lc_lb: '📒 سجّل في اللوج بوك', lc_lbN: '📒 اللوج بوك ({n})',
+  lc_save: '⭐ احفظ الحالة', lc_saved: '⭐ محفوظة',
   lc_t: '⭐ احفظ الحالة دي', lc_folder: 'الفولدر', lc_noFolder: '— من غير فولدر —', lc_newFolder: '＋ فولدر جديد…', lc_newFolderPh: 'اسم الفولدر (مثلاً حوض، إصابات اتنست)',
   lc_tags: '#هاشتاجات', lc_tagsPh: '#حوض #اتنست #تعليم', lc_learned: 'اتعلمت إيه', lc_learnedPh: 'الدرس، الغلطة اللي ممكن تحصل، هعمل إيه المرة الجاية…',
   lc_doSave: '⭐ احفظ', lc_remove: 'شيلها من حالاتي', lc_removeQ: 'تشيل الحالة دي من قايمتك؟ (اللي كتبته هيضيع.)', lc_ok: '✓ اتحفظت في حالاتك', lc_gone: '✓ اتشالت',
@@ -17618,38 +17625,30 @@ Object.assign(I18N.ar, {
   lc_fSaved: '✓ الفولدر اتحفظ', lc_fHint: 'اللي متشارك معاهم بيشوفوا الحالات من غير اسم المريض: السن والنوع والتشخيص واللي اتعلمته.',
   lc_meT: 'التعلّم', lc_meS: 'حالاتك المحفوظة واللوج بوك بتاعك.',
   ERR_CASE_MANY: 'كتير — امسح شوية الأول.',
-  lb_t: '📒 سجّل في اللوج بوك', lb_edit: '📒 تعديل التسجيل', lb_pt: 'المريض', lb_ptName: 'اسم المريض', lb_age: 'السن', lb_dx: 'التشخيص', lb_xray: 'كود الأشعة (مش لازم)',
-  lb_spec: 'التخصص', lb_setting: 'فين', lb_proc: 'العملية / الإجراء', lb_procPh: 'اكتب أو اختار…', lb_dop: 'التاريخ',
-  lb_team: 'الفريق', lb_main: 'الجراح الأساسي', lb_asst: 'مساعد', lb_addMe: '＋ أنا', lb_find: 'ضيف حد: دوّر على اسم، أو اكتب اسم سينيور',
-  lb_addName: '＋ ضيف «{n}» (مش على التطبيق)', lb_note: 'ملاحظة (مش لازم)', lb_save: '📒 احفظ', lb_saved: '✓ اتسجلت في لوج بوك كل اللي في الفريق',
-  lb_teamHint: 'جراح أساسي واحد. بتتحسب على طول لكل اللي في الفريق وعلى التطبيق.',
-  lb_my: '📒 اللوج بوك بتاعي', lb_of: '📒 لوج بوك — {n}', lb_who: 'النايب (المالك / القادة)', lb_allSpec: 'كل التخصصات', lb_any: 'أساسي ومساعد',
-  lb_onlyM: 'جراح أساسي', lb_onlyA: 'مساعد', lb_from: 'من', lb_to: 'لحد', lb_count: '{n} عملية · أساسي {m} · مساعد {a}',
-  lb_new: '＋ سجّل عملية', lb_pdf: '📄 نزّل PDF', lb_tg: '✈️ ابعته على تليجرامي', lb_tgOther: '✈️ ابعته على تليجرامه', lb_sent: '✓ اتبعت على تليجرام',
-  lb_none: 'مفيش حاجة متسجلة لسه.', lb_delQ: 'تمسح التسجيل ده من لوج بوك كل اللي فيه؟', lb_del: '🗑', lb_src_cpr: '🫀 من الإنعاش',
-  lb_rM: 'أساسي', lb_rA: 'مساعد', lb_by: 'كتبه {n}',
-  ERR_LB_PROC: 'اكتب العملية / الإجراء.', ERR_LB_DATE: 'اختار تاريخ صحيح (مش في المستقبل).', ERR_LB_MAIN: 'اختار جراح أساسي واحد بس.',
-  ERR_LB_NOTIN: 'لازم تكون في الفريق (أساسي أو مساعد) عشان تسجلها.', ERR_LB_PT: 'اكتب اسم المريض.', ERR_LB_NOTG: 'التليجرام بتاعه لسه مش مربوط بالتطبيق.',
-  ERR_LB_TGFAIL: 'تليجرام ما استلمش — جرّب تاني.', ERR_LB_PDF: 'الـ PDF ما اتعملش — جرّب تاني.', ERR_TG_OFF: 'بوت التليجرام مش متظبط.'
+  lb_my: '📒 اللوج بوك بتاعي', lb_of: '📒 لوج بوك — {n}', lb_sub: 'العمليات اللي كارت المتابعة بتاعها اتطبع وانت عليه جراح أساسي أو مساعد بس — بتتضاف لوحدها.',
+  lb_who: 'النايب (المالك / القادة)', lb_allSpec: 'كل التخصصات', lb_any: 'أساسي ومساعد', lb_onlyM: 'جراح أساسي', lb_onlyA: 'مساعد',
+  lb_from: 'من', lb_to: 'لحد', lb_count: '{n} عملية · أساسي {m} · مساعد {a}', lb_pdf: '📄 نزّل PDF', lb_tg: '✈️ ابعته على تليجرامي', lb_tgOther: '✈️ ابعته على تليجرامه',
+  lb_sent: '✓ اتبعت على تليجرام', lb_none: 'لسه مفيش كارت متابعة متطبع وانت عليه.', lb_rM: 'أساسي', lb_rA: 'مساعد', lb_fu: 'كارت المتابعة', lb_post: 'البوست بتاعه',
+  lb_names: 'اسمي على كروت المتابعة', lb_namesHis: 'اسمه على كروت المتابعة', lb_namesHint: 'التطبيق بيلاقيك بكودك على التطبيق واسمك كامل. لو كروت المتابعة بتكتبك بشكل تاني (اسم مختلف أو الكود اللي في قايمة الجراحين) ضيفه هنا:',
+  lb_namesFind: 'دوّر في قايمة جراحين كروت المتابعة…', lb_namesNone: 'مش في قايمة الجراحين.', lb_linked: '✓ اتضاف — عملياتك بالاسم ده بقت في اللوج بوك بتاعك',
+  ERR_LB_NOTG: 'التليجرام بتاعه لسه مش مربوط بالتطبيق.', ERR_LB_TGFAIL: 'تليجرام ما استلمش — جرّب تاني.', ERR_LB_PDF: 'الـ PDF ما اتعملش — جرّب تاني.', ERR_TG_OFF: 'بوت التليجرام مش متظبط.'
 });
 var LC86 = { r: null, f: '', tag: '', q: '' };
-var LB86 = { meta: null, d: null, f: { who: '', spec: '', role: '', from: '', to: '' }, r: null };
+var LB86 = { meta: null, d: null, f: { who: '', role: '', from: '', to: '' }, r: null };
 function lc86Doc(){ return !!(S.auth && /^(Owner|Leader|ER Resident|Resident|Staff)$/.test(S.auth.role || '')); }
 function lc86Err(r){ toast(t((r && r.code) || 'ERR_NET'), 'err'); }
 function lc86Load(){ return apiQuiet('apiCaseList', A()).then(function(r){ if (r && r.ok) LC86.r = r; return r; }); }
 function lc86Of(iid){ return LC86.r ? LC86.r.cases.filter(function(c){ return String(c.iid) === String(iid); })[0] || null : null; }
 function lc86Today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
-/* ---------- the patient page: ⭐ / 📒 ---------- */
+/* ---------- the patient page: ⭐ (v8.7: the logbook comes only from the printed FU cards — no button here) ---------- */
 SEC_OF.lc86Pt = 'sum';
 function lc86PtDraw(){
   var b = $('#ptBody'), p = S.P; if (!b || !p || !S.auth) return;
   var el = $('#lc86Pt');
   if (!el) { el = document.createElement('div'); el.id = 'lc86Pt'; el.className = 'card'; el.setAttribute('data-sec', 'sum'); var fc = $('#fileCard'); if (fc) fc.after(el); else b.appendChild(el); }
-  var c = lc86Of(p.InternalID), n = LB86.ptN && LB86.ptN.id === String(p.InternalID) ? LB86.ptN.n : 0;
-  el.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-    '<button class="btn ' + (c ? '' : 'ghost ') + 'sm" data-lc86save="1" style="flex:1">' + esc(c ? t('lc_saved') + ' · ✏' : t('lc_save')) + '</button>' +
-    (lc86Doc() ? '<button class="btn ghost sm" data-lb86new="pt" style="flex:1">' + esc(n ? t('lc_lbN', { n: n }) : t('lc_lb')) + '</button>' : '') + '</div>' +
+  var c = lc86Of(p.InternalID);
+  el.innerHTML = '<button class="btn ' + (c ? '' : 'ghost ') + 'sm" data-lc86save="1" style="width:100%">' + esc(c ? t('lc_saved') + ' · ✏' : t('lc_save')) + '</button>' +
     (c && (c.tags.length || c.learned) ? '<div class="hint" style="margin:6px 0 0">' + esc(c.tags.join(' ')) + (c.learned ? (c.tags.length ? ' · ' : '') + '💡 ' + esc(c.learned.slice(0, 120)) : '') + '</div>' : '');
 }
 var _v86RenderPatient = renderPatient;
@@ -17659,14 +17658,11 @@ renderPatient = function(p){
     if (p && !p.notFound && !p.noAccess) {
       lc86PtDraw();
       if (!LC86.r) lc86Load().then(function(){ if (S.P && S.P === p) lc86PtDraw(); });
-      if (lc86Doc() && (!LB86.ptN || LB86.ptN.id !== String(p.InternalID))) {
-        LB86.ptN = { id: String(p.InternalID), n: 0 };
-        apiQuiet('apiLbList', A(), { pid: String(p.InternalID) }).then(function(x){ if (x && x.ok && LB86.ptN && LB86.ptN.id === String(p.InternalID)) { LB86.ptN.n = x.n; LB86.ptN.list = x.list; if (S.P === p) lc86PtDraw(); } });
-      }
     }
   } catch (e) {}
   return r;
 };
+
 
 /* ---------- ⭐ save / edit a case ---------- */
 function lc86SaveOpen(iid, c){
@@ -17798,67 +17794,54 @@ function lc86FolderDraw(){
   var pi = $('#lc86pq'); if (pi) pi.addEventListener('input', function(){ clearTimeout(LC86.pt); LC86.pt = setTimeout(function(){ lc86FolderDraw(); var x = $('#lc86pq'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 250); });
 }
 
-/* ---------- 📒 record an operation ---------- */
+/* ---------- 📒 my logbook = the printed FU cards (the owner / leaders: anybody's) ---------- */
 function lb86Meta(){ return LB86.meta ? Promise.resolve(LB86.meta) : apiQuiet('apiLbMeta', A()).then(function(r){ if (r && r.ok) LB86.meta = r; return LB86.meta; }); }
-function lb86New(src, entry){
-  lb86Meta().then(function(m){
-    if (!m) return toast(t('ERR_NO_PERM'), 'err');
-    if (entry) LB86.d = { id: entry.id, pid: entry.iid, name: entry.name, age: entry.age, dx: entry.dx, xray: entry.xray, spec: entry.spec, setting: entry.setting, proc: entry.proc, dop: entry.dop,
-                          team: entry.team.map(function(x){ return { c: x.c, n: x.n, r: x.r }; }), note: entry.note, q: '' };
-    else {
-      var p = src === 'pt' && S.P ? S.P : null;
-      LB86.d = { id: '', pid: p ? String(p.InternalID) : '', name: p ? String(p.Name || '') : '', age: p ? String(p.Age || '') : '', dx: p ? String(p.Diagnosis || '') : '', xray: '', spec: m.me.s,
-                 setting: m.me.s === 'ER' ? 'ER' : 'OR', proc: '', dop: lc86Today(), team: [{ c: m.me.c, n: m.me.n, r: 'M' }], note: '', q: '' };
-    }
-    lb86Draw();
-  });
+function lb86FKeep(){ var f = LB86.f; ['who', 'from', 'to'].forEach(function(k){ var el = $('#lb86f_' + k); if (el) f[k] = el.value; }); }
+function lb86MyOpen(){ lb86Meta().then(function(m){ if (!m) return toast(t('ERR_NO_PERM'), 'err'); LB86.nq = ''; LB86.nl = null; LB86.nopen = false; modal('<div id="lb86m"><div class="empty">…</div></div>'); lb86MyLoad(); }); }
+function lb86MyLoad(){ return api('apiLbList', A(), LB86.f).then(function(r){ if (!r || !r.ok) return lc86Err(r); LB86.r = r; lb86MyDraw(); }); }
+function lb86NamesDraw(){
+  var box = $('#lb86nm'), r = LB86.r; if (!box || !r) return;
+  var chip = 'min-height:32px;padding:4px 10px;font-size:13px;margin:4px 4px 0 0';
+  box.innerHTML = '<div class="hint" style="margin:0 0 4px">' + esc(t('lb_namesHint')) + '</div>' +
+    '<div>' + (r.links || []).map(function(x){ return '<button class="chip on" style="' + chip + '" data-lb86unl="' + esc(JSON.stringify(x)) + '">🖨 ' + esc(x.n) + (x.k ? ' (' + esc(x.k) + ')' : '') + ' ✕</button>'; }).join('') + '</div>' +
+    '<input id="lb86nq" dir="auto" placeholder="' + esc(t('lb_namesFind')) + '" value="' + esc(LB86.nq || '') + '" style="margin-top:6px">' +
+    '<div>' + ((LB86.nl || []).map(function(x){ return '<button class="chip" style="' + chip + '" data-lb86lnk="' + esc(JSON.stringify(x)) + '">＋ ' + esc(x.n) + (x.k ? ' <small>(' + esc(x.k) + ')</small>' : '') + '</button>'; }).join('') ||
+      (LB86.nq && LB86.nl ? '<div class="hint">' + esc(t('lb_namesNone')) + '</div>' : '')) + '</div>';
+  var qi = $('#lb86nq'); if (qi) qi.addEventListener('input', function(){ clearTimeout(LB86.nt); LB86.nt = setTimeout(function(){
+    LB86.nq = qi.value.trim(); if (LB86.nq.length < 2) { LB86.nl = null; return lb86NamesDraw(); }
+    apiQuiet('apiLbFuNames', A(), LB86.nq).then(function(x){ LB86.nl = (x && x.list) || []; lb86NamesDraw(); var q2 = $('#lb86nq'); if (q2) { q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); } });
+  }, 350); });
 }
-function lb86Keep(){
-  var d = LB86.d; if (!d || !$('#lb86')) return;
-  ['name', 'age', 'dx', 'xray', 'proc', 'dop', 'note', 'q'].forEach(function(k){ var el = $('#lb86_' + k); if (el) d[k] = el.value; });
-  var sp = $('#lb86_spec'); if (sp) d.spec = sp.value; var st = $('#lb86_setting'); if (st) d.setting = st.value;
-}
-function lb86Draw(){
-  var d = LB86.d, m = LB86.meta, keepFocus = document.activeElement && document.activeElement.id; if (!d || !m) return;
-  var procs = (m.procs[d.spec] || []).concat(d.spec !== 'ER' ? [] : []), q = String(d.q || '').toLowerCase().trim();
-  var inTeam = {}; d.team.forEach(function(x){ if (x.c) inTeam[x.c.toUpperCase()] = 1; });
-  var hits = q.length >= 2 ? m.people.filter(function(p){ return !inTeam[p.c.toUpperCase()] && (p.n + ' ' + p.c).toLowerCase().indexOf(q) >= 0; }).slice(0, 8) : [];
-  var row = function(x, i){ return '<div style="display:flex;gap:6px;align-items:center;padding:4px 0"><b style="flex:1;min-width:0" dir="auto">' + esc(x.n) + (x.c ? '' : ' <small class="hint">✍</small>') + '</b>' +
-    '<button class="chip' + (x.r === 'M' ? ' on' : '') + '" style="min-height:32px;padding:3px 10px;font-size:13px" data-lb86r="' + i + '|M">' + esc(t('lb_main')) + '</button>' +
-    '<button class="chip' + (x.r === 'A' ? ' on' : '') + '" style="min-height:32px;padding:3px 10px;font-size:13px" data-lb86r="' + i + '|A">' + esc(t('lb_asst')) + '</button>' +
-    '<button class="btn ghost sm" style="min-height:32px;padding:2px 8px" data-lb86rm="' + i + '">✕</button></div>'; };
-  modal('<div id="lb86"><h3 style="margin-top:0">' + esc(d.id ? t('lb_edit') : t('lb_t')) + '</h3>' +
-    '<label class="lbl">' + esc(t('lb_pt')) + '</label>' +
-    (d.pid ? '<div class="hint" style="margin:0 0 4px"><bdi>' + esc(d.name) + '</bdi>' + (d.age ? ' · ' + esc(d.age) : '') + '</div>' :
-      '<input id="lb86_name" dir="auto" maxlength="80" placeholder="' + esc(t('lb_ptName')) + '" value="' + esc(d.name) + '"><div class="grid2" style="margin-top:6px"><input id="lb86_age" maxlength="12" placeholder="' + esc(t('lb_age')) + '" value="' + esc(d.age) + '">' +
-      '<input id="lb86_xray" inputmode="numeric" maxlength="12" placeholder="' + esc(t('lb_xray')) + '" value="' + esc(d.xray) + '"></div>') +
-    '<input id="lb86_dx" dir="auto" maxlength="300" placeholder="' + esc(t('lb_dx')) + '" value="' + esc(d.dx) + '" style="margin-top:6px">' +
-    '<div class="grid2" style="margin-top:8px"><div><label class="lbl">' + esc(t('lb_spec')) + '</label><select id="lb86_spec">' + m.specs.map(function(s){ return '<option value="' + esc(s.c) + '"' + (s.c === d.spec ? ' selected' : '') + '>' + esc(s.n) + '</option>'; }).join('') + '</select></div>' +
-      '<div><label class="lbl">' + esc(t('lb_setting')) + '</label><select id="lb86_setting">' + m.settings.map(function(s){ return '<option' + (s === d.setting ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div></div>' +
-    '<label class="lbl" style="margin-top:8px">' + esc(t('lb_proc')) + ' *</label><input id="lb86_proc" list="lb86pl" dir="auto" maxlength="160" placeholder="' + esc(t('lb_procPh')) + '" value="' + esc(d.proc) + '">' +
-      '<datalist id="lb86pl">' + procs.map(function(x){ return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' +
-    '<label class="lbl" style="margin-top:8px">' + esc(t('lb_dop')) + ' *</label><input id="lb86_dop" type="date" max="' + lc86Today() + '" value="' + esc(d.dop) + '">' +
-    '<h4 style="margin:12px 0 2px">👥 ' + esc(t('lb_team')) + '</h4><div class="hint" style="margin:0 0 4px">' + esc(t('lb_teamHint')) + '</div>' + d.team.map(row).join('') +
-    (inTeam[String(m.me.c).toUpperCase()] ? '' : '<button class="btn ghost sm" data-lb86me="1">' + esc(t('lb_addMe')) + '</button>') +
-    '<input id="lb86_q" dir="auto" placeholder="' + esc(t('lb_find')) + '" value="' + esc(d.q) + '" style="margin-top:6px">' +
-    '<div>' + hits.map(function(p){ return '<button class="chip" style="min-height:32px;padding:4px 10px;font-size:13px;margin:4px 4px 0 0" data-lb86add="' + esc(p.c) + '">＋ ' + esc(p.n) + ' <small>' + esc(p.s) + '</small></button>'; }).join('') +
-      (q.length >= 3 ? '<button class="chip" style="min-height:32px;padding:4px 10px;font-size:13px;margin:4px 4px 0 0" data-lb86addn="1">' + esc(t('lb_addName', { n: d.q.trim() })) + '</button>' : '') + '</div>' +
-    '<label class="lbl" style="margin-top:8px">' + esc(t('lb_note')) + '</label><input id="lb86_note" dir="auto" maxlength="300" value="' + esc(d.note) + '">' +
-    '<div class="btns" style="margin-top:10px"><button class="btn" data-lb86go="1">' + esc(t('lb_save')) + '</button><button class="btn ghost" data-act="modalClose">' + esc(t('cancel')) + '</button></div></div>');
-  var qi = $('#lb86_q'); if (qi) qi.addEventListener('input', function(){ clearTimeout(LB86.qt); LB86.qt = setTimeout(function(){ lb86Keep(); lb86Draw(); }, 250); });
-  var sp = $('#lb86_spec'); if (sp) sp.addEventListener('change', function(){ lb86Keep(); lb86Draw(); });
-  if (keepFocus) { var f = document.getElementById(keepFocus); if (f && f.focus) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} } }
+function lb86MyDraw(){
+  var box = $('#lb86m'), r = LB86.r, m = LB86.meta, f = LB86.f; if (!box || !r || !m) return;
+  var other = f.who && String(f.who).toUpperCase() !== String(m.me.c).toUpperCase();
+  var chip = function(k, v, label){ return '<button class="chip' + ((f[k] || '') === v ? ' on' : '') + '" style="min-height:34px;padding:5px 11px;font-size:13.5px" data-lb86fl="' + k + '=' + esc(v) + '">' + esc(label) + '</button>'; };
+  var item = function(x){
+    var others = x.team.filter(function(y){ return !(y.c && String(y.c).toUpperCase() === String(r.who.c).toUpperCase()); }).map(function(y){ return (y.r === 'M' ? '★ ' : '') + y.n; }).join(', ');
+    return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;min-width:0">' + esc(x.proc) + '</b><small class="hint" style="margin:0" dir="ltr">' + esc(x.dop) + '</small></div>' +
+      '<div class="hint" style="margin:2px 0 0"><span class="pill">' + esc(x.role === 'M' ? t('lb_rM') : t('lb_rA')) + '</span> ' + esc([x.specName, x.unit].filter(String).join(' · ')) + ' · 🖨 ' + esc(t('lb_fu')) + '</div>' +
+      '<div style="font-size:13.5px;margin-top:2px"><bdi>' + esc(x.name) + '</bdi>' + (x.age ? ' · ' + esc(x.age) : '') + (x.dx ? ' — ' + esc(x.dx.slice(0, 120)) : '') + '</div>' +
+      (others ? '<div class="hint" style="margin:2px 0 0">👥 ' + esc(others) + '</div>' : '') +
+      (x.link && /^https?:\/\//.test(x.link) ? '<a class="hint" style="margin:2px 0 0;display:inline-block" target="_blank" rel="noopener" href="' + esc(x.link) + '">✈️ ' + esc(t('lb_post')) + '</a>' : '') + '</div>';
+  };
+  box.innerHTML = '<h3 style="margin-top:0">' + esc(other ? t('lb_of', { n: r.who.n }) : t('lb_my')) + '</h3><div class="hint" style="margin-top:-4px">' + esc(t('lb_sub')) + '</div>' +
+    (m.boss ? '<label class="lbl">' + esc(t('lb_who')) + '</label><select id="lb86f_who" onchange="lb86FKeep();lb86MyLoad()"><option value="">' + esc(m.me.n) + '</option>' +
+      m.people.filter(function(p){ return p.c !== m.me.c; }).sort(function(a, b){ return a.n < b.n ? -1 : 1; }).map(function(p){ return '<option value="' + esc(p.c) + '"' + (f.who === p.c ? ' selected' : '') + '>' + esc(p.n + ' · ' + p.s) + '</option>'; }).join('') + '</select>' : '') +
+    '<details id="lb86det" style="margin-top:8px"' + (LB86.nopen || !((r.links || []).length || r.n) ? ' open' : '') + '><summary><b>🖨 ' + esc(other ? t('lb_namesHis') : t('lb_names')) + '</b> <small class="hint">' + (r.links || []).length + '</small></summary><div id="lb86nm"></div></details>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + chip('role', '', t('lb_any')) + chip('role', 'M', t('lb_onlyM')) + chip('role', 'A', t('lb_onlyA')) + '</div>' +   /* v8.7: his own specialty only — no choice */
+    '<div class="grid2" style="margin-top:6px"><label class="hint" style="margin:0">' + esc(t('lb_from')) + '<input id="lb86f_from" type="date" value="' + esc(f.from) + '" onchange="lb86FKeep();lb86MyLoad()"></label>' +
+      '<label class="hint" style="margin:0">' + esc(t('lb_to')) + '<input id="lb86f_to" type="date" value="' + esc(f.to) + '" onchange="lb86FKeep();lb86MyLoad()"></label></div>' +
+    '<div class="alert" style="margin-top:8px">' + esc(t('lb_count', { n: r.n, m: r.main, a: r.assist })) + '</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-lb86pdf="1" style="flex:1">' + esc(t('lb_pdf')) + '</button><button class="btn ghost sm" data-lb86tg="1" style="flex:1">' + esc(other ? t('lb_tgOther') : t('lb_tg')) + '</button></div>' +
+    '<div style="max-height:44vh;overflow:auto;margin-top:6px">' + (r.list.length ? r.list.map(item).join('') : '<div class="empty">' + esc(t('lb_none')) + '</div>') + '</div>' +
+    '<button class="btn ghost" style="width:100%;margin-top:8px" data-act="modalClose">' + esc(t('up85_close')) + '</button>';
+  lb86NamesDraw();
+  var dt = $('#lb86det'); if (dt) dt.addEventListener('toggle', function(){ LB86.nopen = dt.open; });
 }
 document.addEventListener('click', function(e){
-  var b = e.target.closest && e.target.closest('[data-lb86new],[data-lb86r],[data-lb86rm],[data-lb86me],[data-lb86add],[data-lb86addn],[data-lb86go],[data-lb86my],[data-lb86ed],[data-lb86del],[data-lb86pdf],[data-lb86tg],[data-lb86fl]');
+  var b = e.target.closest && e.target.closest('[data-lb86my],[data-lb86pdf],[data-lb86tg],[data-lb86fl],[data-lb86lnk],[data-lb86unl]');
   if (!b) return; e.preventDefault();
-  if (b.hasAttribute('data-lb86new')) return lb86New(b.getAttribute('data-lb86new'));
   if (b.hasAttribute('data-lb86my')) return lb86MyOpen();
-  if (b.hasAttribute('data-lb86ed')) { var en = (LB86.r && LB86.r.list || []).concat((LB86.ptN && LB86.ptN.list) || []).filter(function(x){ return x.id === b.getAttribute('data-lb86ed'); })[0]; if (en) lb86New('', en); return; }
-  if (b.hasAttribute('data-lb86del')) {
-    if (!confirm(t('lb_delQ'))) return;
-    return api('apiLbDel', A(), b.getAttribute('data-lb86del')).then(function(r){ if (!r || !r.ok) return lc86Err(r); toast('✓', 'ok'); LB86.ptN = null; lb86MyLoad(); });
-  }
   if (b.hasAttribute('data-lb86pdf') || b.hasAttribute('data-lb86tg')) { lb86FKeep(); var tg = b.hasAttribute('data-lb86tg'); b.disabled = true;
     return api(tg ? 'apiLbSend' : 'apiLbPdf', A(), LB86.f).then(function(r){
       b.disabled = false; if (!r || !r.ok) return lc86Err(r);
@@ -17867,59 +17850,15 @@ document.addEventListener('click', function(e){
     }).catch(function(){ b.disabled = false; });
   }
   if (b.hasAttribute('data-lb86fl')) { lb86FKeep(); var kv = b.getAttribute('data-lb86fl').split('='); LB86.f[kv[0]] = kv[1]; return lb86MyLoad(); }
-  var d = LB86.d; if (!d) return; lb86Keep();
-  if (b.hasAttribute('data-lb86r')) { var z = b.getAttribute('data-lb86r').split('|'), i = +z[0];
-    if (z[1] === 'M') d.team.forEach(function(x, j){ if (x.r === 'M' && j !== i) x.r = 'A'; });
-    d.team[i].r = z[1]; return lb86Draw(); }
-  if (b.hasAttribute('data-lb86rm')) { d.team.splice(+b.getAttribute('data-lb86rm'), 1); return lb86Draw(); }
-  if (b.hasAttribute('data-lb86me')) { d.team.push({ c: LB86.meta.me.c, n: LB86.meta.me.n, r: d.team.some(function(x){ return x.r === 'M'; }) ? 'A' : 'M' }); return lb86Draw(); }
-  if (b.hasAttribute('data-lb86add')) { var p = LB86.meta.people.filter(function(x){ return x.c === b.getAttribute('data-lb86add'); })[0];
-    if (p) d.team.push({ c: p.c, n: p.n, r: d.team.some(function(x){ return x.r === 'M'; }) ? 'A' : 'M' }); d.q = ''; return lb86Draw(); }
-  if (b.hasAttribute('data-lb86addn')) { var nm = String(d.q || '').trim(); if (nm) d.team.push({ c: '', n: nm, r: d.team.some(function(x){ return x.r === 'M'; }) ? 'A' : 'M' }); d.q = ''; return lb86Draw(); }
-  if (b.hasAttribute('data-lb86go')) {
-    b.disabled = true;
-    return api('apiLbSave', A(), { id: d.id, pid: d.pid, name: d.name, age: d.age, dx: d.dx, xray: d.xray, spec: d.spec, setting: d.setting, proc: d.proc, dop: d.dop, team: d.team, note: d.note }).then(function(r){
+  if (b.hasAttribute('data-lb86lnk') || b.hasAttribute('data-lb86unl')) {
+    var add = b.hasAttribute('data-lb86lnk'), x = JSON.parse(b.getAttribute(add ? 'data-lb86lnk' : 'data-lb86unl')); b.disabled = true;
+    return api('apiLbFuLink', A(), add ? { who: LB86.f.who, add: x } : { who: LB86.f.who, remove: x }).then(function(r){
       if (!r || !r.ok) { b.disabled = false; return lc86Err(r); }
-      closeModal(); toast(t('lb_saved'), 'ok'); LB86.d = null; LB86.ptN = null;
-      if (S.view === 'patient' && S.P) renderPatient(S.P);
-      if (LB86.back) { LB86.back = false; lb86MyOpen(); }
+      toast(add ? t('lb_linked') : '✓', 'ok'); LB86.nq = ''; LB86.nl = null; lb86MyLoad();
     }).catch(function(){ b.disabled = false; });
   }
 });
 
-/* ---------- 📒 my logbook (the owner / leaders: anybody's) ---------- */
-function lb86FKeep(){ var f = LB86.f; ['who', 'spec', 'from', 'to'].forEach(function(k){ var el = $('#lb86f_' + k); if (el) f[k] = el.value; }); }
-function lb86MyOpen(){ lb86Meta().then(function(m){ if (!m) return toast(t('ERR_NO_PERM'), 'err'); modal('<div id="lb86m"><div class="empty">…</div></div>'); lb86MyLoad(); }); }
-function lb86MyLoad(){ return api('apiLbList', A(), LB86.f).then(function(r){ if (!r || !r.ok) return lc86Err(r); LB86.r = r; lb86MyDraw(); }); }
-function lb86MyDraw(){
-  var box = $('#lb86m'), r = LB86.r, m = LB86.meta, f = LB86.f; if (!box || !r || !m) return;
-  var other = f.who && String(f.who).toUpperCase() !== String(m.me.c).toUpperCase();
-  var chip = function(k, v, label){ return '<button class="chip' + ((f[k] || '') === v ? ' on' : '') + '" style="min-height:34px;padding:5px 11px;font-size:13.5px" data-lb86fl="' + k + '=' + esc(v) + '">' + esc(label) + '</button>'; };
-  var item = function(x){
-    var others = x.team.filter(function(y){ return !(y.c && String(y.c).toUpperCase() === String(r.who.c).toUpperCase()); }).map(function(y){ return (y.r === 'M' ? '★ ' : '') + y.n; }).join(', ');
-    return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;min-width:0">' + esc(x.proc) + '</b><small class="hint" style="margin:0" dir="ltr">' + esc(x.dop) + '</small></div>' +
-      '<div class="hint" style="margin:2px 0 0"><span class="pill">' + esc(x.role === 'M' ? t('lb_rM') : t('lb_rA')) + '</span> ' + esc([x.specName, x.setting].filter(String).join(' · ')) + (x.src === 'cpr' ? ' · ' + esc(t('lb_src_cpr')) : '') + '</div>' +
-      '<div style="font-size:13.5px;margin-top:2px"><bdi>' + esc(x.name) + '</bdi>' + (x.age ? ' · ' + esc(x.age) : '') + (x.dx ? ' — ' + esc(x.dx.slice(0, 120)) : '') + '</div>' +
-      (others ? '<div class="hint" style="margin:2px 0 0">👥 ' + esc(others) + '</div>' : '') +
-      '<div style="display:flex;gap:6px;margin-top:4px"><button class="btn ghost sm" style="min-height:34px" data-lb86ed="' + esc(x.id) + '">✏</button><button class="btn ghost sm" style="min-height:34px" data-lb86del="' + esc(x.id) + '">' + esc(t('lb_del')) + '</button>' +
-      (x.iid ? '<button class="btn ghost sm" style="min-height:34px" data-lc86open="' + esc(x.iid) + '">' + esc(t('lc_open')) + '</button>' : '') + '</div></div>';
-  };
-  box.innerHTML = '<h3 style="margin-top:0">' + esc(other ? t('lb_of', { n: r.who.n }) : t('lb_my')) + '</h3>' +
-    (m.boss ? '<label class="lbl">' + esc(t('lb_who')) + '</label><select id="lb86f_who" onchange="lb86FKeep();lb86MyLoad()"><option value="">' + esc(m.me.n) + '</option>' +
-      m.people.filter(function(p){ return p.c !== m.me.c; }).sort(function(a, b){ return a.n < b.n ? -1 : 1; }).map(function(p){ return '<option value="' + esc(p.c) + '"' + (f.who === p.c ? ' selected' : '') + '>' + esc(p.n + ' · ' + p.s) + '</option>'; }).join('') + '</select>' : '') +
-    '<div class="grid2" style="margin-top:6px"><select id="lb86f_spec" onchange="lb86FKeep();lb86MyLoad()"><option value="">' + esc(t('lb_allSpec')) + '</option>' +
-      m.specs.map(function(s){ return '<option value="' + esc(s.c) + '"' + (f.spec === s.c ? ' selected' : '') + '>' + esc(s.n) + '</option>'; }).join('') + '</select>' +
-      '<div style="display:flex;gap:4px">' + chip('role', '', t('lb_any')) + chip('role', 'M', t('lb_onlyM')) + chip('role', 'A', t('lb_onlyA')) + '</div></div>' +
-    '<div class="grid2" style="margin-top:6px"><label class="hint" style="margin:0">' + esc(t('lb_from')) + '<input id="lb86f_from" type="date" value="' + esc(f.from) + '" onchange="lb86FKeep();lb86MyLoad()"></label>' +
-      '<label class="hint" style="margin:0">' + esc(t('lb_to')) + '<input id="lb86f_to" type="date" value="' + esc(f.to) + '" onchange="lb86FKeep();lb86MyLoad()"></label></div>' +
-    '<div class="alert" style="margin-top:8px">' + esc(t('lb_count', { n: r.n, m: r.main, a: r.assist })) + '</div>' +
-    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-lb86pdf="1" style="flex:1">' + esc(t('lb_pdf')) + '</button><button class="btn ghost sm" data-lb86tg="1" style="flex:1">' + esc(other ? t('lb_tgOther') : t('lb_tg')) + '</button></div>' +
-    (other ? '' : '<button class="btn ghost sm" style="width:100%;margin-top:6px" data-lb86new="my">' + esc(t('lb_new')) + '</button>') +
-    '<div style="max-height:44vh;overflow:auto;margin-top:6px">' + (r.list.length ? r.list.map(item).join('') : '<div class="empty">' + esc(t('lb_none')) + '</div>') + '</div>' +
-    '<button class="btn ghost" style="width:100%;margin-top:8px" data-act="modalClose">' + esc(t('up85_close')) + '</button>';
-}
-/* a new entry from "My logbook" comes back to it */
-document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-lb86new="my"]')) LB86.back = true; }, true);
 
 /* ---------- Me: 📚 Learning (saved cases + logbook) ---------- */
 /* its own group at the top of the Me page */
@@ -17940,6 +17879,148 @@ renderMe = function(){
   }, 30);
   return r;
 };
+
+/* =====================================================================================
+   v8.7 — 17 Dec 2026
+   🛡 nurse admin: shown on an accepted join request and in People, switched on / off in one tap
+   🧪 the TEST copy's "fill made-up details" on the join form: the owner only
+   🔐 sign-in: the Ahwal desk nurses sign in without the weekly ER code (they give it)
+   ===================================================================================== */
+Object.assign(I18N.en, { ad87_yes: 'Nurse admin', ad87_no: 'Not an admin', ad87_on: '🛡 Make admin', ad87_off: 'Remove admin', ad87_done: '✓ Saved' });
+Object.assign(I18N.ar, { ad87_yes: 'أدمن تمريض', ad87_no: 'مش أدمن', ad87_on: '🛡 خليها أدمن', ad87_off: 'شيل الأدمن', ad87_done: '✓ اتحفظ' });
+function canUsers87(){ var me = S.adm && S.adm.me; return !!me && (me.role === 'Owner' || (me.perms || []).indexOf('users') >= 0); }
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-nadm87]'); if (!b) return; e.preventDefault();
+  var p = b.getAttribute('data-nadm87').split('|'), on = p[1] === '1'; b.disabled = true;
+  api('apiNurseAdmin', A(), p[0], on).then(function(r){
+    b.disabled = false; if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err');
+    toast(t('ad87_done'), 'ok');
+    ((S.join && S.join.requests) || []).forEach(function(x){ if (x.code === p[0]) x.nadmin = on; });
+    ((S.adm && S.adm.users) || []).forEach(function(x){ if (x.code === p[0]) x.nadmin = on; });
+    var q = ((S.join && S.join.requests) || []).filter(function(x){ return x.code === p[0]; })[0];
+    if (q && typeof reqModal === 'function') reqModal(q.id);
+    try { renderUsers(); } catch (e2) {}
+  }).catch(function(){ b.disabled = false; });
+});
+
+/* =====================================================================================
+   👥 Settings → who accepts new people · 🧪 Settings → test mode (بث تجريبي) + the people who joined in it
+   ===================================================================================== */
+Object.assign(I18N.en, {
+  ERR_TEST_ONLY: '🧪 The app is in TEST mode now — only the owner and the people he chose can use it.', ERR_TEST_LINK: '🧪 This link was made in TEST mode by someone who is not allowed — ask the owner.',
+  ERR_JOINWHO: 'The owner chose who accepts new people — not admins now.',
+  jw_t: 'Who accepts new people', jw_sub: 'Join requests and new accounts. Specialists, lecturers, staff, admins and leaders: always you only.',
+  jw_admins: 'Admins with the "join" power', jw_adminsS: 'Everything except the ones only you accept.', jw_ahwal: 'Ahwal desk nurse managers', jw_ahwalS: 'New doctors (ER and specialty residents).',
+  jw_nadmin: 'Nurse admins', jw_nadminS: 'New nurses of their own place (ER rooms · CPR · Ahwal desk), physio and pharmacists of the ER.',
+  jw_people: 'Also these people (any new person except staff grades, admins, leaders):', jw_find: 'Search a name to add…', jw_only: 'Now: only you accept.', jw_saved: '✓ Saved',
+  tm_t: 'Test mode (بث تجريبي)', tm_sub: 'While ON only you and the people below can sign in and use the app; only your / their join links work. Everyone else sees "test mode".',
+  tm_on: 'Test mode ON', tm_onS: 'The red TEST bar shows. Real patients are never wiped by this switch.', tm_askOn: 'Turn TEST mode on? Everybody except you and the people you chose is signed out until you turn it off.',
+  tm_askOff: 'Turn TEST mode off? Everybody can sign in again.', tm_people: 'People who may use the app in test mode:', tm_list: '🗑 People who joined in test mode…',
+  tm_lt: 'People who joined in test mode', tm_lsub: 'Tick exactly who to delete. Their request, account, photos and password are removed. "Looks real" = real National ID, real Gmail, photos, a real name.',
+  tm_real: '⚠ looks real', tm_sim: 'simulation', tm_del: '🗑 Delete the {n} ticked', tm_delQ: 'Delete these {n} people for good (request, account, photos, password)? This cannot be undone.',
+  tm_done: '✓ Deleted {n}', tm_none: 'Nobody joined in test mode.', tm_acc: 'account {c}', tm_why_nid: 'National ID', tm_why_mail: 'Gmail', tm_why_photo: 'photo', tm_why_proof: 'proof', tm_why_name: 'name',
+  tm_allReal: 'Tick all that look real', tm_jn: '🧪 TEST COPY — for testing only. Do NOT write your real details here.'
+});
+Object.assign(I18N.ar, {
+  ERR_TEST_ONLY: '🧪 التطبيق في وضع التجربة دلوقتي — المالك واللي اختارهم بس يقدروا يستخدموه.', ERR_TEST_LINK: '🧪 اللينك ده اتعمل في وضع التجربة من حد مش مسموح له — اسأل المالك.',
+  ERR_JOINWHO: 'المالك اختار مين يقبل الناس الجديدة — مش الأدمنز دلوقتي.',
+  jw_t: 'مين يقبل الناس الجديدة', jw_sub: 'طلبات الانضمام والحسابات الجديدة. الأخصائيين والمدرسين والاستاف والأدمنز والقادة: انت بس دايمًا.',
+  jw_admins: 'الأدمنز اللي معاهم صلاحية "الانضمام"', jw_adminsS: 'كل حاجة ماعدا اللي انت بس بتقبلها.', jw_ahwal: 'تمريض الأحوال (مديرات التمريض)', jw_ahwalS: 'الدكاترة الجداد (نواب الطوارئ والتخصصات).',
+  jw_nadmin: 'أدمن التمريض', jw_nadminS: 'التمريض الجديد في مكانها (غرف الطوارئ · الإنعاش · الأحوال)، والعلاج الطبيعي والصيادلة في الطوارئ.',
+  jw_people: 'وكمان الناس دول (أي حد جديد ماعدا الدرجات الكبيرة والأدمنز والقادة):', jw_find: 'دوّر على اسم عشان تضيفه…', jw_only: 'دلوقتي: انت بس اللي بتقبل.', jw_saved: '✓ اتحفظ',
+  tm_t: 'وضع التجربة (بث تجريبي)', tm_sub: 'وهو شغال: انت والناس اللي تحت بس يقدروا يدخلوا ويستخدموا التطبيق، ولينكات الانضمام بتاعتكم بس هي اللي بتشتغل. الباقي بيشوف "وضع التجربة".',
+  tm_on: 'وضع التجربة شغال', tm_onS: 'الشريط الأحمر بيظهر. المرضى الحقيقيين عمرهم ما بيتمسحوا بالزرار ده.', tm_askOn: 'تشغّل وضع التجربة؟ كل الناس ماعدا انت واللي اخترتهم هيخرجوا لحد ما تقفله.',
+  tm_askOff: 'تقفل وضع التجربة؟ كل الناس يقدروا يدخلوا تاني.', tm_people: 'الناس اللي يقدروا يستخدموا التطبيق في وضع التجربة:', tm_list: '🗑 الناس اللي سجلوا في وضع التجربة…',
+  tm_lt: 'الناس اللي سجلوا في وضع التجربة', tm_lsub: 'علّم على اللي عايز تمسحهم بالظبط. طلبهم وحسابهم وصورهم وكلمة السر بتتمسح. "شكله حقيقي" = رقم قومي حقيقي، جيميل حقيقي، صور، اسم حقيقي.',
+  tm_real: '⚠ شكله حقيقي', tm_sim: 'تجربة', tm_del: '🗑 امسح الـ {n} المعلّم عليهم', tm_delQ: 'تمسح الـ {n} دول نهائي (الطلب، الحساب، الصور، كلمة السر)؟ مفيش رجوع.',
+  tm_done: '✓ اتمسح {n}', tm_none: 'محدش سجل في وضع التجربة.', tm_acc: 'حساب {c}', tm_why_nid: 'رقم قومي', tm_why_mail: 'جيميل', tm_why_photo: 'صورة', tm_why_proof: 'إثبات', tm_why_name: 'اسم',
+  tm_allReal: 'علّم على كل اللي شكلهم حقيقي', tm_jn: '🧪 نسخة تجريبية — للتجربة بس. ما تكتبش بياناتك الحقيقية هنا.'
+});
+var JW87 = null, TM87 = null, TP87 = null;
+function p87Chips(named, attr){ return named.map(function(x){ return '<button class="chip on" style="min-height:32px;padding:4px 10px;font-size:13px;margin:4px 4px 0 0" ' + attr + '="' + esc(x.c) + '">' + esc(x.n) + ' ✕</button>'; }).join(''); }
+function p87Find(st, attr){
+  var q = String(st.q || '').toLowerCase().trim(); if (q.length < 2) return '';
+  var have = {}; st.named.forEach(function(x){ have[x.c.toUpperCase()] = 1; });
+  return st.people.filter(function(p){ return !have[p.c.toUpperCase()] && (p.n + ' ' + p.c).toLowerCase().indexOf(q) >= 0; }).slice(0, 8)
+    .map(function(p){ return '<button class="chip" style="min-height:32px;padding:4px 10px;font-size:13px;margin:4px 4px 0 0" ' + attr + '="' + esc(p.c) + '">＋ ' + esc(p.n) + ' <small>' + esc(roleTxt(p.r)) + '</small></button>'; }).join('');
+}
+function p87Tog(attr, k, on, title, sub){ return '<label class="tog" style="margin-top:6px"><input type="checkbox" ' + attr + '="' + k + '"' + (on ? ' checked' : '') + '><span class="sw"></span><span><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></label>'; }
+function jw87Paint(){
+  var el = $('#jw87Card'); if (!el || !JW87) return; var c = JW87.cfg;
+  el.innerHTML = '<div class="sh"><span class="n">👥</span><span>' + esc(t('jw_t')) + '</span></div><div class="hint">' + esc(t('jw_sub')) + '</div>' +
+    p87Tog('data-jw87', 'admins', c.admins, t('jw_admins'), t('jw_adminsS')) + p87Tog('data-jw87', 'ahwal', c.ahwal, t('jw_ahwal'), t('jw_ahwalS')) + p87Tog('data-jw87', 'nadmin', c.nadmin, t('jw_nadmin'), t('jw_nadminS')) +
+    '<div class="hint" style="margin-top:10px">' + esc(t('jw_people')) + '</div><div>' + p87Chips(JW87.named, 'data-jw87rm') + '</div>' +
+    '<input id="jw87q" dir="auto" placeholder="' + esc(t('jw_find')) + '" value="' + esc(JW87.q || '') + '" style="margin-top:6px"><div>' + p87Find(JW87, 'data-jw87add') + '</div>' +
+    (!c.admins && !c.ahwal && !c.nadmin && !JW87.named.length ? '<div class="alert" style="margin-top:8px">🔒 ' + esc(t('jw_only')) + '</div>' : '');
+  var q = $('#jw87q'); if (q) q.addEventListener('input', function(){ clearTimeout(JW87.t); JW87.t = setTimeout(function(){ JW87.q = q.value; jw87Paint(); var x = $('#jw87q'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 250); });
+}
+function jw87Save(){ var c = JW87.cfg; api('apiJoinWhoSave', A(), { admins: c.admins, ahwal: c.ahwal, nadmin: c.nadmin, people: JW87.named.map(function(x){ return x.c; }) }).then(function(r){
+  if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); JW87.cfg = r.cfg; JW87.named = r.named; JW87.people = r.people; JW87.q = ''; jw87Paint(); toast(t('jw_saved'), 'ok'); }); }
+function tm87Paint(){
+  var el = $('#tm87Card'); if (!el || !TM87) return;
+  el.innerHTML = '<div class="sh"><span class="n">🧪</span><span>' + esc(t('tm_t')) + '</span></div><div class="hint">' + esc(t('tm_sub')) + '</div>' +
+    p87Tog('data-tm87', 'on', TM87.on, t('tm_on'), t('tm_onS')) +
+    '<div class="hint" style="margin-top:10px">' + esc(t('tm_people')) + '</div><div>' + p87Chips(TM87.named, 'data-tm87rm') + '</div>' +
+    '<input id="tm87q" dir="auto" placeholder="' + esc(t('jw_find')) + '" value="' + esc(TM87.q || '') + '" style="margin-top:6px"><div>' + p87Find(TM87, 'data-tm87add') + '</div>' +
+    '<button class="btn ghost sm" style="margin-top:10px;width:100%" data-tm87list="1">' + esc(t('tm_list')) + '</button>';
+  var q = $('#tm87q'); if (q) q.addEventListener('input', function(){ clearTimeout(TM87.t); TM87.t = setTimeout(function(){ TM87.q = q.value; tm87Paint(); var x = $('#tm87q'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 250); });
+}
+function tm87Save(on){ api('apiTestCfgSave', A(), { on: on, people: TM87.named.map(function(x){ return x.c; }) }).then(function(r){
+  if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); TM87 = Object.assign(TM87, r, { q: '' }); tm87Paint(); toast(t('jw_saved'), 'ok');
+  try { v4TestBar(!!r.on); } catch (e) {} if (S.lk) S.lk.test = !!r.on; }); }
+function tp87Open(){ apiQuiet('apiTestPeople', A()).then(function(r){ if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); TP87 = { list: r.list, pick: {} }; tp87Draw(); }); }
+function tp87Draw(){
+  var L = TP87.list, n = Object.keys(TP87.pick).filter(function(k){ return TP87.pick[k]; }).length;
+  modal('<div id="tp87"><h3 style="margin-top:0">🗑 ' + esc(t('tm_lt')) + '</h3><div class="hint">' + esc(t('tm_lsub')) + '</div>' +
+    (L.some(function(x){ return x.real; }) ? '<button class="btn ghost sm" style="margin:6px 0" data-tp87real="1">' + esc(t('tm_allReal')) + '</button>' : '') +
+    '<div style="max-height:52vh;overflow:auto">' + (L.length ? L.map(function(x){
+      return '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);cursor:pointer"><input type="checkbox" data-tp87="' + esc(x.id) + '"' + (TP87.pick[x.id] ? ' checked' : '') + ' style="width:20px;height:20px;margin-top:3px">' +
+        '<span style="flex:1;min-width:0"><b dir="auto">' + esc(x.name || '—') + '</b> ' + (x.real ? '<span class="pill" style="background:var(--err-s,#fde8e8);color:var(--err)">' + esc(t('tm_real')) + '</span>' : '<span class="pill">' + esc(t('tm_sim')) + '</span>') +
+        '<br><small class="hint" style="margin:0">' + esc([roleTxt(x.type) + (x.spec ? ' · ' + x.spec : ''), t('jn_' + x.status) || x.status, x.code ? t('tm_acc', { c: x.code }) : '', x.phone, x.email].filter(String).join(' · ')) + '</small>' +
+        (x.why.length ? '<br><small class="hint" style="margin:0">✓ ' + esc(x.why.map(function(w){ return t('tm_why_' + w); }).join(' · ')) + '</small>' : '') + '</span></label>'; }).join('') : '<div class="empty">' + esc(t('tm_none')) + '</div>') + '</div>' +
+    '<div class="btns" style="margin-top:10px"><button class="btn" style="background:var(--err)" data-tp87go="1"' + (n ? '' : ' disabled') + '>' + esc(t('tm_del', { n: n })) + '</button><button class="btn ghost" data-act="modalClose">' + esc(t('up85_close')) + '</button></div></div>');
+}
+document.addEventListener('change', function(e){
+  var a = e.target.getAttribute && (e.target.getAttribute('data-jw87') || e.target.getAttribute('data-tm87') || e.target.getAttribute('data-tp87')); if (!a) return;
+  if (e.target.hasAttribute('data-jw87') && JW87) { JW87.cfg[a] = !!e.target.checked; return jw87Save(); }
+  if (e.target.hasAttribute('data-tm87') && TM87) { var on = !!e.target.checked; if (!confirm(t(on ? 'tm_askOn' : 'tm_askOff'))) { e.target.checked = !on; return; } return tm87Save(on); }
+  if (e.target.hasAttribute('data-tp87') && TP87) { TP87.pick[a] = !!e.target.checked; var y = window.scrollY, box = document.querySelector('#tp87 [style*="max-height"]'), st = box ? box.scrollTop : 0; tp87Draw(); var b2 = document.querySelector('#tp87 [style*="max-height"]'); if (b2) b2.scrollTop = st; }
+});
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-jw87rm],[data-jw87add],[data-tm87rm],[data-tm87add],[data-tm87list],[data-tp87real],[data-tp87go]'); if (!b) return; e.preventDefault();
+  if (b.hasAttribute('data-jw87rm')) { JW87.named = JW87.named.filter(function(x){ return x.c !== b.getAttribute('data-jw87rm'); }); return jw87Save(); }
+  if (b.hasAttribute('data-jw87add')) { var p = JW87.people.filter(function(x){ return x.c === b.getAttribute('data-jw87add'); })[0]; if (p) JW87.named.push({ c: p.c, n: p.n }); return jw87Save(); }
+  if (b.hasAttribute('data-tm87rm')) { TM87.named = TM87.named.filter(function(x){ return x.c !== b.getAttribute('data-tm87rm'); }); return tm87Save(TM87.on); }
+  if (b.hasAttribute('data-tm87add')) { var p2 = TM87.people.filter(function(x){ return x.c === b.getAttribute('data-tm87add'); })[0]; if (p2) TM87.named.push({ c: p2.c, n: p2.n }); return tm87Save(TM87.on); }
+  if (b.hasAttribute('data-tm87list')) return tp87Open();
+  if (b.hasAttribute('data-tp87real')) { TP87.list.forEach(function(x){ if (x.real) TP87.pick[x.id] = true; }); return tp87Draw(); }
+  if (b.hasAttribute('data-tp87go')) {
+    var ids = Object.keys(TP87.pick).filter(function(k){ return TP87.pick[k]; }); if (!ids.length) return;
+    if (!confirm(t('tm_delQ', { n: ids.length }))) return;
+    b.disabled = true;
+    return api('apiTestPeopleDelete', A(), ids).then(function(r){ if (!r || !r.ok) { b.disabled = false; return toast(t((r && r.code) || 'ERR_NET'), 'err'); } toast(t('tm_done', { n: r.deleted }), 'ok'); tp87Open(); }).catch(function(){ b.disabled = false; });
+  }
+});
+var _v87RenderAdmin = renderAdmin;
+renderAdmin = function(){
+  _v87RenderAdmin.apply(this, arguments);
+  var host = $('#admBody'); if (!host || !S.adm || !S.adm.me || S.adm.me.role !== 'Owner') return;
+  [['jw87Card', 'apiJoinWho', function(r){ JW87 = Object.assign({ q: '' }, r); jw87Paint(); }], ['tm87Card', 'apiTestCfg', function(r){ TM87 = Object.assign({ q: '' }, r); tm87Paint(); }]].forEach(function(z){
+    var el = $('#' + z[0]);
+    if (!el) { el = document.createElement('div'); el.className = 'card'; el.id = z[0]; host.appendChild(el);
+      apiQuiet(z[1], A()).then(function(r){ if (r && r.ok) z[2](r); }); }
+    el.classList.toggle('hide', S.admTab !== 'set');
+  });
+  try { if (typeof admHub === 'function') admHub(); } catch (e) {}      // into Settings → 🔒 Privacy & permissions
+};
+/* the join form in test mode: a red warning for everyone */
+var _v87RenderJoinPage = renderJoinPage;
+renderJoinPage = function(){
+  _v87RenderJoinPage.apply(this, arguments);
+  try { var r = S.jp, c = $('#joinBody .card'); if (r && r.ok && r.test && c && !$('#tm87jn')) c.insertAdjacentHTML('afterbegin', '<div class="alert red" id="tm87jn" style="margin-bottom:10px"><span>🧪</span><span><b>' + esc(t('tm_jn')) + '</b></span></div>'); } catch (e) {}
+};
+/* the two cards live under Settings → 🔒 Privacy & permissions */
+try { ADM_G.filter(function(g){ return g[0] === 'priv'; })[0][2].push('jw87Card', 'tm87Card'); } catch (e) {}
 
 /* V4-END */
 /* =====================================================================
