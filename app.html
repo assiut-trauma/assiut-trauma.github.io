@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- ══ TER-FILE Index.html v8.7 · 17-Dec-2026 ══ before this: v8.6 · 17-Dec-2026 ══ -->
+<!-- ══ TER-FILE Index.html v8.8 · 17-Dec-2026 ══ before this: v8.7 · 17-Dec-2026 ══ -->
 <html lang="en" dir="ltr" data-theme="dark" translate="no">
 <head>
 <title>Assiut Trauma Hospital</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '8.7';
+<script>var GH_V = '8.8';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -6689,6 +6689,27 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
   ml_cName:'الاسم · السن', ml_cComorb:'الأمراض المزمنة', ml_cTodo:'المطلوب', ml_cLabs:'التحاليل', ml_cCodes:'الأشعة · رقم الطوارئ',
   ld_t:'المستشفى دلوقتي', ft_upd:'آخر تحديث', ld_stats:'الإحصائيات والرسوم', ld_sub:'ابحث عن أي مريض — الطوارئ والأدوار — من المربع تحت. عرض فقط.', ld_ward:'في الأدوار', ld_er:'سجلات الطوارئ',
   st_byHour:'الوصول حسب ساعة اليوم', st_resp:'سرعة كشف كل تخصص (متوسط الدقائق من النداء للكشف)', st_byMot:'طريقة الإصابة', r_Leader:'إدارة', lgAdm:'أدمن / إدارة' });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -17605,11 +17626,11 @@ Object.assign(I18N.en, {
   lc_fSaved: '✓ Folder saved', lc_fHint: 'Shared people see the cases without the patient\'s name: age, sex, diagnosis and what you learned.',
   lc_meT: 'Learning', lc_meS: 'Your saved cases and your operative logbook.',
   ERR_CASE_MANY: 'Too many — delete some first.',
-  lb_my: '📒 My logbook', lb_of: '📒 Logbook — {n}', lb_sub: 'Only operations whose FU card was printed, with you on it as Main surgeon or assistant — added by themselves.',
+  lb_my: '📒 My logbook', lb_of: '📒 Logbook — {n}', lb_sub: 'Only operations whose FU card was printed, with you on it as Main surgeon or assistant (chosen from the card\'s surgeons list) — added by themselves.',
   lb_who: 'Resident (owner / leaders)', lb_allSpec: 'All specialties', lb_any: 'Main & Assistant', lb_onlyM: 'Main surgeon', lb_onlyA: 'Assistant',
   lb_from: 'From', lb_to: 'To', lb_count: '{n} operation(s) · Main {m} · Assistant {a}', lb_pdf: '📄 Download PDF', lb_tg: '✈️ Send to my Telegram', lb_tgOther: '✈️ Send to his Telegram',
   lb_sent: '✓ Sent to Telegram', lb_none: 'No printed FU card has you on it yet.', lb_rM: 'Main', lb_rA: 'Assistant', lb_fu: 'FU card', lb_post: 'his post',
-  lb_names: 'My name on the FU cards', lb_namesHis: 'His name on the FU cards', lb_namesHint: 'You are found by your app code and your full name. If the FU cards write you differently (another spelling, the code from the surgeons list), add that name here:',
+  lb_names: 'My name on the FU cards', lb_namesHis: 'His name on the FU cards', lb_namesHint: 'Found by the app code and the full name. If the FU cards write him differently, choose his entry from the surgeons list (owner / leaders only):', lb_allUnits: 'All units', ERR_LB_NOTLIST: 'Choose a name from the surgeons list.',
   lb_namesFind: 'Search the surgeons list of the FU cards…', lb_namesNone: 'Not in the surgeons list.', lb_linked: '✓ Added — your operations with that name are in your logbook now',
   ERR_LB_NOTG: 'His Telegram is not linked to the app yet.', ERR_LB_TGFAIL: 'Telegram did not take it — try again.', ERR_LB_PDF: 'The PDF could not be made — try again.', ERR_TG_OFF: 'The Telegram bot is not set up.'
 });
@@ -17629,12 +17650,12 @@ Object.assign(I18N.ar, {
   lb_who: 'النايب (المالك / القادة)', lb_allSpec: 'كل التخصصات', lb_any: 'أساسي ومساعد', lb_onlyM: 'جراح أساسي', lb_onlyA: 'مساعد',
   lb_from: 'من', lb_to: 'لحد', lb_count: '{n} عملية · أساسي {m} · مساعد {a}', lb_pdf: '📄 نزّل PDF', lb_tg: '✈️ ابعته على تليجرامي', lb_tgOther: '✈️ ابعته على تليجرامه',
   lb_sent: '✓ اتبعت على تليجرام', lb_none: 'لسه مفيش كارت متابعة متطبع وانت عليه.', lb_rM: 'أساسي', lb_rA: 'مساعد', lb_fu: 'كارت المتابعة', lb_post: 'البوست بتاعه',
-  lb_names: 'اسمي على كروت المتابعة', lb_namesHis: 'اسمه على كروت المتابعة', lb_namesHint: 'التطبيق بيلاقيك بكودك على التطبيق واسمك كامل. لو كروت المتابعة بتكتبك بشكل تاني (اسم مختلف أو الكود اللي في قايمة الجراحين) ضيفه هنا:',
+  lb_names: 'اسمي على كروت المتابعة', lb_namesHis: 'اسمه على كروت المتابعة', lb_namesHint: 'التطبيق بيلاقيه بكوده على التطبيق واسمه كامل. لو كروت المتابعة بتكتبه بشكل تاني، اختار اسمه من قايمة الجراحين (المالك / القادة بس):', lb_allUnits: 'كل الوحدات', ERR_LB_NOTLIST: 'اختار اسم من قايمة الجراحين.',
   lb_namesFind: 'دوّر في قايمة جراحين كروت المتابعة…', lb_namesNone: 'مش في قايمة الجراحين.', lb_linked: '✓ اتضاف — عملياتك بالاسم ده بقت في اللوج بوك بتاعك',
   ERR_LB_NOTG: 'التليجرام بتاعه لسه مش مربوط بالتطبيق.', ERR_LB_TGFAIL: 'تليجرام ما استلمش — جرّب تاني.', ERR_LB_PDF: 'الـ PDF ما اتعملش — جرّب تاني.', ERR_TG_OFF: 'بوت التليجرام مش متظبط.'
 });
 var LC86 = { r: null, f: '', tag: '', q: '' };
-var LB86 = { meta: null, d: null, f: { who: '', role: '', from: '', to: '' }, r: null };
+var LB86 = { meta: null, d: null, f: { who: '', role: '', unit: '', from: '', to: '' }, r: null };
 function lc86Doc(){ return !!(S.auth && /^(Owner|Leader|ER Resident|Resident|Staff)$/.test(S.auth.role || '')); }
 function lc86Err(r){ toast(t((r && r.code) || 'ERR_NET'), 'err'); }
 function lc86Load(){ return apiQuiet('apiCaseList', A()).then(function(r){ if (r && r.ok) LC86.r = r; return r; }); }
@@ -17799,19 +17820,6 @@ function lb86Meta(){ return LB86.meta ? Promise.resolve(LB86.meta) : apiQuiet('a
 function lb86FKeep(){ var f = LB86.f; ['who', 'from', 'to'].forEach(function(k){ var el = $('#lb86f_' + k); if (el) f[k] = el.value; }); }
 function lb86MyOpen(){ lb86Meta().then(function(m){ if (!m) return toast(t('ERR_NO_PERM'), 'err'); LB86.nq = ''; LB86.nl = null; LB86.nopen = false; modal('<div id="lb86m"><div class="empty">…</div></div>'); lb86MyLoad(); }); }
 function lb86MyLoad(){ return api('apiLbList', A(), LB86.f).then(function(r){ if (!r || !r.ok) return lc86Err(r); LB86.r = r; lb86MyDraw(); }); }
-function lb86NamesDraw(){
-  var box = $('#lb86nm'), r = LB86.r; if (!box || !r) return;
-  var chip = 'min-height:32px;padding:4px 10px;font-size:13px;margin:4px 4px 0 0';
-  box.innerHTML = '<div class="hint" style="margin:0 0 4px">' + esc(t('lb_namesHint')) + '</div>' +
-    '<div>' + (r.links || []).map(function(x){ return '<button class="chip on" style="' + chip + '" data-lb86unl="' + esc(JSON.stringify(x)) + '">🖨 ' + esc(x.n) + (x.k ? ' (' + esc(x.k) + ')' : '') + ' ✕</button>'; }).join('') + '</div>' +
-    '<input id="lb86nq" dir="auto" placeholder="' + esc(t('lb_namesFind')) + '" value="' + esc(LB86.nq || '') + '" style="margin-top:6px">' +
-    '<div>' + ((LB86.nl || []).map(function(x){ return '<button class="chip" style="' + chip + '" data-lb86lnk="' + esc(JSON.stringify(x)) + '">＋ ' + esc(x.n) + (x.k ? ' <small>(' + esc(x.k) + ')</small>' : '') + '</button>'; }).join('') ||
-      (LB86.nq && LB86.nl ? '<div class="hint">' + esc(t('lb_namesNone')) + '</div>' : '')) + '</div>';
-  var qi = $('#lb86nq'); if (qi) qi.addEventListener('input', function(){ clearTimeout(LB86.nt); LB86.nt = setTimeout(function(){
-    LB86.nq = qi.value.trim(); if (LB86.nq.length < 2) { LB86.nl = null; return lb86NamesDraw(); }
-    apiQuiet('apiLbFuNames', A(), LB86.nq).then(function(x){ LB86.nl = (x && x.list) || []; lb86NamesDraw(); var q2 = $('#lb86nq'); if (q2) { q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); } });
-  }, 350); });
-}
 function lb86MyDraw(){
   var box = $('#lb86m'), r = LB86.r, m = LB86.meta, f = LB86.f; if (!box || !r || !m) return;
   var other = f.who && String(f.who).toUpperCase() !== String(m.me.c).toUpperCase();
@@ -17827,7 +17835,7 @@ function lb86MyDraw(){
   box.innerHTML = '<h3 style="margin-top:0">' + esc(other ? t('lb_of', { n: r.who.n }) : t('lb_my')) + '</h3><div class="hint" style="margin-top:-4px">' + esc(t('lb_sub')) + '</div>' +
     (m.boss ? '<label class="lbl">' + esc(t('lb_who')) + '</label><select id="lb86f_who" onchange="lb86FKeep();lb86MyLoad()"><option value="">' + esc(m.me.n) + '</option>' +
       m.people.filter(function(p){ return p.c !== m.me.c; }).sort(function(a, b){ return a.n < b.n ? -1 : 1; }).map(function(p){ return '<option value="' + esc(p.c) + '"' + (f.who === p.c ? ' selected' : '') + '>' + esc(p.n + ' · ' + p.s) + '</option>'; }).join('') + '</select>' : '') +
-    '<details id="lb86det" style="margin-top:8px"' + (LB86.nopen || !((r.links || []).length || r.n) ? ' open' : '') + '><summary><b>🖨 ' + esc(other ? t('lb_namesHis') : t('lb_names')) + '</b> <small class="hint">' + (r.links || []).length + '</small></summary><div id="lb86nm"></div></details>' +
+    ((r.units || []).length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + chip('unit', '', t('lb_allUnits')) + r.units.map(function(x){ return chip('unit', x, '#' + x); }).join('') + '</div>' : '') +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + chip('role', '', t('lb_any')) + chip('role', 'M', t('lb_onlyM')) + chip('role', 'A', t('lb_onlyA')) + '</div>' +   /* v8.7: his own specialty only — no choice */
     '<div class="grid2" style="margin-top:6px"><label class="hint" style="margin:0">' + esc(t('lb_from')) + '<input id="lb86f_from" type="date" value="' + esc(f.from) + '" onchange="lb86FKeep();lb86MyLoad()"></label>' +
       '<label class="hint" style="margin:0">' + esc(t('lb_to')) + '<input id="lb86f_to" type="date" value="' + esc(f.to) + '" onchange="lb86FKeep();lb86MyLoad()"></label></div>' +
@@ -17835,11 +17843,9 @@ function lb86MyDraw(){
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-lb86pdf="1" style="flex:1">' + esc(t('lb_pdf')) + '</button><button class="btn ghost sm" data-lb86tg="1" style="flex:1">' + esc(other ? t('lb_tgOther') : t('lb_tg')) + '</button></div>' +
     '<div style="max-height:44vh;overflow:auto;margin-top:6px">' + (r.list.length ? r.list.map(item).join('') : '<div class="empty">' + esc(t('lb_none')) + '</div>') + '</div>' +
     '<button class="btn ghost" style="width:100%;margin-top:8px" data-act="modalClose">' + esc(t('up85_close')) + '</button>';
-  lb86NamesDraw();
-  var dt = $('#lb86det'); if (dt) dt.addEventListener('toggle', function(){ LB86.nopen = dt.open; });
 }
 document.addEventListener('click', function(e){
-  var b = e.target.closest && e.target.closest('[data-lb86my],[data-lb86pdf],[data-lb86tg],[data-lb86fl],[data-lb86lnk],[data-lb86unl]');
+  var b = e.target.closest && e.target.closest('[data-lb86my],[data-lb86pdf],[data-lb86tg],[data-lb86fl]');
   if (!b) return; e.preventDefault();
   if (b.hasAttribute('data-lb86my')) return lb86MyOpen();
   if (b.hasAttribute('data-lb86pdf') || b.hasAttribute('data-lb86tg')) { lb86FKeep(); var tg = b.hasAttribute('data-lb86tg'); b.disabled = true;
@@ -17850,13 +17856,6 @@ document.addEventListener('click', function(e){
     }).catch(function(){ b.disabled = false; });
   }
   if (b.hasAttribute('data-lb86fl')) { lb86FKeep(); var kv = b.getAttribute('data-lb86fl').split('='); LB86.f[kv[0]] = kv[1]; return lb86MyLoad(); }
-  if (b.hasAttribute('data-lb86lnk') || b.hasAttribute('data-lb86unl')) {
-    var add = b.hasAttribute('data-lb86lnk'), x = JSON.parse(b.getAttribute(add ? 'data-lb86lnk' : 'data-lb86unl')); b.disabled = true;
-    return api('apiLbFuLink', A(), add ? { who: LB86.f.who, add: x } : { who: LB86.f.who, remove: x }).then(function(r){
-      if (!r || !r.ok) { b.disabled = false; return lc86Err(r); }
-      toast(add ? t('lb_linked') : '✓', 'ok'); LB86.nq = ''; LB86.nl = null; lb86MyLoad();
-    }).catch(function(){ b.disabled = false; });
-  }
 });
 
 
@@ -17909,6 +17908,7 @@ document.addEventListener('click', function(e){
 Object.assign(I18N.en, {
   ERR_TEST_ONLY: '🧪 The app is in TEST mode now — only the owner and the people he chose can use it.', ERR_TEST_LINK: '🧪 This link was made in TEST mode by someone who is not allowed — ask the owner.',
   ERR_JOINWHO: 'The owner chose who accepts new people — not admins now.',
+  ERR_DESK_NOSPOT: 'The Ahwal desk signs in only at the hospital: the owner has not saved the hospital spot yet (Settings → the hospital spot) — or he approves this computer.',
   jw_t: 'Who accepts new people', jw_sub: 'Join requests and new accounts. Specialists, lecturers, staff, admins and leaders: always you only.',
   jw_admins: 'Admins with the "join" power', jw_adminsS: 'Everything except the ones only you accept.', jw_ahwal: 'Ahwal desk nurse managers', jw_ahwalS: 'New doctors (ER and specialty residents).',
   jw_nadmin: 'Nurse admins', jw_nadminS: 'New nurses of their own place (ER rooms · CPR · Ahwal desk), physio and pharmacists of the ER.',
@@ -17924,6 +17924,7 @@ Object.assign(I18N.en, {
 Object.assign(I18N.ar, {
   ERR_TEST_ONLY: '🧪 التطبيق في وضع التجربة دلوقتي — المالك واللي اختارهم بس يقدروا يستخدموه.', ERR_TEST_LINK: '🧪 اللينك ده اتعمل في وضع التجربة من حد مش مسموح له — اسأل المالك.',
   ERR_JOINWHO: 'المالك اختار مين يقبل الناس الجديدة — مش الأدمنز دلوقتي.',
+  ERR_DESK_NOSPOT: 'الأحوال بتسجل دخول من المستشفى بس: المالك لسه ما حفظش مكان المستشفى (الإعدادات ← مكان المستشفى) — أو يوافق على الكمبيوتر ده.',
   jw_t: 'مين يقبل الناس الجديدة', jw_sub: 'طلبات الانضمام والحسابات الجديدة. الأخصائيين والمدرسين والاستاف والأدمنز والقادة: انت بس دايمًا.',
   jw_admins: 'الأدمنز اللي معاهم صلاحية "الانضمام"', jw_adminsS: 'كل حاجة ماعدا اللي انت بس بتقبلها.', jw_ahwal: 'تمريض الأحوال (مديرات التمريض)', jw_ahwalS: 'الدكاترة الجداد (نواب الطوارئ والتخصصات).',
   jw_nadmin: 'أدمن التمريض', jw_nadminS: 'التمريض الجديد في مكانها (غرف الطوارئ · الإنعاش · الأحوال)، والعلاج الطبيعي والصيادلة في الطوارئ.',
@@ -18021,6 +18022,587 @@ renderJoinPage = function(){
 };
 /* the two cards live under Settings → 🔒 Privacy & permissions */
 try { ADM_G.filter(function(g){ return g[0] === 'priv'; })[0][2].push('jw87Card', 'tm87Card'); } catch (e) {}
+
+/* =====================================================================================
+   v8.8 — 17 Dec 2026
+   🧭 the Ahwal desk board, SIMPLE: CPR first · "do this now" (late specialties, with 🔔 remind / 📢 ring and how many
+      times it was sent / seen) · each patient = ONE line of what he waits on now · ⚙ what to show (all extras off)
+   🩺 on-duty cards: name + 📞 only (tap the name → since / until / last seen / after him, in a clean box)
+   🕐 Arabic times in words (يوم · ساعة · دقيقة) · "Absent dorsalis pedis pulse"
+   ⚙ Admin console opens on Settings · 🧪 the red TEST bar: the owner taps it to turn test mode off
+   🔗 links made by anyone but the owner: one new person, sign-up + install, up to 7 days
+   🔐 ending the desk shift: her password + who takes her place · 🖥 the desk computer does not keep passwords
+   🩺 new surgeons from the FU card (confirm) · 🔑 the owner's passwords sheet
+   ===================================================================================== */
+Object.assign(I18N.en, { nvV: 'Vascular deficit', nvN: 'Nerve deficit' });
+Object.assign(I18N.ar, { nvV: 'مشكلة في الأوعية', nvN: 'مشكلة في الأعصاب' });
+Object.assign(I18N.en, {
+  d8_now: '🧭 Now', d8_siteICU: 'ICU · HDU', d8_cpr: '🫀 CPR room', d8_cprNone: 'Nobody in CPR now', d8_cprNoNurse: '⚠ No CPR nurse on duty', d8_cprSince: 'in CPR {d}',
+  d8_todo: '🔔 Do this now', d8_todoNone: '✓ Nothing late — every specialty is answering in time.',
+  d8_late: '{s} late — waiting {d} (limit {l} min)', d8_wait: 'Waiting for {s} to see him · {d}', d8_seen: 'Seen by {s} — no decision yet · {d}',
+  d8_decLate: '{s} saw him {d} ago — no decision yet', d8_pre: '{s}: admit — waiting for a bed / the list', d8_tr: 'Waiting to go up to {f}',
+  d8_list: '{s}: on the OR list', d8_post: '{s}: operated', d8_done: '{s}: done', d8_no: '{s}: not theirs', d8_noSpec: 'Waiting: which specialty?',
+  d8_unst: 'Unstable', d8_peri: 'Peri-arrest', d8_nodoc: 'Nobody of {s} on duty — put someone on duty', d8_onDuty: 'On duty', d8_nobody: 'nobody',
+  d8_remind: '🔔 Remind', d8_ring: '📢 Ring him', d8_ringing: '📢 Ringing…', d8_sent: 'sent {n}×', d8_seenAt: '👁 seen {t}', d8_notSeen: 'not seen yet', d8_coming: '🏃 coming',
+  d8_ringQ: 'Ring {s} for {p}? His phone rings every 2 minutes until he taps "I\'m coming" or answers on the patient.', d8_remOk: '🔔 Sent to {n} phone(s)', d8_remNone: 'Sent — but no phone of {s} on duty has alerts on: call him 📞',
+  d8_specs: '📋 Specialties', d8_view: '⚙ What to show', d8_viewT: 'What to show on the desk board', d8_viewSub: 'Simple by default. Turn on only what you need — saved on this computer.',
+  d8_v_room: 'Room', d8_v_time: 'Time in the ER', d8_v_cc: 'Complaint / diagnosis', d8_v_ccAll: 'The complaint even when the specialty confirmed the diagnosis',
+  d8_v_mot: 'How and when he was injured (MOT · DOT)', d8_v_comorb: 'Chronic diseases', d8_v_nv: 'Nerve / vessel warnings', d8_v_done: 'Patients whose specialty is done',
+  d8_v_dutyFull: 'The on-duty cards (bigger)', d8_v_week: 'The weekly ER code', d8_v_add: '➕ Add a new user', d8_close: 'Close',
+  d8_open: '📂 Open his file', d8_waitsOn: 'Waiting on now', d8_inEr: 'in the ER {d}', d8_ptSpecs: 'His specialties',
+  d8_ddT: 'On duty', d8_since: 'Since', d8_until: 'Until', d8_last: 'Last seen', d8_after: 'After him', d8_notInApp: 'not on the app',
+  d8_endT: 'End my desk shift', d8_endSub: 'Your password, and who comes after you (required). A nurse of the app is put on the desk at once and told.',
+  d8_endWho: 'Who comes after me?', d8_endNew: 'Not on the app — her name and mobile', d8_nName: 'Her name (2 names at least)', ERR_DESK_NEXT: 'Choose who comes after you (or write her name — 2 names at least — and her mobile).', d8_endGo: '✓ End my shift', d8_endOk: '✓ Your desk shift ended', d8_endOkTo: '✓ Handed to {n}',
+  ERR_CONFIRM_PASS: 'Wrong password.', d8_testOff: 'Turn TEST mode OFF now? The red bar goes and everybody can sign in.', d8_testTap: '(owner: tap to turn off)',
+  pm8_title: '🔗 A link for a new person', pm8_one: 'One new person · sign up + install the app', pm8_days: 'Works for', pm8_d1: '1 day', pm8_d3: '3 days', pm8_d7: '7 days', pm8_note: 'Only the owner makes links for several people.',
+  rg8_t: '📢 The Ahwal desk is ringing you', rg8_coming: '🏃 I\'m coming', rg8_open: 'Open the patient', rg8_room: 'Room {r}',
+  sg_meT: 'New surgeons', sg_meS: 'Staff added from the FU cards — confirm them', sg_t: '🩺 New surgeons from the FU cards', sg_sub: 'Staff / assistant lecturers who are not on the app, added by residents on an FU card. They can be chosen already (⏳). Confirm the right ones, refuse the wrong ones (off the list).',
+  sg_none: 'Nobody waiting.', sg_ok: '✓ Confirm', sg_no: '✕ Refuse', sg_noQ: 'Refuse {n}? He goes off the list (the cards already saved keep the name).', sg_by: 'added by {b} · {a}',
+  sg_done: 'Last decided', sg_st_OK: '✓ confirmed', sg_st_Refused: '✕ refused', sg_st_App: '🔗 joined the app', sg_who: 'Who confirms new surgeons', sg_whoSub: 'You always. Also:',
+  sg_admins: 'The admins', sg_adminsS: 'Every admin', sg_people: 'Also these people:', sg_btn: '🩺 New surgeons to confirm ({n})', ERR_SG_DONE: 'Somebody already decided.',
+  pw8_t: '🔑 Passwords sheet (only you)', pw8_sub: 'A separate Google Sheet in YOUR Drive — not in the app\'s books, not in the backups, not seen by helper accounts. Each password is written there when it is set, changed or reset, and the old ones the next time that person signs in.',
+  pw8_open: '📄 Open my passwords sheet', pw8_none: 'Not made yet — it is made within a minute after the first password is written.', pw8_rows: '{n} people on it', pw8_wait: 'New ones are being written (within a minute).'
+});
+Object.assign(I18N.ar, {
+  d8_now: '🧭 دلوقتي', d8_siteICU: 'العناية · HDU', d8_cpr: '🫀 غرفة الإنعاش', d8_cprNone: 'مفيش حد في الإنعاش دلوقتي', d8_cprNoNurse: '⚠ مفيش تمريض إنعاش نوبتجي', d8_cprSince: 'في الإنعاش من {d}',
+  d8_todo: '🔔 اعملي ده دلوقتي', d8_todoNone: '✓ مفيش حاجة متأخرة — كل التخصصات بترد في الوقت.',
+  d8_late: '{s} متأخرين — مستني من {d} (المسموح {l} دقيقة)', d8_wait: 'مستني {s} يكشف عليه · {d}', d8_seen: '{s} كشف عليه — لسه مفيش قرار · {d}',
+  d8_decLate: '{s} كشف عليه من {d} — ولسه مفيش قرار', d8_pre: '{s}: حجز — مستني سرير / القايمة', d8_tr: 'مستني يطلع {f}',
+  d8_list: '{s}: على قايمة العمليات', d8_post: '{s}: اتعمله العملية', d8_done: '{s}: خلص', d8_no: '{s}: مش تبعهم', d8_noSpec: 'مستني: أنهي تخصص؟',
+  d8_unst: 'غير مستقر', d8_peri: 'على وشك توقف', d8_nodoc: 'مفيش نوبتجي {s} — حطّي حد نوبتجي', d8_onDuty: 'النوبتجي', d8_nobody: 'مفيش',
+  d8_remind: '🔔 فكّريه', d8_ring: '📢 رنّي عليه', d8_ringing: '📢 بيرن…', d8_sent: 'اتبعت {n} مرة', d8_seenAt: '👁 شافها {t}', d8_notSeen: 'لسه ما شافهاش', d8_coming: '🏃 جاي',
+  d8_ringQ: 'ترني على {s} عشان {p}؟ تليفونه هيرن كل دقيقتين لحد ما يدوس "جاي" أو يرد على المريض.', d8_remOk: '🔔 اتبعت لـ {n} تليفون', d8_remNone: 'اتبعت — بس مفيش تليفون نوبتجي {s} التنبيهات شغالة عنده: كلميه 📞',
+  d8_specs: '📋 التخصصات', d8_view: '⚙ اعرض إيه', d8_viewT: 'تعرضي إيه على لوحة الأحوال', d8_viewSub: 'بسيطة من الأول. شغّلي اللي محتاجاه بس — بيتحفظ على الكمبيوتر ده.',
+  d8_v_room: 'الغرفة', d8_v_time: 'بقاله قد إيه في الطوارئ', d8_v_cc: 'الشكوى / التشخيص', d8_v_ccAll: 'الشكوى حتى لو التخصص أكّد التشخيص',
+  d8_v_mot: 'اتصاب إزاي وإمتى (MOT · DOT)', d8_v_comorb: 'الأمراض المزمنة', d8_v_nv: 'تحذيرات الأعصاب / الأوعية', d8_v_done: 'المرضى اللي تخصصهم خلص',
+  d8_v_dutyFull: 'كروت النوبتجية (أكبر)', d8_v_week: 'كود الطوارئ بتاع الأسبوع', d8_v_add: '➕ إضافة مستخدم جديد', d8_close: 'قفل',
+  d8_open: '📂 افتحي الملف', d8_waitsOn: 'مستني على إيه دلوقتي', d8_inEr: 'في الطوارئ من {d}', d8_ptSpecs: 'تخصصاته',
+  d8_ddT: 'النوبتجي', d8_since: 'من', d8_until: 'لحد', d8_last: 'آخر ظهور', d8_after: 'بعده', d8_notInApp: 'مش على التطبيق',
+  d8_endT: 'إنهاء نوبتجية الأحوال', d8_endSub: 'الباسورد بتاعك، ومين هتستلم بعدك (لازم). لو على التطبيق بتتحط في الأحوال على طول ويوصلها تنبيه.',
+  d8_endWho: 'مين هتستلم بعدي؟', d8_endNew: 'مش على التطبيق — اسمها وموبايلها', d8_nName: 'اسمها (اسمين على الأقل)', ERR_DESK_NEXT: 'اختاري مين بعدك (أو اكتبي اسمها — اسمين على الأقل — وموبايلها).', d8_endGo: '✓ أنهي نوبتجيتي', d8_endOk: '✓ نوبتجية الأحوال خلصت', d8_endOkTo: '✓ اتسلمت لـ {n}',
+  ERR_CONFIRM_PASS: 'الباسورد غلط.', d8_testOff: 'تقفل وضع التجربة دلوقتي؟ الشريط الأحمر هيختفي وكل الناس يقدروا يدخلوا.', d8_testTap: '(المالك: دوس عشان تقفله)',
+  pm8_title: '🔗 لينك لشخص جديد', pm8_one: 'شخص واحد جديد · يسجل وينزّل التطبيق', pm8_days: 'شغال لمدة', pm8_d1: 'يوم', pm8_d3: '3 أيام', pm8_d7: '7 أيام', pm8_note: 'المالك بس اللي بيعمل لينك لكذا شخص.',
+  rg8_t: '📢 الأحوال بترن عليك', rg8_coming: '🏃 جاي', rg8_open: 'افتح المريض', rg8_room: 'غرفة {r}',
+  sg_meT: 'جراحين جداد', sg_meS: 'استاف اتضافوا من كروت المتابعة — أكّدهم', sg_t: '🩺 جراحين جداد من كروت المتابعة', sg_sub: 'استاف / مدرسين مساعدين مش على التطبيق، النواب ضافوهم على كارت متابعة. يتختاروا من دلوقتي (⏳). أكّد الصح، وارفض الغلط (بيتشال من القايمة).',
+  sg_none: 'محدش مستني.', sg_ok: '✓ أكّد', sg_no: '✕ ارفض', sg_noQ: 'ترفض {n}؟ هيتشال من القايمة (الكروت اللي اتحفظت خلاص بتفضل بالاسم).', sg_by: 'ضافه {b} · {a}',
+  sg_done: 'آخر قرارات', sg_st_OK: '✓ اتأكد', sg_st_Refused: '✕ اترفض', sg_st_App: '🔗 سجل على التطبيق', sg_who: 'مين يأكد الجراحين الجداد', sg_whoSub: 'انت دايمًا. وكمان:',
+  sg_admins: 'الأدمنز', sg_adminsS: 'كل الأدمنز', sg_people: 'وكمان الناس دول:', sg_btn: '🩺 جراحين جداد محتاجين تأكيد ({n})', ERR_SG_DONE: 'حد تاني قرر خلاص.',
+  pw8_t: '🔑 شيت الباسوردات (ليك انت بس)', pw8_sub: 'شيت جوجل منفصل في الدرايف بتاعك — مش جوه شيتات التطبيق، ومش في النسخ الاحتياطية، ومحدش من الحسابات المساعدة يشوفه. كل باسورد بيتكتب فيه لما يتعمل أو يتغير أو يتعمله reset، والقديمة أول ما صاحبها يسجل دخول.',
+  pw8_open: '📄 افتح شيت الباسوردات', pw8_none: 'لسه ما اتعملش — بيتعمل خلال دقيقة بعد أول باسورد يتكتب.', pw8_rows: '{n} شخص عليه', pw8_wait: 'في جداد بيتكتبوا (خلال دقيقة).'
+});
+
+/* ---------- 🕐 Arabic times in words: يوم · ساعة · دقيقة (never ي · س · د) ---------- */
+dur = function(ms){ if (!(ms > 0)) return ''; var m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  if (S.lang === 'ar') return d ? d + ' يوم ' + (h % 24) + ' ساعة' : h ? h + ' ساعة ' + (m % 60) + ' دقيقة' : m + ' دقيقة';
+  return d ? d + 'd ' + (h % 24) + 'h' : h ? h + 'h ' + (m % 60) + 'm' : m + 'm'; };
+agoTxt = function(ms){ var s = Math.max(0, Date.now() - ms) / 1000, m = Math.round(s / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  if (S.lang === 'ar') return m < 1 ? 'دلوقتي' : m < 60 ? 'من ' + m + ' دقيقة' : h < 24 ? 'من ' + h + ' ساعة' + (m % 60 && h < 6 ? ' و' + (m % 60) + ' دقيقة' : '') : 'من ' + d + ' يوم';
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : h < 24 ? h + ' h' + (m % 60 && h < 6 ? ' ' + (m % 60) + ' min' : '') + ' ago' : d + (d === 1 ? ' day' : ' days') + ' ago'; };
+Object.assign(I18N.ar, { hmAgo: 'من {h} ساعة {m} دقيقة', mAgo: 'من {m} دقيقة', es_h: '{n} ساعة', es_m: '{n} دقيقة', tm_ago: '{m} دقيقة', ug_min: 'خلال {n} دقيقة' });
+var _v88StateChips = stateChips;
+stateChips = function(p){ var h = _v88StateChips.apply(this, arguments); return S.lang === 'ar' ? h.replace(/ \/ (\d+)m</g, ' / $1 دقيقة<') : h; };
+
+/* ---------- 🩸 "Absent dorsalis pedis pulse" (not "Dorsalis pedis artery · No distal pulse") ---------- */
+function nvNice(s){
+  s = String(s || ''); var parts = s.split(' · '), arts = [], rest = [];
+  parts.forEach(function(x){ if (/ artery( \(.*\))?$/i.test(x)) arts.push(x); else rest.push(x); });
+  var no = rest.indexOf('No distal pulse'), weak = rest.indexOf('Weak pulse');
+  if (!arts.length || (no < 0 && weak < 0)) return s.replace(/([A-Z][a-z]+(?: [a-z]+)*) artery\s*[-–·]\s*no distal pulse/gi, function(_, a){ return 'Absent ' + a.toLowerCase() + ' pulse'; });
+  var w = no >= 0 ? 'Absent' : 'Weak'; rest.splice(no >= 0 ? no : weak, 1);
+  return rest.concat(arts.map(function(a){ return w + ' ' + a.replace(/ artery/i, '').replace(/^./, function(c){ return c.toLowerCase(); }) + ' pulse'; })).join(' · ');
+}
+var _v88NvText = nvText;
+nvText = function(k){ var s = _v88NvText.apply(this, arguments); return k === 'V' ? nvNice(s) : s; };
+var _v88NvW = nvW;
+nvW = function(p){ return nvNice(_v88NvW.apply(this, arguments)); };
+function nvFixDom(root){
+  try { var w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) if (/distal pulse|Weak pulse/i.test(n.nodeValue) && / artery/i.test(n.nodeValue)) n.nodeValue = nvNice(n.nodeValue); } catch (e) {}
+}
+setInterval(function(){ if (!document.hidden && /^(patient|home|board|patients)$/.test(S.view || '')) nvFixDom(document.getElementById('app') || document.body); }, 2500);
+
+/* ---------- names of the specialties: words, not codes (ORT → العظام) ---------- */
+function specNice(c){
+  var at = String(c || '').split('@'), nm = at[0] === 'ER' ? t('bd_er') : specName(at[0]);
+  var site = at[1] ? t(at[1] === '3rd' ? 'du_site3' : at[1] === 'MICRO' ? 'du_siteMicro' : at[1] === 'PELVIS' ? 'du_sitePelvis' : at[1] === 'ARTHRO' ? 'du_siteArthro' : at[1] === 'PEDS' ? 'du_sitePeds' : at[1] === 'ICU' ? 'd8_siteICU' : 'du_site4') : '';
+  return nm + (site ? ' · ' + site : '');
+}
+function nurse88(){ return !!(S.auth && /^(Nurse|ER Nurse)$/.test(S.auth.role || '')); }
+var _v88RenderNoDuty = renderNoDuty;
+renderNoDuty = function(){
+  var r = _v88RenderNoDuty.apply(this, arguments);
+  if (nurse88()) setTimeout(function(){ $$('#nodutyCard .ndr > b').forEach(function(b){ var c = (b.getAttribute('title') || '').split(' · ')[0] || b.textContent.replace('📣 ', ''); var hot = b.textContent.indexOf('📣') === 0; var row = b.closest('.ndr'), btn = row && row.querySelector('[data-ndas]'); if (btn) c = btn.getAttribute('data-ndas'); b.textContent = (hot ? '📣 ' : '') + specNice(c); });
+    $$('#nodutyCard .callc .cr .cm > b').forEach(function(b){ var q = b.textContent.split(' · '); if (q.length > 1 && !b.dataset.n88) { b.dataset.n88 = '1'; b.textContent = specNice(q[0]) + ' · ' + (q[1].trim() === 'ER' ? t('bd_er') : q.slice(1).join(' · ')); } }); }, 1200);
+  return r;
+};
+
+/* ---------- 🩺 on-duty cards: the name + 📞 only — tap the name for the rest ---------- */
+b7DutyCard = function(g, boss){
+  var nm = specNice(g.spec);
+  return '<div class="b7d d8c' + (g.short ? ' short' : '') + '"><div class="b7dh"><b>' + esc(nm) + '</b><span class="cnt">' + g.on.length + (g.short ? ' ⚠' : '') + '</span></div>' +
+    (g.on.length ? g.on.map(function(o){
+      return '<div class="b7p"><button class="d8nm" data-dd88="' + esc(g.spec) + '|' + esc(o.code) + '"><span dir="auto">' + presDot(o.pr) + '<b>' + esc(o.name) + '</b></span></button>' +
+        (o.phone ? '<a class="call" href="tel:' + esc(o.phone) + '" title="' + esc(o.phone) + '">📞</a><a class="call wa8" target="_blank" rel="noopener" href="' + esc(waHref(o.phone)) + '" title="WhatsApp">💬</a>' : '') +
+        (boss ? '<button class="mini" data-dutyoff="' + esc(o.code) + '" data-nm="' + esc(o.name) + '" title="' + esc(t('du_end')) + '">✕</button>' : '') + '</div>'; }).join('')
+      : '<div class="hint" style="margin:6px 0 0">' + esc(t('bd_nobody')) + '</div>') +
+    (g.assigned || []).map(function(a){ return '<div class="b7p"><span class="nm"><span dir="auto">⏳ ' + esc(a.name) + '</span><small>' + esc(t('nd_assigned')) + '</small></span><a class="call" href="tel:' + esc(a.phone) + '">📞</a></div>'; }).join('') + '</div>';
+};
+function dd88Open(spec, code){
+  var g = ((S.bd && S.bd.duty) || []).filter(function(x){ return x.spec === spec; })[0], o = g && g.on.filter(function(x){ return String(x.code) === String(code); })[0]; if (!o) return;
+  var row = function(k, v){ return v ? '<div class="d8row"><span>' + esc(t(k)) + '</span><b dir="auto">' + v + '</b></div>' : ''; };
+  modal('<h3 style="margin-top:0">🩺 ' + esc(specNice(spec)) + '</h3><div style="font-size:18px;font-weight:800;margin-bottom:8px" dir="auto">' + presDot(o.pr) + esc(o.name) + '</div>' +
+    '<div class="d8box">' + row('d8_since', o.since ? esc(whenL(o.since)) : '') + row('d8_until', o.until ? esc(whenL(o.until, true)) : '') + row('d8_last', o.pr ? esc(presTxt(o.pr)) : '') +
+    row('d8_after', o.next ? esc(o.next.name) + (o.next.phone ? ' · <a href="tel:' + esc(o.next.phone) + '">' + esc(o.next.phone) + '</a>' : '') + (o.next.inApp ? '' : ' <span style="color:var(--err)">⚠ ' + esc(t('d8_notInApp')) + '</span>') : '') + '</div>' +
+    '<div class="btns">' + (o.phone ? '<a class="btn" href="tel:' + esc(o.phone) + '">📞 ' + esc(o.phone) + '</a>' : '') + '<button class="btn ghost" data-act="modalClose">' + esc(t('d8_close')) + '</button></div>');
+}
+
+/* =====================================================================================
+   🧭 THE AHWAL DESK BOARD — "Now"
+   ===================================================================================== */
+var D8V_DEF = { room: true, cc: false, ccAll: false, mot: false, comorb: false, dutyFull: false, week: true, add: true };   // nerve / vessel warnings + finished patients: always shown
+function d8v(){ var o = {}; try { o = JSON.parse(localStorage.getItem('ter.d8v') || '{}') || {}; } catch (e) {} return Object.assign({}, D8V_DEF, o); }
+function d8vSet(k, v){ var o = d8v(); o[k] = v; try { localStorage.setItem('ter.d8v', JSON.stringify(o)); } catch (e) {} }
+var D8 = { calls: {}, at: 0, busy: {} };
+function d8Mode(){ var m = store('bdMode88'); return m || (S.auth && S.auth.role === 'Nurse' ? 'desk' : (S.bdMode || 'flow')); }
+function d8Limit(p, x){ var u = urgMap(p.urg)[x.s]; return u ? urgMin(x.s, u) * 60000 : limitOf(x.s); }
+/** one specialty of one patient → { cls, rank, txt } */
+function d8St(p, x){
+  var now = Date.now(), nm = specNice(x.s);
+  if (!x.seen) {
+    var w = now - (x.called || p.regMs || now), lim = d8Limit(p, x);
+    if (w > lim) return { cls: 'late', rank: 3 + w / lim, txt: t('d8_late', { s: nm, d: dur(w) || '0', l: Math.round(lim / 60000) }), late: true, w: w };
+    return { cls: 'wait', rank: 2 + w / lim, txt: t('d8_wait', { s: nm, d: dur(w) || (S.lang === 'ar' ? '0 دقيقة' : '0m') }), w: w };
+  }
+  var k = x.k || 'seen', w2 = now - (x.seen > 1 ? x.seen : now);
+  if (k === 'new' || k === 'seen') return w2 > 3600e3 ? { cls: 'dec late', rank: 2.6, txt: t('d8_decLate', { s: nm, d: dur(w2) }), dec: true, w: w2 } : { cls: 'dec', rank: 1.6, txt: t('d8_seen', { s: nm, d: dur(w2) || '0' }) };
+  if (k === 'pre') return p.tr ? { cls: 'bed', rank: 1.2, txt: t('d8_tr', { f: floorName(p.tr) }) } : { cls: 'bed', rank: 1.1, txt: t('d8_pre', { s: nm }) };
+  if (k === 'list') return { cls: 'list', rank: 0.8, txt: t('d8_list', { s: nm }) + (x.dop ? ' · ' + x.dop : '') };
+  if (k === 'post') return { cls: 'ok', rank: 0.3, txt: t('d8_post', { s: nm }) };
+  if (k === 'done') return { cls: 'ok', rank: 0.2, txt: t('d8_done', { s: nm }) + (x.dec ? ' (' + (typeof dispoLabel === 'function' ? dispoLabel(x.dec) : x.dec) + ')' : '') };
+  if (k === 'no') return { cls: 'ok', rank: 0.1, txt: t('d8_no', { s: nm }) };
+  return { cls: 'dec', rank: 1.5, txt: t('d8_seen', { s: nm, d: dur(w2) || '0' }) };
+}
+/** the ONE thing he waits on now */
+function d8Main(p){
+  if (p.spot === 'CPR') return { cls: 'cpr', txt: '🫀 ' + t('d8_cprSince', { d: dur(Date.now() - (p.spotMs || p.regMs || Date.now())) || '0' }) };
+  if (p.tr) return { cls: 'bed', txt: t('d8_tr', { f: floorName(p.tr) }) };
+  var st = (p.state || []).map(function(x){ return d8St(p, x); }).sort(function(a, b){ return b.rank - a.rank; });
+  return st[0] || { cls: 'wait', txt: t('d8_noSpec') };
+}
+function d8Cat(p){ return p.phys === 'Peri-Arrest' ? '<span class="d8u peri">' + esc(t('d8_peri')) + '</span>' : p.phys === 'Unstable' ? '<span class="d8u">' + esc(t('d8_unst')) + '</span>' : ''; }
+function d8Age(p){ return esc([ageTxt(p.age, p.unit), sexS(p.sex)].filter(Boolean).join(' · ')) + (p.regMs && !p.dispo ? ' <span class="d8er">⏱ ' + esc(t('d8_inEr', { d: dur(Date.now() - p.regMs) || '0' })) + '</span>' : ''); }
+function d8Duty(spec){
+  return ((S.bd && S.bd.duty) || []).filter(function(g){ return String(g.spec).split('@')[0] === spec && (!String(g.spec).split('@')[1] || spec !== 'ORT' || /@(ER)?$/.test(g.spec)); })
+    .reduce(function(a, g){ return a.concat(g.on || []); }, []);
+}
+function d8Doc(spec){
+  var on = d8Duty(spec);
+  if (!on.length) return '<span class="d8doc none">' + esc(t('d8_onDuty')) + ': ' + esc(t('d8_nobody')) + '</span>';
+  return '<span class="d8doc">' + esc(t('d8_onDuty')) + ': ' + on.slice(0, 2).map(function(o){ return '<bdi>' + esc(o.name) + '</bdi>' + (o.phone ? ' <a href="tel:' + esc(o.phone) + '" class="d8tel">📞</a>' : ''); }).join(' · ') + '</span>';
+}
+function d8CallBox(p, spec){
+  var c = D8.calls[p.id + '|' + spec] || null, busy = D8.busy[p.id + '|' + spec];
+  var info = c ? [t('d8_sent', { n: c.n }), c.coming ? t('d8_coming') : c.seen ? t('d8_seenAt', { t: hm(new Date(c.seen)) }) : t('d8_notSeen')].join(' · ') : '';
+  return '<div class="d8act"><button class="btn sm' + (c && c.n ? ' ghost' : '') + '" data-d8rem="' + esc(p.id) + '|' + esc(spec) + '"' + (busy ? ' disabled' : '') + '>' + esc(t('d8_remind')) + '</button>' +
+    (c && c.ring ? '<span class="d8ring">' + esc(t('d8_ringing')) + '</span>' : (c && c.n >= 2 && !c.coming ? '<button class="btn sm red" data-d8ring="' + esc(p.id) + '|' + esc(spec) + '"' + (busy ? ' disabled' : '') + '>' + esc(t('d8_ring')) + '</button>' : '')) +
+    (info ? '<span class="d8info">' + esc(info) + '</span>' : '') + '</div>';
+}
+function d8Todo(active){
+  var items = [], miss = {}, now = Date.now();
+  ((S.bd && S.bd.duty) || []).forEach(function(g){ if (!g.on.length) miss[String(g.spec).split('@')[0]] = (miss[String(g.spec).split('@')[0]] || 0) + 0; else miss[String(g.spec).split('@')[0]] = -1; });
+  active.forEach(function(p){
+    if (p.tr) return;
+    (p.state || []).forEach(function(x){
+      var st = d8St(p, x), unst = /^(Unstable|Peri-Arrest)$/.test(p.phys || ''), nodoc = miss[x.s] === 0 && !x.seen;
+      if (!(st.late || st.dec || nodoc || (unst && !x.seen && st.w > 5 * 60000))) return;
+      var pr = (p.spot === 'CPR' ? 100 : 0) + (p.phys === 'Peri-Arrest' ? 50 : p.phys === 'Unstable' ? 30 : 0) + (nodoc ? 20 : 0) + st.rank;
+      items.push({ p: p, x: x, st: st, nodoc: nodoc, pr: pr });
+    });
+  });
+  return items.sort(function(a, b){ return b.pr - a.pr; }).slice(0, 30);
+}
+function d8Board(){
+  var b = $('#bdBody'), r = S.bd; if (!b || !r) return;
+  if (r.dc && r !== D8.from) { D8.calls = r.dc; D8.at = Date.now(); D8.from = r; }   // the reminders come WITH the board (no extra call)
+  var V = d8v(), list = r.list || [], active = list.filter(function(p){ return !p.dispo || p.tr; }), now = Date.now();
+  var late = 0; active.forEach(function(p){ (p.state || []).forEach(function(x){ if (!x.seen && now - (x.called || p.regMs) > d8Limit(p, x)) late++; }); });
+  var c = addCan(), x = '<div class="d8top"><div class="seg pseg" style="margin:0">' + [['desk', 'd8_now'], ['flow', 'pv_flow'], ['spec', 'pv_spec'], ['patient', 'bd_byPt']].map(function(m){ return '<button data-bdm="' + m[0] + '" class="' + (m[0] === 'desk' ? 'on' : '') + '">' + esc(t(m[1])) + '</button>'; }).join('') + '</div>' +
+    '<span class="d8k"><b>' + active.length + '</b> ' + esc(t('inErNow')) + '</span><span class="d8k' + (late ? ' bad' : '') + '"><b>' + late + '</b> ' + esc(t('bd_late')) + '</span>';
+  if (V.week && r.week && weekSeeable(S.auth && S.auth.role)) { var code = r.week.codes && r.week.codes[0] ? r.week.codes[0].code : '';
+    x += '<span class="d8k wk">' + esc(t('ad_weekNow')) + ' <b class="mono">' + esc(code ? (S.bdWeek ? code : code.slice(0, 2) + '•••') : '—') + '</b>' + (code ? ' <button class="btn ghost sm" data-act="bdWeek">' + esc(S.bdWeek ? t('bd_hide') : t('bd_show')) + '</button>' : '') + '</span>'; }
+  if (V.add && (c.poster || c.link || c.otp)) x += '<button class="btn ghost sm" data-act="addUser">' + esc(t('d8_v_add')) + '</button>';
+  x += '<button class="btn ghost sm d8vbtn" data-d8view="1">' + esc(t('d8_view')) + '</button></div>';
+  var L = typeof jrList === 'function' ? jrList() : []; if (L.length) x += jrCardHTML(L);
+  /* 🫀 CPR — always first */
+  var incpr = active.filter(function(p){ return p.spot === 'CPR'; }), cn = r.cprNurses || [];
+  x += '<div class="d8cpr' + (incpr.length ? ' on' : '') + '" data-act="goCpr"><div class="d8h"><b>' + esc(t('d8_cpr')) + '</b><span>' + incpr.length + '</span>' +
+    '<span class="d8cn">' + (cn.length ? '👩‍⚕️ ' + cn.map(function(o){ return '<bdi>' + esc(o.name) + '</bdi>'; }).join(' · ') : (incpr.length ? '<b class="bad">' + esc(t('d8_cprNoNurse')) + '</b>' : '')) + '</span></div>' +
+    (incpr.length ? incpr.map(function(p){ var m = d8Main(p), st = (p.state || []).map(function(y){ return d8St(p, y); }).sort(function(a, b2){ return b2.rank - a.rank; })[0];
+      return '<div class="d8cp" data-d8pt="' + esc(p.id) + '"><b dir="auto"><bdi>' + esc(p.name) + '</bdi></b> <small>' + d8Age(p) + '</small> ' + d8Cat(p) + '<div class="d8st cpr">' + esc(m.txt) + (st ? ' · ' + esc(st.txt) : '') + '</div></div>'; }).join('')
+      : '<div class="hint" style="margin:4px 0 0">' + esc(t('d8_cprNone')) + '</div>') + '</div>';
+  /* ⚠ no doctor on duty */
+  var duty = r.duty || [], nobody = duty.filter(function(g){ return !g.on.length && g.min <= 1; }), boss = S.auth && /^(Nurse|Owner)$/.test(S.auth.role || '');
+  if (nobody.length) x += '<div class="b7none"><span class="lbl">⚠ ' + esc(t('b7_nobody', { n: nobody.length })) + '</span>' + nobody.map(function(g){
+    return boss ? '<button class="b7chip" data-ndas="' + esc(g.spec) + '">' + esc(specNice(g.spec)) + '<i>+</i></button>' : '<span class="b7chip ro">' + esc(specNice(g.spec)) + '</span>'; }).join('') + '</div>';
+  /* 🔔 do this now */
+  var todo = d8Todo(active);
+  x += '<div class="d8sec"><h4>' + esc(t('d8_todo')) + ' <span class="cnt">' + todo.length + '</span></h4>' + (todo.length ? todo.map(function(it){
+    var p = it.p;
+    return '<div class="d8it ' + esc(it.st.cls) + '"><div class="d8l1" data-d8pt="' + esc(p.id) + '"><b dir="auto"><bdi>' + esc(p.name) + '</bdi></b> <small>' + d8Age(p) + '</small>' + (V.room && p.room ? ' <span class="d8room">' + esc(t('roomShort', { n: p.room })) + '</span>' : '') + ' ' + d8Cat(p) + '</div>' +
+      '<div class="d8why">' + esc(it.nodoc ? t('d8_nodoc', { s: specNice(it.x.s) }) : it.st.txt) + '</div>' + (nvW(p) ? '<div class="nvw">⚠ ' + esc(nvW(p)) + '</div>' : '') +
+      '<div class="d8l3">' + d8Doc(it.x.s) + '</div>' + (it.nodoc && boss ? '<div class="d8act"><button class="btn sm" data-ndas="' + esc(it.x.s) + '">＋ ' + esc(t('nd_assign')) + '</button></div>' : d8CallBox(p, it.x.s)) + '</div>';
+  }).join('') : '<div class="d8ok">' + esc(t('d8_todoNone')) + '</div>') + '</div>';
+  /* 🩺 on duty */
+  var staffed = duty.filter(function(g){ return g.on.length; });
+  if (staffed.length) {
+    x += '<div class="d8sec"><h4>🩺 ' + esc(t('bd_onDuty')) + '</h4>';
+    x += V.dutyFull ? '<div class="b7grid">' + staffed.map(function(g){ return b7DutyCard(g, boss); }).join('') + '</div>'
+      : '<div class="d8duty">' + staffed.map(function(g){ return '<div class="d8dr"><b>' + esc(specNice(g.spec)) + '</b>' + g.on.map(function(o){ return '<button class="d8nm" data-dd88="' + esc(g.spec) + '|' + esc(o.code) + '">' + presDot(o.pr) + '<bdi>' + esc(o.name) + '</bdi></button>' + (o.phone ? '<a href="tel:' + esc(o.phone) + '" class="d8tel">📞</a>' : ''); }).join(' · ') + '</div>'; }).join('') + '</div>';
+    x += '</div>';
+  }
+  /* 📋 specialties: one line per patient = what he waits on */
+  var specs = {};
+  active.forEach(function(p){ (p.state || []).forEach(function(s2){ var st = d8St(p, s2); (specs[s2.s] = specs[s2.s] || []).push({ p: p, x: s2, st: st }); }); });
+  var keys = Object.keys(specs).sort(function(a, b2){ var la = specs[a].filter(function(o){ return /late/.test(o.st.cls); }).length, lb = specs[b2].filter(function(o){ return /late/.test(o.st.cls); }).length; return lb - la || specs[b2].length - specs[a].length; });
+  x += '<div class="d8sec"><h4>' + esc(t('d8_specs')) + '</h4>' + (keys.length ? '<div class="d8cols">' + keys.map(function(s2){
+    var rows = specs[s2].sort(function(a, b2){ return b2.st.rank - a.st.rank; });
+    return '<div class="d8col"><div class="d8ch"><b>' + esc(specNice(s2)) + '</b><span>' + rows.length + '</span></div>' + rows.map(function(o){ return d8Row(o.p, o.x, o.st, V); }).join('') + '</div>'; }).join('') + '</div>' : '<div class="empty">' + esc(t('noPatients')) + '</div>') + '</div>';
+  b.innerHTML = x;
+}
+function d8Row(p, xs, st, V){
+  var cc = '', sure = !!xs.dx;
+  if (V.cc) { var d = sure ? xs.dx : (p.cc || p.dx || ''); if (sure && V.ccAll && p.cc && p.cc !== xs.dx) d += ' · ' + p.cc; cc = d ? '<div class="d8cc" dir="auto">' + esc(d) + '</div>' : ''; }
+  return '<div class="d8r ' + esc(st.cls) + '" data-d8pt="' + esc(p.id) + '"><span class="dot c-' + esc(p.phys || 'none') + '"></span><div class="d8rm"><div><b dir="auto"><bdi>' + esc(p.name) + '</bdi></b> <small>' + d8Age(p) + '</small>' +
+    (V.room && p.room ? ' <span class="d8room">' + esc(t('roomShort', { n: p.room })) + '</span>' : '') + (p.spot === 'CPR' ? ' <span class="cprchip">🫀 CPR</span>' : '') + ' ' + d8Cat(p) + '</div>' +
+    '<div class="d8st ' + esc(st.cls) + '">' + esc(st.txt) + '</div>' + cc +
+    (V.comorb && p.comorb ? '<div class="d8cc">' + esc(comorbTxt(p.comorb)) + '</div>' : '') + (V.mot && (p.mot || p.dot) ? '<div class="d8cc">' + injLine(p) + '</div>' : '') +
+    (nvW(p) ? '<div class="nvw">⚠ ' + esc(nvW(p)) + '</div>' : '') + '</div></div>';
+}
+/** tap a patient → what he waits on, with the buttons — NOT his file */
+function d8Pt(id){
+  var p = ((S.bd && S.bd.list) || []).filter(function(q){ return String(q.id) === String(id); })[0]; if (!p) return;
+  var V = d8v(), m = d8Main(p);
+  var specs = (p.state || []).map(function(x2){ var st = d8St(p, x2); return '<div class="d8it ' + esc(st.cls) + '" style="margin-top:8px"><div class="d8why">' + esc(st.txt) + '</div><div class="d8l3">' + d8Doc(x2.s) + '</div>' + (st.cls === 'ok' ? '' : d8CallBox(p, x2.s)) + '</div>'; }).join('');
+  var cc = V.cc ? (p.state || []).filter(function(x2){ return x2.dx; }).map(function(x2){ return specNice(x2.s) + ': ' + x2.dx; }).join(' · ') || (p.cc || p.dx || '') : '';
+  modal('<div id="d8pt" data-id="' + esc(p.id) + '"><div style="font-size:19px;font-weight:800" dir="auto"><bdi>' + esc(p.name) + '</bdi></div><div class="hint" style="margin:2px 0 8px">' + d8Age(p) + (p.room ? ' · ' + esc(t('roomShort', { n: p.room })) : '') + ' ' + d8Cat(p) + '</div>' +
+    '<div class="d8main ' + esc(m.cls) + '"><small>' + esc(t('d8_waitsOn')) + '</small><b>' + esc(m.txt) + '</b></div>' + (nvW(p) ? '<div class="nvw" style="margin-top:6px">⚠ ' + esc(nvW(p)) + '</div>' : '') + specs +
+    (cc ? '<div class="d8cc" style="margin-top:10px" dir="auto">' + esc(cc) + '</div>' : '') + (V.mot && (p.mot || p.dot) ? '<div class="d8cc">' + injLine(p) + '</div>' : '') +
+    '<div class="btns"><button class="btn ghost" data-act="modalClose">' + esc(t('d8_close')) + '</button><button class="btn ghost sm" data-d8file="' + esc(p.id) + '">' + esc(t('d8_open')) + '</button></div></div>');
+}
+function d8ViewOpen(){
+  var V = d8v(), keys = ['room', 'cc', 'ccAll', 'mot', 'comorb', 'dutyFull', 'week', 'add'];
+  modal('<h3 style="margin-top:0">' + esc(t('d8_viewT')) + '</h3><div class="hint">' + esc(t('d8_viewSub')) + '</div>' + keys.map(function(k){
+    return '<label class="tog" style="margin-top:8px"><input type="checkbox" data-d8v="' + k + '"' + (V[k] ? ' checked' : '') + '><span class="sw"></span><span><b>' + esc(t('d8_v_' + k)) + '</b></span></label>'; }).join('') +
+    '<div class="btns"><button class="btn" data-act="modalClose">✓ ' + esc(t('d8_close')) + '</button></div>');
+}
+function d8Calls(){
+  if (!S.auth || !(S.bd)) return Promise.resolve();
+  return apiQuiet('apiDeskCalls', A()).then(function(r){ if (r && r.ok) { D8.calls = r.calls || {}; D8.at = Date.now(); if (S.view === 'board' && d8Mode() === 'desk') renderBoard(); } }).catch(function(){});
+}
+function d8Send(pid, spec, ring){
+  var k = pid + '|' + spec; if (D8.busy[k]) return; D8.busy[k] = 1; if (S.view === 'board') renderBoard();
+  api('apiDeskRemind', A(), pid, spec, !!ring).then(function(r){
+    delete D8.busy[k];
+    if (!r || !r.ok) { toast(t((r && r.code) || 'ERR_NET'), 'err'); if (S.view === 'board') renderBoard(); return; }
+    D8.calls = r.calls || D8.calls; renderBoard();
+    if (document.getElementById('d8pt')) d8Pt(document.getElementById('d8pt').getAttribute('data-id'));
+    toast(r.sent ? t('d8_remOk', { n: r.sent }) : t('d8_remNone', { s: specNice(spec) }), r.sent ? 'ok' : 'err');
+  }).catch(function(){ delete D8.busy[k]; renderBoard(); });
+}
+var _v88RenderBoard = renderBoard;
+renderBoard = function(){
+  if (d8Mode() === 'desk' && S.bd && $('#bdBody')) return d8Board();
+  return _v88RenderBoard.apply(this, arguments);
+};
+var _v88DrawBoard = drawBoard;
+drawBoard = function(){
+  var r = _v88DrawBoard.apply(this, arguments);
+  if (d8Mode() === 'desk' && Date.now() - D8.at > 120000) setTimeout(function(){ if (!(S.bd && S.bd.dc)) d8Calls(); }, 3000);   // only an older server without them
+  return r;
+};
+setInterval(function(){ if (S.view === 'board' && !document.hidden && d8Mode() === 'desk' && !$('#modal').classList.contains('on')) renderBoard(); }, 60000);   // the minutes move
+document.addEventListener('click', function(e){
+  var t2 = e.target;
+  var bm = t2.closest && t2.closest('[data-bdm]');
+  if (bm) { store('bdMode88', bm.getAttribute('data-bdm')); if (bm.getAttribute('data-bdm') !== 'desk') S.bdMode = bm.getAttribute('data-bdm'); if (bm.getAttribute('data-bdm') === 'desk') { e.preventDefault(); e.stopPropagation(); renderBoard(); d8Calls(); } return; }
+  var a = t2.closest && t2.closest('[data-d8rem],[data-d8ring],[data-d8pt],[data-d8view],[data-d8file],[data-dd88]'); if (!a) return;
+  if (t2.closest('a[href^="tel:"]')) return;
+  e.preventDefault(); e.stopPropagation();
+  if (a.hasAttribute('data-dd88')) { var q = a.getAttribute('data-dd88').split('|'); return dd88Open(q[0], q[1]); }
+  if (a.hasAttribute('data-d8view')) return d8ViewOpen();
+  if (a.hasAttribute('data-d8file')) { closeModal(); return go('patient', a.getAttribute('data-d8file')); }
+  if (a.hasAttribute('data-d8pt')) return d8Pt(a.getAttribute('data-d8pt'));
+  var v = (a.getAttribute('data-d8rem') || a.getAttribute('data-d8ring')).split('|');
+  if (a.hasAttribute('data-d8ring')) { var p = ((S.bd && S.bd.list) || []).filter(function(q2){ return q2.id === v[0]; })[0]; if (!confirm(t('d8_ringQ', { s: specNice(v[1]), p: p ? p.name : '' }))) return; }
+  d8Send(v[0], v[1], a.hasAttribute('data-d8ring'));
+}, true);
+document.addEventListener('change', function(e){ var k = e.target && e.target.getAttribute && e.target.getAttribute('data-d8v'); if (!k) return; d8vSet(k, !!e.target.checked); if (S.view === 'board') renderBoard(); });
+(function(){ var st = document.createElement('style'); st.textContent =
+  '.d8top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.d8k{padding:6px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}.d8k b{font-size:17px}.d8k.bad{color:var(--err);border-color:var(--err)}.d8k.wk .btn{padding:2px 8px;min-height:0}.d8vbtn{margin-inline-start:auto}' +
+  '.d8cpr{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;background:var(--card);cursor:pointer}.d8cpr.on{border-color:#c62828;background:#fff1f1}.d8cpr .d8h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.d8cpr .d8h b{font-size:17px}.d8cn{margin-inline-start:auto;font-size:13.5px}.d8cn .bad,.d8cpr .bad{color:#c62828}' +
+  '.d8cp{padding:8px 0;border-top:1px solid #f3c3c3;margin-top:6px}.d8sec{margin:14px 0}.d8sec h4{margin:0 0 8px;font-size:16px}.d8sec .cnt{background:var(--err);color:#fff;border-radius:10px;padding:0 8px;font-size:13px}' +
+  '.d8it{border:1px solid var(--line);border-inline-start:5px solid #f0a020;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:var(--card)}.d8it.late,.d8it.dec.late{border-inline-start-color:#c62828}.d8it.ok{border-inline-start-color:#2e7d32}' +
+  '.d8l1{cursor:pointer;font-size:15.5px}.d8why{font-weight:800;margin-top:3px;font-size:15px}.d8it.late .d8why,.d8it.dec.late .d8why{color:#c62828}.d8l3{margin-top:4px;font-size:13.5px}.d8doc.none{color:#c62828;font-weight:700}.d8tel{text-decoration:none}' +
+  '.d8act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.d8act .btn{width:auto;min-height:36px;padding:6px 14px}.d8act .btn.red{background:#c62828;border-color:#c62828;color:#fff}.d8info{font-size:12.5px;color:var(--muted)}.d8ring{font-weight:800;color:#c62828;animation:d8b 1s infinite}@keyframes d8b{50%{opacity:.4}}' +
+  '.d8ok{padding:12px;border-radius:12px;background:#e8f5e9;color:#1b5e20;font-weight:700}.d8u{display:inline-block;background:#c62828;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:800}.d8u.peri{background:#000}' +
+  '.d8er{display:inline-block;font-size:12px;color:var(--muted);white-space:nowrap}.d8room{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:0 6px;font-size:12px}.d8duty{display:flex;flex-direction:column;gap:6px}.d8dr{padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px}.d8dr>b{margin-inline-end:8px}' +
+  '.d8nm{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.d8c .b7p{align-items:center}' +
+  '.d8cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.d8col{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px}.d8ch{display:flex;justify-content:space-between;font-size:15px;padding:4px 6px 8px;border-bottom:1px solid var(--line)}' +
+  '.d8r{display:flex;gap:8px;padding:8px 6px;border-bottom:1px solid var(--line2,#eee);cursor:pointer}.d8r:last-child{border-bottom:0}.d8r .dot{margin-top:6px;flex:0 0 auto}.d8rm{flex:1;min-width:0}.d8st{font-weight:700;font-size:13.5px;margin-top:2px}.d8st.late,.d8st.dec.late{color:#c62828}.d8st.wait{color:#b26a00}.d8st.ok{color:#2e7d32}.d8st.cpr{color:#c62828}' +
+  '.d8cc{font-size:12.5px;color:var(--muted);margin-top:2px}.d8main{border-radius:14px;padding:10px 12px;background:#fff7e6;border:1px solid #f0c36a}.d8main.late,.d8main.cpr{background:#fff1f1;border-color:#e57373}.d8main small{display:block;color:var(--muted)}.d8main b{font-size:16.5px}' +
+  '.d8box{border:1px solid var(--line);border-radius:12px;padding:4px 12px}.d8row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line2,#eee)}.d8row:last-child{border-bottom:0}.d8row span{color:var(--muted)}' +
+  '#rg88{position:fixed;inset:0;z-index:100000;background:rgba(160,0,0,.92);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}#rg88 .box{max-width:420px;width:100%;text-align:center}#rg88 h2{font-size:24px;margin:0 0 10px;animation:d8b 1s infinite}#rg88 .btn{width:100%;margin-top:10px;font-size:18px;min-height:56px}#rg88 .btn.w{background:#fff;color:#b71c1c;border-color:#fff}' +
+  '#v4test.own88{cursor:pointer;pointer-events:auto}#v4test .tap88{text-decoration:underline;font-weight:600}';
+  document.head.appendChild(st); })();
+
+/* ---------- ⚙ the Admin console opens on Settings ---------- */
+var _v88Go = go;
+go = function(v){ if (v === 'admin' && S.view !== 'admin' && !S.openReq) S.admTab = 'set'; return _v88Go.apply(this, arguments); };
+
+/* ---------- 🧪 the red TEST bar: the freshest answer wins · the owner taps it to turn test mode off ---------- */
+var _v88TestBar = v4TestBar;
+v4TestBar = function(on){
+  if (S.home && typeof S.home.test === 'boolean') { on = S.home.test; if (S.lk) S.lk.test = on; }
+  _v88TestBar(on);
+  var b = document.getElementById('v4test'); if (!b) return;
+  var own = S.auth && S.auth.role === 'Owner';
+  b.classList.toggle('own88', !!own);
+  if (own && !b.querySelector('.tap88')) b.insertAdjacentHTML('beforeend', ' <small class="tap88">' + esc(t('d8_testTap')) + '</small>');
+};
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('#v4test'); if (!b || !(S.auth && S.auth.role === 'Owner')) return;
+  if (!confirm(t('d8_testOff'))) return;
+  api('apiTestCfg', A()).then(function(c){ var people = (c && c.named || []).map(function(x){ return x.c; });
+    return api('apiTestCfgSave', A(), { on: false, people: people }); }).then(function(r){
+    if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err');
+    if (S.home) S.home.test = false; if (S.lk) S.lk.test = false; _v88TestBar(false); toast('✓', 'ok');
+    try { if (typeof TM87 !== 'undefined' && TM87) { TM87.on = false; tm87Paint(); } } catch (e2) {}
+  }).catch(function(){});
+});
+
+/* ---------- 🔗 links made by anyone but the owner: ONE new person · sign up + install · up to 7 days ---------- */
+var _v88PassModal = passModal;
+passModal = function(made){
+  _v88PassModal.apply(this, arguments);
+  var h3 = document.querySelector('#modal h3'); if (h3 && /🔗/.test(h3.textContent)) h3.textContent = t('pm8_title');
+  if (S.auth && S.auth.role === 'Owner') { var h = $('#pmHours'); if (h && !h.querySelector('[value="72"]')) h.insertAdjacentHTML('beforeend', '<option value="72">3 d</option><option value="168">7 d</option>'); return; }
+  var m = $('#pmMode'); if (m) { m.innerHTML = '<button data-v="signup" class="on">' + esc(t('pm_signup')) + '</button>'; m.style.display = 'none';
+    var lab = m.previousElementSibling; if (lab && lab.tagName === 'LABEL') lab.outerHTML = '<div class="alert" style="margin:6px 0"><span>👤</span><span><b>' + esc(t('pm8_one')) + '</b><br><small>' + esc(t('pm8_note')) + '</small></span></div>'; }
+  var hs = $('#pmHours'); if (hs) { hs.innerHTML = '<option value="24">' + esc(t('pm8_d1')) + '</option><option value="72">' + esc(t('pm8_d3')) + '</option><option value="168" selected>' + esc(t('pm8_d7')) + '</option>'; var hl = hs.previousElementSibling; if (hl) hl.textContent = t('pm8_days'); }
+  var us = $('#pmUses'); if (us) { us.innerHTML = '<option value="1" selected>1</option>'; var box = us.parentNode; if (box) box.style.display = 'none'; }
+};
+
+/* ---------- 🔐 the end of the desk shift: her password + who takes her place ---------- */
+document.addEventListener('change', function(e){
+  var el = e.target; if (!el || el.id !== 'deskTog' || el.checked) return;
+  e.stopImmediatePropagation(); el.checked = true; d8EndOpen();
+}, true);
+function d8EndOpen(){
+  modal('<div id="d8end"><h3 style="margin-top:0">🔐 ' + esc(t('d8_endT')) + '</h3><div class="hint">' + esc(t('d8_endSub')) + '</div><label class="l req">' + esc(t('d8_endWho')) + '</label><div id="d8endP" class="hchips"><div class="hint">…</div></div>' +
+    '<div id="d8endNew" class="hide"><label class="l req">' + esc(t('d8_nName')) + '</label><input id="d8endNN" dir="auto" maxlength="60">' +
+    '<label class="l req">' + esc(t('dp_nPhone')) + '</label><input id="d8endNP" inputmode="tel" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx"></div>' +
+    '<label class="l req">' + esc(t('lg_pass')) + '</label><input id="d8endPw" type="password" autocomplete="new-password" dir="ltr">' +
+    '<div class="alert red hide" id="d8endErr" style="margin-top:8px"></div>' +
+    '<div class="btns"><button class="btn ghost" data-act="modalClose">' + esc(t('cancel')) + '</button><button class="btn" data-d8endgo="1">' + esc(t('d8_endGo')) + '</button></div></div>');
+  D8.repl = null;
+  apiQuiet('apiDeskPeers', A()).then(function(r){ var box = $('#d8endP'); if (!box || !r || !r.ok) return;
+    box.innerHTML = r.people.filter(function(x){ return !x.on; }).map(function(x){ return '<button class="fchip" data-d8repl="' + esc(x.c) + '" dir="auto">' + esc(x.n) + '</button>'; }).join('') +
+      '<button class="fchip" data-d8repl="__new">✍️ ' + esc(t('d8_endNew')) + '</button>'; });
+  try { pc88Guard(); } catch (e) {}
+}
+document.addEventListener('click', function(e){
+  var c = e.target.closest && e.target.closest('[data-d8repl]');
+  if (c) { e.preventDefault(); D8.repl = c.getAttribute('data-d8repl'); $$('#d8endP [data-d8repl]').forEach(function(b){ b.classList.toggle('on', b === c); }); $('#d8endNew').classList.toggle('hide', D8.repl !== '__new'); return; }
+  var g = e.target.closest && e.target.closest('[data-d8endgo]'); if (!g) return;
+  e.preventDefault();
+  var er = $('#d8endErr'), bad = function(k){ er.textContent = t(k); er.classList.remove('hide'); };
+  var nx = null;
+  if (!D8.repl) return bad('ERR_DESK_NEXT');
+  if (D8.repl === '__new') { nx = { name: ($('#d8endNN').value || '').trim(), phone: ($('#d8endNP').value || '').replace(/\D/g, '') };
+    if (nx.name.split(/\s+/).length < 2 || !/^01[0125]\d{8}$/.test(nx.phone)) return bad('ERR_DESK_NEXT'); }
+  var pw = ($('#d8endPw') || {}).value || ''; if (!pw) return $('#d8endPw').focus();
+  g.disabled = true;
+  api('apiDeskEnd', A(), pw, D8.repl === '__new' ? '' : D8.repl, nx).then(function(r){
+    g.disabled = false; if (!r || !r.ok) return bad((r && r.code) || 'ERR_NET');
+    closeModal(); if (S.home) { S.home.desk = r.desk; S.home.meOnDesk = false; } try { renderDesk(); } catch (e2) {} try { renderStatusRow(); } catch (e3) {}
+    toast(t('d8_endOkTo', { n: r.repl }), 'ok');
+  }).catch(function(){ g.disabled = false; });
+});
+
+/* ---------- 🖥 a computer (the Ahwal desk): the browser never keeps the passwords — only the username is remembered ---------- */
+function pc88Guard(){
+  if (!isPC()) return;
+  ['lgP', 'lgW'].forEach(function(id){
+    var el = document.getElementById(id); if (!el || el.dataset.pc88) return; el.dataset.pc88 = '1';
+    var cssOk = false; try { cssOk = CSS.supports('-webkit-text-security', 'disc'); } catch (e) {}
+    if (cssOk) { el.type = 'text'; el.style.webkitTextSecurity = 'disc'; }
+    el.setAttribute('autocomplete', 'off'); el.setAttribute('name', id + '_' + Math.random().toString(36).slice(2, 7)); el.setAttribute('data-lpignore', 'true');
+  });
+  var u = document.getElementById('lgR'), last = store('lastUser88');
+  if (u && !u.value && last && last.m === (S.lgMode || 'res')) u.value = last.u;
+}
+var _v88Go2 = go;
+go = function(v){ var r = _v88Go2.apply(this, arguments); if (v === 'login') setTimeout(pc88Guard, 60); return r; };
+setTimeout(pc88Guard, 800);
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('#lgMode button')) setTimeout(function(){ var u = $('#lgR'), last = store('lastUser88'); if (u && isPC() && last) u.value = last.m === (S.lgMode || 'res') ? last.u : ''; }, 60); });
+var _v88SignIn = signInWithPlace;
+signInWithPlace = function(d){ return _v88SignIn.apply(this, arguments).then(function(res){
+  if (res && res.ok) { if (isPC()) { store('lastUser88', { u: d.user, m: 'res' }); ['lgP', 'lgW'].forEach(function(id){ var el = $('#' + id); if (el) el.value = ''; }); }
+    if (res.deskOn) setTimeout(function(){ try { toast('🧑‍⚕️ ' + t('st_deskMe'), 'ok'); } catch (e) {} }, 1500); }
+  return res; }); };
+var _v88AdmIn = adminSignedIn;
+adminSignedIn = function(res){ try { if (isPC()) { var u = $('#lgR'); if (u && u.value) store('lastUser88', { u: u.value.trim(), m: 'adm' }); ['lgP', 'lgW'].forEach(function(id){ var el = $('#' + id); if (el) el.value = ''; }); } } catch (e) {} return _v88AdmIn.apply(this, arguments); };
+
+/* ---------- 📢 the desk rings a doctor: the open app rings on the screen until "I'm coming" ---------- */
+var RG8 = { t: 0, id: '' };
+function rg8Check(){
+  var L = ((S.home && S.home.calls) || []).filter(function(c){ return c.kind === 'ring' && c.status === 'open'; }), el = document.getElementById('rg88');
+  if (!L.length) { if (el) el.remove(); RG8.id = ''; return; }
+  var c = L[0];
+  if (!el || RG8.id !== c.id) { if (el) el.remove(); RG8.id = c.id;
+    el = document.createElement('div'); el.id = 'rg88';
+    el.innerHTML = '<div class="box"><h2>' + esc(t('rg8_t')) + '</h2><div style="font-size:20px;font-weight:800" dir="auto">' + esc(c.name) + '</div><div style="margin:6px 0 14px">' + esc(specNice(c.spec)) + (c.bed ? ' · ' + esc(t('rg8_room', { r: c.bed })) : '') + ' · ' + esc(c.by) + '</div>' +
+      '<button class="btn w" data-rg8c="' + esc(c.id) + '">' + esc(t('rg8_coming')) + '</button>' + (c.pid ? '<button class="btn ghost" style="color:#fff;border-color:#fff;background:transparent" data-rg8o="' + esc(c.pid) + '">' + esc(t('rg8_open')) + '</button>' : '') + '</div>';
+    document.body.appendChild(el); }
+  if (!document.hidden && Date.now() - RG8.t > 7000) { RG8.t = Date.now();
+    try { if (navigator.vibrate) navigator.vibrate([600, 200, 600, 200, 600]); } catch (e) {}
+    try { if (typeof shellPost === 'function') shellPost({ t: 'tdy-tone' }); } catch (e) {}
+    try { new Audio('alert.wav').play().catch(function(){}); } catch (e) {} }
+}
+setInterval(rg8Check, 2000);
+setInterval(function(){ if (((S.home && S.home.calls) || []).some(function(c){ return c.kind === 'ring' && c.status === 'open'; }) && typeof beat === 'function') beat(); }, 20000);
+document.addEventListener('click', function(e){
+  var c = e.target.closest && e.target.closest('[data-rg8c],[data-rg8o]'); if (!c) return; e.preventDefault();
+  var id = c.getAttribute('data-rg8c');
+  if (id) { c.disabled = true; api('apiCallComing', A(), id).then(function(r){ (S.home.calls || []).forEach(function(x){ if (x.id === id) x.status = 'coming'; }); rg8Check(); if (!r || !r.ok) toast(t((r && r.code) || 'ERR_NET'), 'err'); }).catch(function(){ c.disabled = false; }); return; }
+  var el = document.getElementById('rg88'); if (el) el.remove(); go('patient', c.getAttribute('data-rg8o'));
+});
+
+/* =====================================================================================
+   🩺 NEW SURGEONS FROM THE FU CARDS (Me → 🩺 · Settings) · 🔑 the owner's passwords sheet (Settings)
+   ===================================================================================== */
+var SG8 = null, SG8_AR = { 'Professor': 'أستاذ', 'Assistant Professor': 'أستاذ مساعد', 'Lecturer': 'مدرس', 'Assistant Lecturer': 'مدرس مساعد' };
+function sg8Grade(g){ return S.lang === 'ar' ? (SG8_AR[g] || g) : g; }
+function noIcon(s){ return String(s).replace(/^[^\s\w\u0600-\u06FF]+\s*/, ''); }
+function sg8Rows(){
+  if (!SG8 || !SG8.can) return '';
+  var L = SG8.list || [];
+  return '<div class="hint">' + esc(t('sg_sub')) + '</div>' + (L.length ? L.map(function(x){
+    return '<div class="d8it" style="margin-top:8px"><div><b dir="auto">' + esc(x.name) + '</b> <small>· ' + esc(sg8Grade(x.grade)) + ' · ' + esc(specNice(x.spec)) + '</small></div><div class="hint" style="margin:2px 0 0" dir="auto">' + esc(t('sg_by', { b: x.by, a: x.at })) + '</div>' +
+      '<div class="d8act"><button class="btn sm" data-sg8="' + x.row + '|1" data-nm="' + esc(x.name) + '">' + esc(t('sg_ok')) + '</button><button class="btn ghost sm" data-sg8="' + x.row + '|0" data-nm="' + esc(x.name) + '">' + esc(t('sg_no')) + '</button></div></div>'; }).join('')
+    : '<div class="d8ok" style="margin-top:8px">' + esc(t('sg_none')) + '</div>') +
+    ((SG8.done || []).length ? '<details style="margin-top:10px"><summary class="hint">' + esc(t('sg_done')) + '</summary>' + SG8.done.map(function(x){ return '<div class="hint" style="margin:4px 0" dir="auto">' + esc(t('sg_st_' + x.status)) + ' · ' + esc(x.name) + ' · ' + esc(specNice(x.spec)) + (x.cby ? ' · ' + esc(x.cby) : '') + '</div>'; }).join('') + '</details>' : '');
+}
+function sg8Paint(){
+  var me = $('#sg88Me'); if (me) me.innerHTML = '<div class="sh"><span class="n">🩺</span><span>' + esc(noIcon(t('sg_t'))) + '</span></div>' + sg8Rows();
+  var c = $('#sg88Card'); if (!c || !SG8) return;
+  var W = SG8.cfg || { admins: true, people: [] };
+  c.innerHTML = '<div class="sh"><span class="n">🩺</span><span>' + esc(noIcon(t('sg_t'))) + '</span></div>' + sg8Rows() +
+    (SG8.cfg ? '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><b>' + esc(t('sg_who')) + '</b><div class="hint">' + esc(t('sg_whoSub')) + '</div>' +
+      p87Tog('data-sg8w', 'admins', W.admins, t('sg_admins'), t('sg_adminsS')) +
+      '<div class="hint" style="margin-top:10px">' + esc(t('sg_people')) + '</div><div>' + p87Chips(SG8.named || [], 'data-sg8rm') + '</div>' +
+      '<input id="sg88q" dir="auto" placeholder="' + esc(t('jw_find')) + '" value="' + esc(SG8.q || '') + '" style="margin-top:6px"><div>' + p87Find({ q: SG8.q, named: SG8.named || [], people: SG8.people || [] }, 'data-sg8add') + '</div>' : '');
+  var q = $('#sg88q'); if (q) q.addEventListener('input', function(){ clearTimeout(SG8.t); SG8.t = setTimeout(function(){ SG8.q = q.value; sg8Paint(); var x = $('#sg88q'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 250); });
+}
+function sg8Load(){ return apiQuiet('apiSgList', A()).then(function(r){ if (r && r.ok) { SG8 = Object.assign({ q: (SG8 && SG8.q) || '' }, r); sg8Paint(); sg8Me(); } return r; }).catch(function(){}); }
+function sg8WhoSave(){ api('apiSgWhoSave', A(), { admins: SG8.cfg.admins, people: (SG8.named || []).map(function(x){ return x.c; }) }).then(function(r){ if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); SG8 = Object.assign({ q: '' }, r); sg8Paint(); toast(t('jw_saved'), 'ok'); }); }
+document.addEventListener('change', function(e){ var a = e.target && e.target.getAttribute && e.target.getAttribute('data-sg8w'); if (!a || !SG8 || !SG8.cfg) return; SG8.cfg[a] = !!e.target.checked; sg8WhoSave(); });
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-sg8],[data-sg8rm],[data-sg8add],[data-sg8me]'); if (!b) return; e.preventDefault();
+  if (b.hasAttribute('data-sg8me')) { modal('<div id="sg88Me"></div>'); sg8Paint(); return sg8Load(); }
+  if (b.hasAttribute('data-sg8rm')) { SG8.named = (SG8.named || []).filter(function(x){ return x.c !== b.getAttribute('data-sg8rm'); }); return sg8WhoSave(); }
+  if (b.hasAttribute('data-sg8add')) { var p = (SG8.people || []).filter(function(x){ return x.c === b.getAttribute('data-sg8add'); })[0]; if (p) (SG8.named = SG8.named || []).push({ c: p.c, n: p.n }); return sg8WhoSave(); }
+  var v = b.getAttribute('data-sg8').split('|'), nm = b.getAttribute('data-nm');
+  if (v[1] === '0' && !confirm(t('sg_noQ', { n: nm }))) return;
+  b.disabled = true;
+  api('apiSgDecide', A(), +v[0], nm, v[1] === '1').then(function(r){ if (!r || !r.ok) { b.disabled = false; toast(t((r && r.code) || 'ERR_NET'), 'err'); return sg8Load(); } SG8 = Object.assign({ q: SG8.q || '' }, r); sg8Paint(); sg8Me(); toast('✓', 'ok'); }).catch(function(){ b.disabled = false; });
+});
+/* Me: a button "🩺 New surgeons to confirm (n)" — only for the people who confirm, and only when somebody waits */
+ME_G.push(['surg', '🩺', ['sg88Btn'], 'sg_meT', 'sg_meS']);
+var _v88Pick = mePick;
+mePick = function(c){ return c && c.id === 'sg88Btn' ? 'surg' : _v88Pick.apply(this, arguments); };
+function sg8Me(){
+  var host = $('#meBody'); if (!host || !SG8 || !SG8.can) return;
+  var n = (SG8.list || []).length, el = $('#sg88Btn');
+  if (!n) { if (el) el.remove(); try { meHub(); } catch (e) {} return; }
+  if (!el) { el = document.createElement('div'); el.className = 'card'; el.id = 'sg88Btn'; host.appendChild(el); }
+  el.innerHTML = '<button class="btn" style="width:100%" data-sg8me="1">' + esc(t('sg_btn', { n: n })) + '</button>';
+  try { meHub(); } catch (e) {}
+}
+var _v88RenderMe = renderMe;
+renderMe = function(){ var r = _v88RenderMe.apply(this, arguments); setTimeout(function(){ if (S.auth && (!SG8 || Date.now() - (SG8.at || 0) > 60000)) { sg8Load().then(function(){ if (SG8) SG8.at = Date.now(); }); } else sg8Me(); }, 60); return r; };
+/* 🔑 passwords sheet card (owner) */
+var PW8 = null;
+function pw8Paint(){
+  var el = $('#pw88Card'); if (!el) return;
+  var r = PW8 || {};
+  el.innerHTML = '<div class="sh"><span class="n">🔑</span><span>' + esc(noIcon(t('pw8_t'))) + '</span></div><div class="hint">' + esc(t('pw8_sub')) + '</div>' +
+    (r.url ? '<a class="btn" style="display:block;text-align:center;margin-top:10px" target="_blank" rel="noopener" href="' + esc(r.url) + '">' + esc(t('pw8_open')) + '</a><div class="hint" style="margin-top:6px">' + esc(t('pw8_rows', { n: r.rows || 0 })) + '</div>' : '<div class="alert" style="margin-top:10px"><span>⏳</span><span>' + esc(t('pw8_none')) + '</span></div>') +
+    (r.waiting ? '<div class="hint">' + esc(t('pw8_wait')) + '</div>' : '');
+}
+var _v88RenderAdmin = renderAdmin;
+renderAdmin = function(){
+  _v88RenderAdmin.apply(this, arguments);
+  var host = $('#admBody'); if (!host || !S.adm || !S.adm.me) return;
+  var own = S.adm.me.role === 'Owner';
+  [['sg88Card', function(){ return sg8Load(); }, true], ['pw88Card', function(){ return apiQuiet('apiPwBook', A()).then(function(r){ if (r && r.ok) { PW8 = r; pw8Paint(); } }); }, own]].forEach(function(z){
+    if (!z[2]) return;
+    var el = $('#' + z[0]);
+    if (!el) { el = document.createElement('div'); el.className = 'card'; el.id = z[0]; host.appendChild(el); if (z[0] === 'pw88Card') pw8Paint(); else sg8Paint(); z[1](); }
+    el.classList.toggle('hide', S.admTab !== 'set');
+  });
+  try { if (typeof admHub === 'function') admHub(); } catch (e) {}
+};
+try { ADM_G.filter(function(g){ return g[0] === 'priv'; })[0][2].push('sg88Card', 'pw88Card'); } catch (e) {}
+
+
+/* =====================================================================================
+   ⚡ FEWER CALLS: "anything new?" every 30 s (was 10 s) — a change refreshes the screen at once; otherwise the screens
+   refresh by themselves only every 2 min (desk) / 5 min.
+   ===================================================================================== */
+rfMs = function(){ var r = (S.home && S.home.refresh) || { nurse: 60, other: 180 }, desk = (S.auth && S.auth.role === 'Nurse') || (typeof isDeskPc === 'function' && isDeskPc());
+  return 1000 * Math.max(desk ? 120 : 300, desk ? (+r.nurse || 0) : (+r.other || 0)); };
+/* the live check ("anything new?") was every 10 s → every 30 s (a change still refreshes the screen at once after it) */
+var _v88Pulse = pulse66;
+pulse66 = function(force){ if (!force && Date.now() - (PL.at || 0) < 30000) return; if (S.auth && S.auth.lite) return; return _v88Pulse.apply(this, arguments); };
+/* signed in without the weekly code: the fast lane (patients) is not for him — no call at all */
+var _v88Api = api;
+var LITE8_NO = /^(apiFsCfg|apiHome|apiPatients|apiBoard|apiNoDuty|apiDeskCalls)$/;
+api = function(fn){ if (S.auth && S.auth.lite && LITE8_NO.test(fn)) return Promise.resolve({ ok: true, go: false, lite: true }); return _v88Api.apply(this, arguments); };
+var _v88Quiet = apiQuiet;
+apiQuiet = function(fn){ if (S.auth && S.auth.lite && LITE8_NO.test(fn)) return Promise.resolve(null); return _v88Quiet.apply(this, arguments); };
+
+/* =====================================================================================
+   🔐 SIGNED IN WITHOUT THIS WEEK'S CODE: OR lists + his own things (logbook, saved cases). Me → 🔐 type the code → the patients open.
+   ===================================================================================== */
+Object.assign(I18N.en, { lt8_t: '🔐 Type this week\'s ER code to see the patients', lt8_sub: 'You signed in without it: you see the OR lists, your logbook and your saved cases. The code opens the patients for this sign-in.',
+  lt8_ph: 'This week\'s ER code', lt8_go: 'Open the patients', lt8_ok: '✓ The patients are open', ERR_NEED_WEEK: 'Type this week\'s ER code first (Me → 🔐) to see the patients.', ERR_LB_ONCE: 'The logbook was sent to your Telegram today already — the next one tomorrow. You can download the PDF any time.' });
+Object.assign(I18N.ar, { lt8_t: '🔐 اكتب كود الطوارئ بتاع الأسبوع عشان تشوف المرضى', lt8_sub: 'انت دخلت من غير الكود: بتشوف قوايم العمليات واللوج بوك والحالات المحفوظة بتاعتك. الكود بيفتح المرضى في نفس الدخول ده.',
+  lt8_ph: 'كود الطوارئ بتاع الأسبوع', lt8_go: 'افتح المرضى', lt8_ok: '✓ المرضى اتفتحوا', ERR_NEED_WEEK: 'اكتب كود الطوارئ بتاع الأسبوع الأول (حسابي ← 🔐) عشان تشوف المرضى.', ERR_LB_ONCE: 'اللوج بوك اتبعت على تليجرام النهارده خلاص — اللي بعده بكرة. تقدر تنزّل الـ PDF في أي وقت.' });
+function lt8Html(){ return '<div class="sh"><span class="n">🔐</span><span>' + esc(noIcon(t('lt8_t'))) + '</span></div><div class="hint">' + esc(t('lt8_sub')) + '</div>' +
+  '<div style="display:flex;gap:8px;margin-top:10px"><input id="lt8w" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="' + esc(t('lt8_ph')) + '" style="flex:1"><button class="btn" style="width:auto" data-lt8go="1">' + esc(t('lt8_go')) + '</button></div>'; }
+ME_G.unshift(['lite', '🔐', ['lt88Me'], 'lt8_t', 'lt8_sub']);
+var _v88Pick2 = mePick;
+mePick = function(c){ return c && c.id === 'lt88Me' ? 'lite' : _v88Pick2.apply(this, arguments); };
+var _v88RenderMe2 = renderMe;
+renderMe = function(){ var r = _v88RenderMe2.apply(this, arguments);
+  setTimeout(function(){ var host = $('#meBody'), el = $('#lt88Me'); if (!host) return;
+    if (!(S.auth && S.auth.lite)) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.className = 'card'; el.id = 'lt88Me'; el.style.borderColor = 'var(--acc)'; host.insertBefore(el, host.firstChild); }
+    el.innerHTML = lt8Html(); try { meHub(); } catch (e) {} }, 80);
+  return r; };
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-lt8go]'); if (!b) return; e.preventDefault();
+  var w = ($('#lt8w') || {}).value || ''; if (!w.trim()) return $('#lt8w').focus();
+  b.disabled = true;
+  api('apiWeekUnlock', A(), w.trim()).then(function(r){ b.disabled = false;
+    if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err');
+    S.auth.lite = false; store('auth', S.auth); try { applyLite(); } catch (e2) {} toast(t('lt8_ok'), 'ok'); go('home'); }).catch(function(){ b.disabled = false; });
+});
+
+/* the resident's "who comes after me" (not on the app): 2 names are enough — the wording says so */
+Object.assign(I18N.en, { dp_nName: 'His name (2 names at least)', ERR_DUTY_NEXT: 'Choose who comes after you (or write his name — 2 names at least — and his mobile).' });
+Object.assign(I18N.ar, { dp_nName: 'اسمه (اسمين على الأقل)', ERR_DUTY_NEXT: 'اختار مين بعدك (أو اكتب اسمه — اسمين على الأقل — وموبايله).' });
 
 /* V4-END */
 /* =====================================================================
