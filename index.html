@@ -234,7 +234,8 @@ function openApp(){
   }   // the server said "old version" → the usual way for 6 h, then try again
   if (fast) f.removeAttribute('credentialless'); else f.setAttribute('credentialless', '');
   f.onload = function(){ repaint(); setTimeout(hideLoad, fast ? 2500 : 6000); };   // fallback
-  var src = fast ? 'app.html?shell=1' + extra : TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' : '?') + 'shell=1' + extra;
+  var chb = ''; try { chb = TDY.BETA_URL && localStorage.getItem('tdy.chan') === 'beta' ? 'beta/' : ''; } catch(e){}   // v9.0 🚦 the beta screens (only when the owner says so)
+  var src = fast ? chb + 'app.html?shell=1' + extra : TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' : '?') + 'shell=1' + extra;
   f.src = src;
   /* v4.9: still loading after 15 s → say so and offer "Try again" (it never stays frozen) */
   var sl = $('#slow'); if (sl) sl.hidden = true;
@@ -258,6 +259,11 @@ window.addEventListener('message', function(e){
     return;
   }
   if (d.t === 'tdy-tone') { playTone(); return; }
+  if (d.t === 'tdy-chan') {                  // v9.0 🚦 the owner moved this person (or everyone) to beta / back to stable → reload the right screens
+    try { localStorage.setItem('tdy.chan', d.ch === 'beta' ? 'beta' : 'stable'); } catch(e){}
+    var ff = $('#f'); if (ff && window.TDY && TDY.FAST !== false) ff.src = (d.ch === 'beta' && TDY.BETA_URL ? 'beta/' : '') + 'app.html?shell=1&r=' + Date.now();
+    return;
+  }
   if (d.t === 'tdy-old') {                    // v5.1 the hospital server is not updated yet → the usual (Google) page, same screen
     try { localStorage.setItem('tdy.old', String(Date.now())); } catch(x){}
     var f0 = $('#f'), cur = ''; try { cur = f0.contentWindow.location.search || ''; } catch(x){}

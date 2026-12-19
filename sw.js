@@ -1,5 +1,5 @@
 /* Trauma ER — service worker: shows the alerts (even when the app is closed) and keeps the app shell offline-ready */
-const V = 'tdy-fast-8.8';
+const V = 'tdy-fast-9.0';
 /* v5.1 ⚡ the app's screens (app.html) are kept on the phone: it opens at once, even with weak internet.
    A new version on GitHub = a new V here → the phone takes all the files again (fresh) and uses them from the next opening;
    the app also checks version.json and offers "Update now". Data always comes from the hospital server (never kept here). */
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;           // the hospital server (data) is never kept
   if (u.pathname.indexOf('/ward/') === 0 || u.pathname.indexOf('/fu/') === 0) return; // the other apps keep their own rules
   const key = keyOf(u);
-  if (key === 'version.json' || key === 'sw.js') return;                            // always asked fresh
+  if (/(^|\/)version\.json$/.test(key) || key === 'sw.js') return;               // always asked fresh (beta/version.json too)
   if (u.searchParams.has('fresh')) { e.respondWith(fresh(u, key).catch(() => caches.match(key))); return; }
   /* everything else: from the phone at once; if it is not kept yet → from GitHub (and kept) */
   e.respondWith((async () => {
