@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- ══ TER-FILE Index.html v9.2 · 19-Dec-2026 ══ before this: v9.1 · 19-Dec-2026 ══ -->
+<!-- ══ TER-FILE Index.html v9.6 · 21-Dec-2026 ══ before this: v9.5 · 21-Dec-2026 ══ -->
 <html lang="en" dir="ltr" data-theme="dark" translate="no">
 <head>
 <title>Assiut Trauma Hospital</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- © Dr. Mohamed Gamal Shazly — Assiut Trauma Hospital ER system. All rights reserved. -->
 <script src="config.js"></script>
-<script>var GH_V = '9.2';
+<script>var GH_V = '9.6';
 /* =====================================================================================
    v5.1 ⚡ THE FAST APP — this page lives on GitHub and is kept on the phone (no 900 KB download from Google each time).
    Only the DATA goes to the hospital server (Apps Script): the same calls as before (google.script.run),
@@ -141,7 +141,7 @@
 })();
 </script>
 
-<meta name="ter-file" content="Index.html v9.2">
+<meta name="ter-file" content="Index.html v9.6">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
@@ -7167,6 +7167,71 @@ Object.assign(I18N.ar, { pf_now:'دلوقتي', pf_files:'الصور', pf_hist:'
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* V4-START (generated from v4/*.js — edit those files) */
 /* =====================================================================
    v4.0 — SIGN-IN RULES · AHWAL DESK · TEST COPY  (server: Rules.gs)
@@ -8480,7 +8545,7 @@ function otpMakeNow(btn){
     if (!r.ok) return toast(t(r.code), 'err');
     var msg = t('na_waMsg', {c:r.code});
     modal('<h3>🔑 '+esc(t('na_codeT'))+'</h3><div class="pinbox" style="font-size:40px;letter-spacing:.3em" dir="ltr">'+esc(r.code)+'</div>'+
-      '<div class="hint">'+esc(t('na_codeSub',{h:r.hours}))+'</div>'+
+      '<div class="hint">'+esc(t('na_codeSub',{h:(typeof ot9Dur==='function'?ot9Dur:String)(r.min || Math.round((r.hours||0)*60))}))+'</div>'+
       '<div class="btns"><button class="btn ghost" data-copy="'+esc(r.code)+'">⧉ '+esc(t('ad_copy'))+'</button><a class="btn ghost" target="_blank" href="https://wa.me/?text='+encodeURIComponent(msg)+'">WhatsApp</a></div>'+
       '<div style="height:10px"></div><button class="btn" data-act="modalClose">'+esc(t('ad_ok'))+'</button>');
   }).catch(function(){ if (btn) btn.disabled = false; });
@@ -8799,7 +8864,7 @@ function prefetch(){
   (function next(){ var x = q.shift(); if (!x) return; apiQuiet.apply(null, [x[0], A()].concat(x.slice(1))).then(function(r){ if (x[0]==='apiBoard' && r && r.ok && !S.pv) S.pv = r; setTimeout(next, 400); }); })();
 }
 var _v46RenderHome = renderHome;
-renderHome = function(){ _v46RenderHome.apply(this, arguments); if (!S._pf || Date.now() - S._pf > 150000) { S._pf = Date.now(); setTimeout(prefetch, 1500); } };
+renderHome = function(){ _v46RenderHome.apply(this, arguments); if (!S._pf || Date.now() - S._pf > 600000) { S._pf = Date.now(); setTimeout(prefetch, 1500); }   /* v9.4b: every 10 min (was 2.5) */ };
 /* the offline bar */
 function netState(on){
   var b = $('#netBar');
@@ -8821,7 +8886,7 @@ Object.assign(I18N.en, {
   na_siteER:'ER rooms', na_siteCPR:'CPR room', na_siteDesk:'Ahwal desk (nurse manager)',
   na_pickKind:'Choose what you are.', na_pickWhere:'Choose the Emergency (ER) or your specialty.', na_pickSite:'Choose your place.',
   na_make:'New-account code', na_codeT:'One-time code for a new account',
-  na_codeSub:'Give it to ONE new person. It works once, for {h} hours. He opens the app → Create an account (I am new) → types it.',
+  na_codeSub:'Give it to ONE new person who is with you NOW. It works once, for {h} minutes. He opens the app → Create an account (I am new) → types it. Late? Make a new code.',
   na_waMsg:'Your one-time code for the Assiut Trauma Hospital app: {c}\nOpen the app → Create an account (I am new) → type it. It works once.',
   na_fill:'Fill test details (TEST copy)', na_filled:'Test details filled · password: test1234 · now choose the grade, tap "Send me a code", then send.',
   na_testCode:'TEST copy: your code is {c} (no email is sent).',
@@ -8880,7 +8945,7 @@ Object.assign(I18N.ar, {
   na_siteER:'غرف الطوارئ', na_siteCPR:'غرفة الإنعاش', na_siteDesk:'مكتب الأحوال (مسؤولة تمريض)',
   na_pickKind:'اختار إنت إيه.', na_pickWhere:'اختار الطوارئ أو تخصصك.', na_pickSite:'اختار مكانك.',
   na_make:'كود حساب جديد', na_codeT:'كود لمرة واحدة لحساب جديد',
-  na_codeSub:'اديه لشخص جديد واحد بس. بيشتغل مرة واحدة لمدة {h} ساعات. يفتح التطبيق ← إنشاء حساب (أنا جديد) ← يكتبه.',
+  na_codeSub:'اديه لشخص جديد واحد بس، معاك دلوقتي. بيشتغل مرة واحدة لمدة {h} دقايق. يفتح التطبيق ← إنشاء حساب (أنا جديد) ← يكتبه. اتأخر؟ اعمل كود جديد.',
   na_waMsg:'الكود بتاعك لتطبيق مستشفى إصابات أسيوط: {c}\nافتح التطبيق ← إنشاء حساب (أنا جديد) ← اكتبه. بيشتغل مرة واحدة.',
   na_fill:'املا بيانات تجربة (نسخة التجربة)', na_filled:'اتملت بيانات تجربة · كلمة السر: test1234 · اختار الدرجة، دوس "ابعتلي كود"، وبعدين ابعت.',
   na_testCode:'نسخة التجربة: الكود {c} (مفيش إيميل بيتبعت).',
@@ -15142,7 +15207,7 @@ function spdSend(){
   window.__SPD = {}; Object.keys(m).forEach(function(k){ delete m[k]; });
   try { google.script.run.withFailureHandler(function(){}).apiSpeedLog(A(), rows, typeof stDev === 'function' ? stDev() : null); } catch (e) {}   /* v7.3: + the phone (📈) */
 }
-setInterval(spdSend, 5 * 60000);
+setInterval(function(){ if (!document.hidden) spdSend(); }, 5 * 60000);   // v9.4: not while the phone is locked (it is sent when he leaves the app anyway)
 document.addEventListener('visibilitychange', function(){ if (document.hidden) spdSend(); });
 var SPN = { apiHome:'Home', apiPatient:'Open a patient', apiPatientFile:'Patient file (summary)', apiDxGet:'Specialty page', apiDxSave:'Save assessment', apiRegister:'Register', apiUpload:'Upload a photo', apiPulse:'Live check (10 s)',
   apiBoot:'App start', apiPatients:'Patients list', apiBoard:'Board', apiStats:'Stats', apiDuty:'On duty', apiPhoto:'Show a photo', apiRegAfter:'Telegram after registering', apiAdminData:'Admin console', apiMe:'Me page', apiSearch:'Search', apiDutySet:'Start / end duty' };
@@ -22887,6 +22952,1499 @@ plChrHtml = function(pre){
   return dxIn(pre + 'chrTxt', 'pl9_chrTxt').replace(esc(t('pl9_chrTxt')), esc(t('ff_chr')) + ' — ' + esc(S.lang === 'ar' ? 'اكتبها (أو «مفيش»)' : 'write them (or "none")'));
 };
 (function(){ var st = document.createElement('style'); st.textContent = '.ff92{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px dashed var(--line)}.ff92 .seg{flex:0 0 auto}.ffall{display:flex;gap:8px;margin:8px 0 4px}.ffall .btn{flex:0 0 auto}.ffs{padding:10px 0;border-top:1px dashed var(--line)}.ffsh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.ffx{border:0;background:none;color:var(--acc);font:inherit;font-size:12px;padding:0;min-height:0;cursor:pointer}.ffcs{display:flex;flex-wrap:wrap;gap:6px}.ffc{border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;min-height:0;text-decoration:line-through;cursor:pointer}.ffc.on{background:var(--acc-s,rgba(13,110,99,.1));border-color:var(--acc);color:var(--acc);font-weight:700;text-decoration:none}'; document.head.appendChild(st); })();
+
+/* ══ v9.3 ══
+   📝 THE DAILY FOLLOW-UP FOR EVERY SPECIALTY: 🦴 Ortho · 🩸 Vascular · 🦷 Maxillofacial · 👂 ENT · 👁 Eye · 🚻 Urology now have one too
+      (their forms come from the server: S.lk.fuF — the same question shape as the consult forms; ⚡ "the rest is normal" per part).
+   👥 WHERE: no longer on Home — in the PATIENTS tab, and ONLY the person's own specialty (an owner who is an orthopedic doctor sees
+      Ortho). Every other team's follow-up: Admin console → Settings → "📝 Daily follow-up of every team".
+   ⚡ ADMIN CONSOLE FASTER: the ~30 small "settings" reads it makes are remembered (in memory, and on the phone for the harmless
+      ones), shown at once next time and refreshed quietly; the same read is never sent twice at the same moment; any change
+      (a save) makes them fresh again. ══ */
+Object.assign(I18N.en, {
+  nf_home_ORT: 'Orthopedics', nf_home_VS: 'Vascular', nf_home_MF: 'Maxillofacial', nf_home_ENT: 'ENT', nf_home_OPH: 'Ophthalmology', nf_home_UR: 'Urology',
+  nf_t_ORT: 'Orthopedics — daily follow-up', nf_t_VS: 'Vascular — daily follow-up', nf_t_MF: 'Maxillofacial — daily follow-up', nf_t_ENT: 'ENT — daily follow-up', nf_t_OPH: 'Ophthalmology — daily follow-up', nf_t_UR: 'Urology — daily follow-up',
+  nf_empty: 'No inpatients of this team yet.', fu93_vs: '🌡 Vital signs (optional)', fu93_temp: 'Temp °C', fu93_hr: 'Pulse', fu93_sbp: 'Systolic BP', fu93_spo2: 'SpO2 %',
+  ERR_FU_VS: 'Vital signs: a value is out of range — check it.', ERR_FU_Q: 'Please answer every question of the follow-up.', fu93_need: 'Please answer: {q}',
+  fu93_mine: '📝 Daily follow-up — your team', fu93_all: 'Every specialty — today (owner only)', fu93_allSub: 'Who is using the app and where the problems are. Red = behind. Your own team is also in the Patients tab.',
+  fu93_cFu: '📝 Follow-ups', fu93_cCall: '🚑 ER calls answered', fu93_cWait: '⏳ Waiting', fu93_open: 'Open', fu93_day: 'Today {d} · follow-ups done / admitted patients · calls answered in the app / calls from the ER'
+});
+Object.assign(I18N.ar, {
+  nf_home_ORT: 'العظام', nf_home_VS: 'الأوعية الدموية', nf_home_MF: 'الوجه والفكين', nf_home_ENT: 'الأنف والأذن', nf_home_OPH: 'الرمد', nf_home_UR: 'المسالك',
+  nf_t_ORT: 'العظام — المتابعة اليومية', nf_t_VS: 'الأوعية — المتابعة اليومية', nf_t_MF: 'الوجه والفكين — المتابعة اليومية', nf_t_ENT: 'الأنف والأذن — المتابعة اليومية', nf_t_OPH: 'الرمد — المتابعة اليومية', nf_t_UR: 'المسالك — المتابعة اليومية',
+  nf_empty: 'مفيش مرضى محجوزين للتخصص ده لسه.', fu93_vs: '🌡 العلامات الحيوية (اختياري)', fu93_temp: 'الحرارة', fu93_hr: 'النبض', fu93_sbp: 'الضغط الانقباضي', fu93_spo2: 'الأكسجين %',
+  ERR_FU_VS: 'العلامات الحيوية: فيه رقم مش منطقي — راجعه.', ERR_FU_Q: 'من فضلك جاوب كل أسئلة المتابعة.', fu93_need: 'من فضلك جاوب: {q}',
+  fu93_mine: '📝 المتابعة اليومية — تخصصك', fu93_all: 'كل التخصصات — النهارده (للمالك بس)', fu93_allSub: 'مين بيستخدم التطبيق وفين المشاكل. الأحمر = متأخر. تخصصك كمان في تبويب المرضى.',
+  fu93_cFu: '📝 المتابعات', fu93_cCall: '🚑 استدعاءات الطوارئ اللي اترد عليها', fu93_cWait: '⏳ مستني', fu93_open: 'افتح', fu93_day: 'النهارده {d} · المتابعات اللي اتعملت / المرضى المحجوزين · الاستدعاءات اللي اترد عليها في التطبيق / استدعاءات الطوارئ'
+});
+var FU93_IC = { NS: '🧠', PL: '✋', BRN: '🔥', CTS: '🫁', GS: '🩺', ORT: '🦴', VS: '🩸', MF: '🦷', ENT: '👂', OPH: '👁', UR: '🚻' };
+try { Object.keys(FU93_IC).forEach(function(k){ NF_IC[k] = FU93_IC[k]; }); } catch (e) {}
+function fu93F(sp){ return S.lk && S.lk.fuF && S.lk.fuF[sp || NF.spec]; }
+function fu93L(a){ return a ? (S.lang === 'ar' ? (a[1] || a[0]) : a[0]) : ''; }
+function fu93OL(o){ return S.lang === 'ar' ? (o[2] || o[1]) : o[1]; }
+function fu93Qs(F){ var out = [];
+  F.q.forEach(function(q){ if (q.k === 'h') { out.push({ h: q }); return; }
+    if (q.lr) [0, 1].forEach(function(i){ out.push({ q: q, id: q.id + (i ? '_L' : '_R'), side: i, ifs: q.if ? [q.if[0] + (q.if[2] === 'lr' ? (i ? '_L' : '_R') : ''), q.if[1]] : null }); });
+    else out.push({ q: q, id: q.id, side: -1, ifs: q.if || null }); });
+  return out; }
+function fu93Shown(x, o){ if (!x.ifs) return true; var v = o[x.ifs[0]]; return Array.isArray(v) ? v.some(function(c){ return x.ifs[1].indexOf(c) >= 0; }) : x.ifs[1].indexOf(String(v || '')) >= 0; }
+function fu93Lab(F, x){ return fu93L(x.q.t) + (x.side >= 0 ? ' — ' + (F.lr ? (S.lang === 'ar' ? F.lr[2 + x.side] : F.lr[x.side]) : (x.side ? 'Lt' : 'Rt')) : ''); }
+function fu93BadX(){ var F = fu93F(); if (!F) return null; var o = NF.o;
+  var L = fu93Qs(F).filter(function(x){ return x.q && fu93Shown(x, o); });
+  for (var i = 0; i < L.length; i++) { var x = L[i], q = x.q, v = o[x.id], req = q.req == null ? (q.k === 'one' || q.k === 'many') : !!q.req;
+    if (!req) continue; if (q.k === 'one' && !v) return x; if (q.k === 'many' && !(v || []).length) return x; if (q.k === 'text' && String(v || '').trim().length < 2) return x; }
+  return null; }
+function fu93VitBad(){ var o = NF.o, chk = function(k, a, b){ var v = String(o[k] == null ? '' : o[k]).trim(); return v !== '' && !(+v >= a && +v <= b); };
+  return chk('temp', 34, 43) || chk('hr', 20, 250) || chk('sbp', 30, 300) || chk('spo2', 40, 100) ? 'ERR_FU_VS' : ''; }
+function fu93Bad(){ var v = fu93VitBad(); if (v) return v; var x = fu93BadX(); if (!x) return ''; I18N.en.ERR_FU_Q = I18N.en.fu93_need.replace('{q}', fu93Lab(fu93F(), x)); I18N.ar.ERR_FU_Q = I18N.ar.fu93_need.replace('{q}', fu93Lab(fu93F(), x)); return 'ERR_FU_Q'; }
+/* "⚡ the rest is normal" for a part: one-answer exam findings that have normal + abnormal choices, not conditional, not measured */
+function fu93RestSet(F, from){ var set = {}, o = NF.o, all = fu93Qs(F), i = from + 1;
+  for (; i < all.length && !all[i].h; i++) { var x = all[i], q = x.q; if (!fu93Shown(x, o) || o[x.id]) continue; var n = typeof fxNormOf === 'function' ? fxNormOf(q) : ''; if (n) set[x.id] = n; }
+  return set; }
+function fu93Draw(){
+  var box = $('#nfBox'), F = fu93F(), o = NF.o, tr = NF.tried, all = fu93Qs(F), h = '';
+  var hdr = function(i, title){ var set = fu93RestSet(F, i); return '<div class="nsxh">' + esc(title) + (Object.keys(set).length >= 2 ? qfBtn(t('qf_rest'), set, 'fu') : '') + '</div>'; };
+  var inp = function(k, lab, num){ return '<div><label class="l">' + esc(t(lab)) + '</label><input data-nff="' + k + '"' + (num ? ' inputmode="decimal"' : ' dir="auto"') + ' value="' + esc(o[k] == null ? '' : o[k]) + '"></div>'; };
+  h += '<div class="nsxh">' + esc(t('fu93_vs')) + '</div><div class="csv fu93v">' + inp('temp', 'fu93_temp', 1) + inp('hr', 'fu93_hr', 1) + inp('sbp', 'fu93_sbp', 1) + inp('spo2', 'fu93_spo2', 1) + '</div>';
+  var first = all.length && !all[0].h ? hdr(-1, fu93L(F.t).replace(/ — .*$/, '')) : '';
+  h += first;
+  all.forEach(function(x, i){
+    if (x.h) { h += hdr(i, fu93L(x.h.t)); return; }
+    if (!fu93Shown(x, o)) return;
+    var q = x.q, v = o[x.id], req = q.req == null ? (q.k === 'one' || q.k === 'many') : !!q.req, miss = req && tr && (q.k === 'many' ? !(v || []).length : !String(v || '').trim());
+    var lab = '<label class="l' + (req ? ' req' : '') + (miss ? ' need' : '') + '">' + esc(fu93Lab(F, x)) + '</label>';
+    if (q.k === 'one') h += '<div class="vsq' + (miss ? ' need' : '') + '">' + lab + nfSeg(x.id, q.o.map(function(a){ return [a[0], fu93OL(a)]; }), v || '').replace('class="seg"', 'class="seg vswrap"') + '</div>';
+    else if (q.k === 'many') h += '<div class="vsq' + (miss ? ' need' : '') + '">' + lab + '<div class="chips">' + q.o.map(function(a){ return '<button type="button" class="chip' + ((v || []).indexOf(a[0]) >= 0 ? ' on' : '') + '" data-fum="' + esc(x.id) + '" data-v="' + esc(a[0]) + '">' + esc(fu93OL(a)) + '</button>'; }).join('') + '</div></div>';
+    else h += '<div class="vscmw">' + lab + '<input data-nff="' + esc(x.id) + '" dir="auto" value="' + esc(v || '') + '"></div>';
+  });
+  box.innerHTML = nfHead() + h + nfFoot();
+}
+document.addEventListener('click', function(e){
+  var m = e.target.closest && e.target.closest('#nfBox [data-fum]'); if (!m) return; e.preventDefault(); e.stopPropagation();
+  var k = m.getAttribute('data-fum'), v = m.getAttribute('data-v'), F = fu93F(), q = F && fu93Qs(F).filter(function(x){ return x.id === k; })[0], solo = (q && q.q.solo) || [];
+  var a = (NF.o[k] || []).slice(), i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (solo.indexOf(v) >= 0) a = []; else a = a.filter(function(c){ return solo.indexOf(c) < 0; }); a.push(v); }
+  NF.o[k] = a; var y = $('#modalBox') ? $('#modalBox').scrollTop : 0; nfFuDraw(); if ($('#modalBox')) $('#modalBox').scrollTop = y;
+}, true);
+var _v93nfDraw = nfFuDraw;
+nfFuDraw = function(){ if (fu93F() && NF.view === 'fu') { fu93Draw(); try { if (typeof qfLastBar === 'function') { var bar = qfLastBar(), hd = $('#nfBox .nfhd'); if (bar && hd) { var d = document.createElement('div'); d.innerHTML = bar; hd.insertAdjacentElement('afterend', d.firstChild); } } qcAuto($('#nfBox'), 'fu' + NF.spec); qcApply(); } catch (e) {} return; }
+  return _v93nfDraw.apply(this, arguments); };
+var _v93nfBad = nfBad;
+nfBad = function(){ return fu93F() ? fu93Bad() : _v93nfBad.apply(this, arguments); };
+try { QF_FRESH = new RegExp(QF_FRESH.source.replace(')$', '|drainMl|uop|abi|va_R|va_L|pod)$'), 'i'); } catch (e) {}
+
+/* ---------- 👥 the follow-up cards: Patients tab, own specialty only ---------- */
+function fu93Mine(){ var sp = String((S.auth && S.auth.spec) || '').toUpperCase(); return sp === 'PL' ? ['PL', 'BRN'] : sp === 'BRN' ? ['BRN', 'PL'] : FU93_IC[sp] ? [sp] : []; }
+nfHomeCard = function(){ $$('.nfhome').forEach(function(x){ if (!x.closest('#v-patients')) x.remove(); }); try { fu93PtCards(); } catch (e) {} };
+function fu93PtCards(){
+  var top = $('#mpTop'), d = S.home; if (!top) return;
+  var host = $('#fu93Pt'); if (!host) { host = document.createElement('div'); host.id = 'fu93Pt'; top.parentNode.insertBefore(host, top); }   // its own place: the page's redraws of #mpTop never remove it
+  var mine = fu93Mine(); $$('#v-patients .nfhome').forEach(function(x){ if (mine.indexOf(x.getAttribute('data-nfopen')) < 0) x.remove(); });
+  mine.slice().reverse().forEach(function(sp){
+    var n = (d && d.nsFu && d.nsFu[sp]) || {}, el = $('#v-patients .nfhome[data-nfopen="' + sp + '"]');
+    if (!el) { el = document.createElement('button'); el.className = 'card nfhome'; el.setAttribute('data-nfopen', sp); host.insertBefore(el, host.firstChild); }
+    var left = n.total != null ? n.total - n.done : null; el.classList.toggle('late', !!left || !!n.ch);
+    el.innerHTML = '<span class="i">' + FU93_IC[sp] + '</span><span><b>' + esc(t('nf_home_' + sp)) + ' · ' + esc(t('fu93_mine').replace(/^📝 /, '').split(' — ')[0]) + '</b><small>' + (n.total != null ? esc(t('nf_todayN', { d: n.done, n: n.total })) + (left ? ' · <b>' + esc(t('nf_left', { n: left })) + '</b>' : ' ✓') : esc(t('nf_tap'))) + '</small></span><span class="go">›</span>';
+  });
+}
+var _v93rp = renderPatients;
+renderPatients = function(){ var r = _v93rp.apply(this, arguments); try { fu93PtCards(); } catch (e) {} return r; };
+var _v93rh = renderHome;
+renderHome = function(){ var r = _v93rh.apply(this, arguments); try { $$('#homeBody .nfhome, #v-home .nfhome').forEach(function(x){ x.remove(); }); } catch (e) {} return r; };
+
+/* ---------- ⚙️ Settings: every team's follow-up (owner / admin) ---------- */
+var FU93OV = null;
+function fu93AllHtml(){
+  var T = (FU93OV && FU93OV.teams) || {}, cell = function(a, b, warn){ return a == null ? '<td class="mut">—</td>' : '<td class="' + (warn ? 'bad' : (b && a >= b ? 'ok' : '')) + '">' + a + ' / ' + b + '</td>'; };
+  return '<div class="sh"><span class="n">👑</span><span>' + esc(t('fu93_all')) + '</span></div><div class="hint">' + esc(t('fu93_allSub')) + '</div>' +
+    '<table class="fu93t"><tr><th></th><th>' + esc(t('fu93_cFu')) + '</th><th>' + esc(t('fu93_cCall')) + '</th><th>' + esc(t('fu93_cWait')) + '</th><th></th></tr>' +
+    ['ORT', 'NS', 'PL', 'BRN', 'CTS', 'VS', 'GS', 'MF', 'ENT', 'OPH', 'UR'].map(function(sp){ var o = T[sp] || {}, f = o.fu;
+      return '<tr><td><b>' + FU93_IC[sp] + ' ' + esc(specName(sp)) + '</b></td>' + (FU93OV ? (f ? cell(f.done, f.total, f.total > 0 && f.done < f.total) : '<td class="mut">—</td>') + cell(o.answered, o.calls, o.calls > 0 && o.answered < o.calls) + '<td class="' + (o.waiting ? 'bad' : '') + '">' + (o.waiting || 0) + '</td>' : '<td colspan="3" class="mut">…</td>') +
+        '<td><button type="button" class="btn sm ghost" data-nfopen="' + sp + '">' + esc(t('fu93_open')) + '</button></td></tr>'; }).join('') + '</table>' +
+    (FU93OV ? '<div class="hint">' + esc(t('fu93_day', { d: FU93OV.day })) + '</div>' : ''); }
+function fu93OvLoad(){ api('apiFuOverview', A()).then(function(r){ if (!r || !r.ok) return; FU93OV = r; var el = $('#fu93Card'); if (el) el.innerHTML = fu93AllHtml(); }).catch(function(){}); }
+var _v93ra = renderAdmin;
+renderAdmin = function(){
+  var r = _v93ra.apply(this, arguments);
+  try { var host = $('#admBody'); if (host && S.adm && S.adm.me && S.adm.me.role === 'Owner') {          // 👑 the owner only
+    var el = $('#fu93Card'); if (!el) { el = document.createElement('div'); el.className = 'card'; el.id = 'fu93Card'; host.appendChild(el); }
+    el.innerHTML = fu93AllHtml(); el.classList.toggle('hide', S.admTab !== 'set'); if (S.admTab === 'set') fu93OvLoad(); } } catch (e) {}
+  return r;
+};
+try { ADM_G.filter(function(g){ return g[0] === 'flow'; })[0][2].push('fu93Card'); } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#fu93Card [data-nfopen]'); if (!b) return; e.preventDefault(); e.stopPropagation(); nfOpen(b.getAttribute('data-nfopen')); }, true);
+
+/* ---------- ⚡ the admin console: its small reads remembered ---------- */
+var AC93 = { mem: {}, at: {}, fly: {}, redraw: 0 };
+var AC93_READ = /^api(FuOverview|Devices|Perms|Videos|PtFeedback|Backups|Usage|TgCfg|PrintRule|AsSettings|PhotoRoute|PhoneViews|AoReq|FsAdmin|Speed|Archive|UnitCfg|JoinWho|TestCfg|SgList|PwBook|LiteSee|SpecProposals|NsDocCfg|ChanCfg|PracticeCfg|RegCfg|UpRules|PhotoTree|Stats)$/;
+var AC93_MEMONLY = /^api(PwBook|PtFeedback|JoinWho)$/;          // never kept on the phone
+function ac93Key(fn, args){ try { return fn + '|' + JSON.stringify(args.slice(1)); } catch (e) { return ''; } }
+function ac93Hyd(){ var who = S.auth && S.auth.r; if (!who || AC93.who === who) return; AC93.who = who; AC93.mem = {}; AC93.at = {};
+  try { var o = pcLoad('admc'); if (o && o.v) { AC93.mem = o.v; Object.keys(o.v).forEach(function(k){ AC93.at[k] = 1; }); } } catch (e) {} }   // per person, at first use
+function ac93Store(){ try { var keep = {}; Object.keys(AC93.mem).forEach(function(k){ if (!AC93_MEMONLY.test(k.split('|')[0])) keep[k] = AC93.mem[k]; }); pcSave('admc', keep); } catch (e) {} }
+function ac93Wrap(orig){
+  return function(fn){
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (typeof fn === 'string' && S.view === 'admin' && !AC93_READ.test(fn) && /^api/.test(fn) && !/^api(Beat|Pulse|AdminData|JoinList|PrintQueue|Home)$/.test(fn) && (typeof API_WRITE === 'undefined' || API_WRITE.test(fn) || /Save|Set|Del|Add|Make|Reset|Toggle|Update|Clear|Approve|Decide/.test(fn))) Object.keys(AC93.at).forEach(function(k){ AC93.at[k] = 1; });   // a change → everything is "old" (refreshed when shown)
+    if (typeof fn !== 'string' || !AC93_READ.test(fn) || S.view !== 'admin') return orig.apply(this, arguments);
+    ac93Hyd(); var key = ac93Key(fn, args), self = this, all = arguments; if (!key) return orig.apply(this, arguments);
+    var fresh = function(){ if (AC93.fly[key]) return AC93.fly[key];
+      var p = orig.apply(self, all).then(function(r){ delete AC93.fly[key]; var was = AC93.mem[key]; AC93.mem[key] = r; AC93.at[key] = Date.now(); ac93Store();
+        try { if (was !== undefined && JSON.stringify(was) !== JSON.stringify(r) && S.view === 'admin') { clearTimeout(AC93.redraw); AC93.redraw = setTimeout(function(){ if (S.view === 'admin') renderAdmin(); }, 400); } } catch (e) {}
+        return r; }, function(e){ delete AC93.fly[key]; throw e; });
+      AC93.fly[key] = p; return p; };
+    if (AC93.mem[key] !== undefined) { if (Date.now() - (AC93.at[key] || 0) > 60000) fresh().catch(function(){}); return Promise.resolve(AC93.mem[key]); }
+    return fresh();
+  };
+}
+try { api = ac93Wrap(api); } catch (e) {}
+try { if (typeof apiQuiet === 'function') apiQuiet = ac93Wrap(apiQuiet); } catch (e) {}
+(function(){ var st = document.createElement('style'); st.textContent = '.fu93t{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.fu93t th{font-size:11px;color:var(--mut);font-weight:600;text-align:center;padding:4px}.fu93t td{padding:6px 4px;border-top:1px solid var(--line);text-align:center}.fu93t td:first-child{text-align:start}.fu93t td.bad{color:var(--err,#c0392b);font-weight:800}.fu93t td.ok{color:var(--acc);font-weight:700}.fu93t td.mut{color:var(--mut)}.fu93t .btn{min-height:0;padding:4px 10px}.fu93v{grid-template-columns:repeat(4,1fr)!important}'; document.head.appendChild(st); })();
+
+/* =====================================================================
+   v9.4 ⚡ SMART CALLS — the phone asks the server only when something can have changed
+   ---------------------------------------------------------------------
+   Measured before (test/calls94.py, 10 min on Home with the screen on): owner 125 calls · ER resident 84 · nurse 90;
+   with the phone LOCKED: owner 60 · ER resident 40 · everyone 20. Most were the same question again and again
+   (to-dos, duty list, the same 3 patients) because each redraw of a screen asked the server.
+   1) READ MEMORY: the answers of the "read" calls are kept with the server's change stamp (Pulse "t", raised by every
+      save on any phone). The same question again → the kept answer, as long as the stamp has not moved (checked by
+      the live check ≤ 45 s ago) and it is not too old (live screens 5 min · settings-like 10 min). Any save made on this
+      phone (any call that is not a known read), a new stamp, pull-to-refresh or another person signing in → forgotten at
+      once. Same call twice at the same moment → one trip. NEVER remembered: anything read from a Google Doc / Sheet that
+      people edit by hand (the teams' follow-up lists), status checks (Telegram linked?), searches.
+   2) ONE LIVE CHECK: "I'm here" (Beat, every minute) now rides on the "anything new?" check (Pulse) — one call, not two.
+      (An old server that doesn't know it → Beat as before.)
+   3) PHONE LOCKED / APP HIDDEN: the live check every 2 min instead of every 30 s (push notifications wake him for calls);
+      the Ahwal desk PC keeps 30 s. Back to the app → checked at once.
+   4) v9.4b FOR 400 PEOPLE AT ONCE: with hundreds of phones someone saves something every few seconds, so "the stamp moved"
+      is nearly always true. So:
+      · who needs it fast (on duty, the ER team, the Ahwal desk, interns): live check every 30 s; everyone else every 2 min;
+        locked: on duty 3 min · others 10 min · the desk 30 s.
+      · a screen is read again at most every 60 s (on duty) / 3 min (others) after the stamp moved — at once after his own
+        save, pull-to-refresh, or when the live check brings a NEW patient / call for his specialty (todo changed).
+      · background warm-ups (patients 5 min, other tabs 10 min) only while their copy is old.
+   ===================================================================== */
+var RM94 = { m: {}, fly: {}, hit: 0, go: 0, who: '', big: true, td: null };   // big: the floors decide (a moved stamp alone does not wipe the memory)
+var RM94_LIVE = /^api(AdminData|Home|Board|Tasks|NoDuty|Patient|PatientFile|Patients|MyPatients|OnDuty|RoomBoard|DeskPeers|DeskNurses|DeskCalls|PrintQueue|SpecAnswers|RoundsOpen|UnitGate|DutyPeers|MyDuty|PhysioList|PrepList|SupList|BloodBank|CprLog)$/;
+var RM94_SLOW = /^api(Me|Learning|ResearchMeta|TgLinks|SgList|UnitsGet|DutyLimits|OwnerSwitches|FsCfg|Stats|OrStats|Form|Floors|HospCodes|Expertise|LbMeta|Videos|ProfileMine)$/;
+var RM94_NEUTRAL = /^api(Pulse|Beat|Speed|SpeedLog|Usage\w*|Perf|UpCheck|UpHave|UpItems|Boot|NewInfo|Search\w*|History|DupLive|LeftSearch|AoSearch|CheckPass|SlotInfo|FuOverview|JoinList|PhoneViews|InternMine|InternCard|InternAdmin|JoinOpen|Activity|ActivityUser)$/;
+function rm94Fast(){
+  try { if (rm94Desk()) return true; var h = S.home || {}, a = S.auth || {};
+    if (h.internOnly || (h.int94 && h.int94.intern)) return true;
+    if (h.myDuty === true) return true;
+    if (a.role === 'ER Resident' && h.myDuty !== false) return true;
+  } catch (e) {} return false;
+}
+function rm94Desk(){ try { return typeof isDeskPc === 'function' && isDeskPc(); } catch (e) { return false; } }
+function rm94Clear(){ RM94.m = {}; PT94 = {}; RM94.full = Date.now(); }
+var PT94 = {};   // the patient cache (v6.5 ptNet): the change stamp each copy was taken at
+function rm94Key(fn, args){ try { return (S.auth && S.auth.r || '') + '|' + fn + '|' + JSON.stringify(args.slice(1)); } catch (e) { return ''; } }
+function rm94Fresh(e, fn){
+  var age = Date.now() - e.at;
+  if (age < 10000) return true;                                          // several screens drawing at the same moment (start-up) → one answer
+  if (document.hidden) return true;                                      // nobody is looking: what we have (checked again on return)
+  if (age > (RM94_SLOW.test(fn) ? 600000 : 300000)) return false;
+  var known = !!(PL && PL.init && PL.at && Date.now() - PL.at < (rm94Fast() ? 45000 : 150000));
+  if (known && e.t === PL.t) return true;                                // the server says nothing changed since
+  return known && age < (rm94Fast() ? 60000 : 180000);                  // changed somewhere in the hospital → not more often than this
+}
+function rm94Wrap(orig){
+  return function(fn){
+    var args = Array.prototype.slice.call(arguments, 1), self = this, all = arguments;
+    if (typeof fn !== 'string') return orig.apply(this, arguments);
+    var who = S.auth && S.auth.r || ''; if (who !== RM94.who) { RM94.who = who; rm94Clear(); }
+    var memo = RM94_LIVE.test(fn) || RM94_SLOW.test(fn);
+    if (fn === 'apiBeat' && !BT94.old && !(S.auth && S.auth.lite)) {        // the old once-a-minute timer: the live check already said "I'm here"
+      RM94.hit++; if (Date.now() - BT94.at > 50000) { BT94.want = true; if (rm94Fast()) setTimeout(function(){ pulse66(true); }, 0); }   // → it rides on the live check (not on duty: on the next regular one)
+      return Promise.resolve({ ok: true, calls: (S.home && S.home.calls) || [] });
+    }
+    if (!memo) {
+      if (!RM94_NEUTRAL.test(fn)) rm94Clear();   // anything that is not a known read may have saved something → read again (safe side)
+      return orig.apply(this, arguments);
+    }
+    var key = rm94Key(fn, args); if (!key) return orig.apply(this, arguments);
+    var e = RM94.m[key];
+    if (e && rm94Fresh(e, fn)) { RM94.hit++; return Promise.resolve(JSON.parse(e.j)); }
+    if (RM94.fly[key]) { RM94.hit++; return RM94.fly[key].then(function(r){ return r == null ? r : JSON.parse(JSON.stringify(r)); }); }
+    RM94.go++;
+    var t0 = PL ? PL.t : 0, p = orig.apply(self, all);
+    if (!p || typeof p.then !== 'function') return p;
+    p = p.then(function(r){ delete RM94.fly[key];
+      if (r && r.ok !== false) { try { RM94.m[key] = { j: JSON.stringify(r), at: Date.now(), t: t0 }; } catch (x) {} }
+      return r; }, function(err){ delete RM94.fly[key]; throw err; });
+    RM94.fly[key] = p; return p;
+  };
+}
+try { api = rm94Wrap(api); } catch (e) {}
+try { if (typeof apiQuiet === 'function') apiQuiet = rm94Wrap(apiQuiet); } catch (e) {}
+
+/* the server's stamp moved → forget before the screens ask again */
+try { var _v94pg = pulseGot; pulseGot = function(r){
+  var moved = false; try { moved = !!(r && r.ok && PL.init && (+r.t || 0) > PL.t); } catch (e) {}
+  if (moved) {                                                           // something changed somewhere: read again now if the last full read is old enough, else once the gap ends
+    var gapNow = rm94Fast() ? 60000 : 180000;
+    if (Date.now() - (RM94.full || 0) >= gapNow) { rm94Clear(); RM94.full = Date.now(); RM94.pend = false; } else RM94.pend = true;
+  }
+  try { if (r && r.ok) { var td = JSON.stringify((r.todo || []).map(function(x){ return x.id; })) + '|' + JSON.stringify((r.inb || []).length) + '|' + JSON.stringify((r.calls || []).map(function(x){ return x.id || x.CallID || ''; }));
+    if (RM94.td != null && td !== RM94.td) rm94Clear(); RM94.td = td; } } catch (e) {}   // a NEW patient / call for him → his screens read again now
+  try { if (r && r.beat) { BT94.at = Date.now(); if (S.home) S.home.calls = r.calls || []; renderCallCard(); renderBell(); popNewCalls(); } } catch (e) {}
+  var was = PL.init, out = _v94pg.apply(this, arguments);
+  try { if (RM94.pend && Date.now() - (RM94.full || 0) >= (rm94Fast() ? 60000 : 180000)) { RM94.pend = false; rm94Clear(); RM94.full = Date.now(); if (typeof liveRefresh === 'function') liveRefresh(); } } catch (e) {}
+  try { if (!was && PL.init) {                                            // the first live check: what was read in the seconds before it is current
+    Object.keys(RM94.m).forEach(function(k){ var e = RM94.m[k]; if (!e.t && Date.now() - e.at < 20000) e.t = PL.t; });
+    Object.keys(PT94).forEach(function(k){ if (!PT94[k]) PT94[k] = PL.t; }); } } catch (e) {}
+  return out; }; } catch (e) {}
+/* pull-to-refresh = he wants it fresh */
+try { if (typeof bgRefresh === 'function') { var _v94bg = bgRefresh; bgRefresh = function(){ rm94Clear(); return _v94bg.apply(this, arguments); }; } } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-act="dyReload"]'); if (b) rm94Clear(); }, true);
+
+/* 2) + 3) ONE live check, slower when hidden */
+var BT94 = { at: 0, want: false, old: false };
+try {
+  pulse66 = function(force){
+    if (!S.auth || S.auth.lite || PL.busy || !navigator.onLine) return;   // lite mode: no live check (as v8.8)
+    var hid = document.hidden, gap = Date.now() - PL.at;
+    var fast = rm94Fast();
+    if (!force && hid && gap < (rm94Desk() ? 30000 : fast ? 180000 : 600000)) return;   // locked: desk 30 s · on duty 3 min · others 10 min
+    if (!force && !hid && gap < (fast ? 30000 : 120000)) return;        // on screen: on duty 30 s · others 2 min
+    if (!force && window.FS_LIVE && gap < 60000) return;                // the fast lane tells us at once
+    var beatNow = !hid && !BT94.old && (BT94.want || Date.now() - BT94.at > 55000);
+    BT94.want = false; PL.busy = true; PL.at = Date.now();
+    var st = beatNow ? { beat: 1, vis: true, push: (typeof Notification !== 'undefined' && Notification.permission === 'granted') } : undefined;
+    try { google.script.run.withSuccessHandler(function(r){ PL.busy = false;
+        if (beatNow && r && r.ok && !r.beat) { BT94.old = true; try { _v94beat(); } catch (e) {} }   // an older server → Beat as before
+        pulseGot(r); }).withFailureHandler(function(){ PL.busy = false; }).apiPulse(A(), st); } catch (e) { PL.busy = false; }
+  };
+} catch (e) {}
+var _v94beat = typeof beat === 'function' ? beat : function(){};
+beat = function(){ if (!S.auth || document.hidden) return; if (BT94.old || S.auth.lite) return _v94beat.apply(this, arguments); BT94.want = true; pulse66(true); };
+
+/* the patient files warmed in the background (v6.5 ptWarm every 90 s, up to 3 patients): not again while the stamp has not moved */
+var PT94W = false, PP94 = 0;
+try { var _v94ptW = ptWarm; ptWarm = function(){ PT94W = true; try { return _v94ptW.apply(this, arguments); } finally { PT94W = false; } }; } catch (e) {}
+try { var _v94ptP = ptPrefetch; ptPrefetch = function(){ if (Date.now() - PP94 < 300000) return; PP94 = Date.now(); return _v94ptP.apply(this, arguments); }; } catch (e) {}
+try {
+  var _v94ptNet = ptNet;
+  ptNet = function(fn, args){
+    var k = ptKey(fn, args && args[1]), c = ptGet(k);
+    if (PT94W && c && Date.now() - c.at < 600000) { RM94.hit++; return Promise.resolve(JSON.parse(c.j)); }   // a background warm-up: the copy is recent enough
+    if (c && PT94[k] !== undefined && PT94[k] === PL.t && Date.now() - c.at < 600000 && (document.hidden || (PL.init && Date.now() - PL.at < 45000))) { RM94.hit++; return Promise.resolve(JSON.parse(c.j)); }
+    var t0 = PL.t;
+    return _v94ptNet.apply(this, arguments).then(function(x){ if (ptOk(x)) PT94[k] = t0; return x; });
+  };
+} catch (e) {}
+
+/* =====================================================================
+   v9.4 🎓 INTERNS UNDER AN ER RESIDENT (Interns.gs) — the phone side
+   · the ER resident: 🎓 My interns · ＋ Add an intern (4 names · batch · mobile) → QR / link / WhatsApp
+   · the intern's page: only what he needs (card · age · Gmail · password) — no National ID, no photo
+   · the resident's 🩺 card: the intern's card + data → ✓ "under my responsibility" · his interns' registrations → ✓ Reviewed
+   · "review before printing" mode: the card waits for the resident
+   · owner: Admin → Settings → 🎓 Interns (switches · numbers · every resident · ⛔ block with a reason)
+   · sign-up: R1 = residency year 1 … (goes up by itself every 1 March)
+   ===================================================================== */
+Object.assign(I18N.en, {
+  in_my: 'My interns', in_add: 'Add an intern', in_addT: '🎓 Add an intern (works under you)',
+  in_addSub: 'He registers patients in your place — you review each one. Type his data; he finishes his account from the QR (National ID, internship card, Gmail).',
+  in_name: 'Full name (4 names, Arabic)', in_batch: 'Internship batch', in_batchPh: 'e.g. 2026 / group B', in_phone: 'Mobile',
+  in_make: 'Make his link', in_linkT: '📲 Let him scan this', in_linkSub: 'He opens it on his phone → installs the app → sends his National ID, internship card and Gmail. You get a notification to review and accept. The link works 3 days, once.',
+  in_wa: 'Send on WhatsApp', in_waMsg: 'Assiut Trauma ER — your intern account (under {s}). Open this on your phone and finish it: {u}',
+  in_exists: 'Already has an account', in_existsSub: '{n} — added by {b} ({d}).', in_existsW: { user: 'an account', request: 'a request waiting for review', link: 'a link already sent' },
+  in_blockT: '⛔ You cannot add new interns', in_blockSub: 'You violated the system\'s terms.', in_reason: 'Reason',
+  in_st: { link: '📲 link sent — not finished yet', review: '🩺 waiting for YOUR review', admin: '⏳ waiting for the admins', on: '✅ his account (needs a QR each day)', today: '🟢 under you today', ended: '⌛ his account ended', off: '⛔ stopped' },
+  in_until: 'until {d}', in_more: '+30 days', in_showQr: 'Show QR', in_cancelLink: 'Cancel link', in_none: 'No interns yet.', in_left: '{n} of {m}',
+  in_cardT: '🪪 Review the intern', in_cardBatch: 'Batch', in_cardAge: 'Age', in_cardMail: 'Gmail', in_cardNo: 'No card photo (test copy).',
+  in_resp: 'I reviewed the internship card and the data — they are correct, under my responsibility.', in_accept: 'Accept him', in_refuse: 'Refuse',
+  in_refuseQ: 'Why? (he will read it)', in_respNeed: 'Tick "under my responsibility" first.', in_reviewCard: 'Review card', in_kJoin: 'Intern — finished his account',
+  in_kReg: 'Registered by your intern {b}', in_kRegO: 'Registered by an intern of {r} (off duty)', in_open: 'Open', in_ok: 'Reviewed ✓', in_okPrint: 'Correct — print', in_done: 'Reviewed — thank you',
+  in_waitPrint: 'This card prints after {s} reviews it.', in_reviewNow: 'Your intern registered this patient. Are the data correct? (it prints after you say so)',
+  in_meBanner: '🎓 You work under {s} — every patient you register is reviewed by him.', in_meBefore: 'The card prints after his review.', in_meUntil: 'Your account works until {d}.',
+  in_doneRev: '🩺 Waiting for {s}\'s review', in_setT: '🎓 Interns under ER residents', in_setSub: 'Interns join only from inside the app by their ER resident, who answers for their card and reviews every patient they register.',
+  in_cAdd: 'ER residents may add interns', in_cRev: 'Intern registrations', in_cRevA: 'card prints at once — the resident reviews after', in_cRevB: 'card prints only after the resident accepts',
+  in_cRem: 'Remind the resident after (min)', in_cLate: 'Count as "not reviewed" after (min)', in_cMax: 'Interns per resident', in_cDays: 'An intern account lasts (days, 0 = always)',
+  in_cOwner: 'The owner / admins accept after the resident', in_cGate: 'Each intern sign-in needs an ER resident on duty to ✓', in_cGrade: 'Every 1 March: residents go up one year (R1→R2 … R4→R5)',
+  in_tRes: 'ER resident', in_tInt: 'Interns', in_tRegs: 'Registered', in_tOk: 'Reviewed', in_tLate: 'Late / not reviewed', in_tAvg: 'Avg min', in_tRef: 'Cards refused',
+  in_block: '⛔ Block', in_unblock: 'Unblock', in_blockQ: 'He will read: "You violated the system\'s terms" + this reason.', in_bCards: 'The uploaded internship cards were not correct',
+  in_bRev: 'The interns\' registrations were not reviewed', in_bOther: 'Another reason…', in_blocked: 'blocked', in_last: 'last {n} days', in_none2: 'No ER resident has interns yet.',
+  in_iT: 'Finish your intern account', in_iSub: 'Your ER resident {s} made this for you. You work under supervision: every patient you register is reviewed. Your account works one day at a time — each day you sign in with a QR from the ER resident or assistant lecturer supervising you.',
+  in_iCard: 'Your internship card (photo)', in_iCardHint: 'The card the faculty gave you — clear, all of it.', in_iSent: 'Sent — {s} will review your card and accept you. You get an email.',
+  ERR_INTERN_WHO: 'Only ER residents (R1 and above) add interns.', ERR_INTERN_OFF: 'Adding interns is turned off.', ERR_INTERN_BLOCKED: 'You cannot add new interns — you violated the system\'s terms.',
+  ERR_INTERN_EXISTS: 'Already has an account.', ERR_INTERN_MAX: 'You have the most interns allowed ({m}).', ERR_INTERN_BATCH: 'Write his internship batch.', ERR_INTERN_CARD: 'Add a photo of your internship card.',
+  ERR_INTERN_RESP: 'Tick "under my responsibility" first.', ERR_INTERN_ENDED: 'Your intern account has ended — ask your ER resident to extend it.', ERR_INTERN_NOSUP: 'Your ER resident\'s account is stopped — ask another ER resident to add you.',
+  in_dayBtn: "Today's QR", in_dayT: "📲 Today's QR for an intern", in_daySub: 'He scans it (or types the code) when he signs in → he works under you for {h} hours. It works 15 minutes, for one intern.',
+  in_dayAsk: "Your intern day is over. Ask an ER resident or assistant lecturer on duty for today's QR — scan it with your camera, or type its 6 digits here:", in_dayPh: '6 digits', in_dayGo: 'Sign in',
+  in_dayGot: "Today's supervision code is ready — sign in.", in_nid: 'National ID (14 digits)', in_nidOk: '{a} years · {s}', in_male: 'male', in_female: 'female', in_cardNid: 'National ID',
+  in_cHours: 'One intern day lasts (hours)', in_stop: '⏹ End his day now', in_stopQ: 'End {n}\'s day now? He is signed out at once; next time he needs a new QR.', in_stopped: 'His day is ended.',
+  in_hT: '🎓 Intern', in_hReg: 'Register a new patient', in_hSub: 'Your account is for registering patients only. Everything you register is reviewed by {s}.', ERR_INTERN_ONLYREG: 'Interns can only register new patients.', in_meUntilT: 'Your day ends at {t} — tomorrow, scan a new QR.',
+  ERR_INTERN_DAYCODE: 'That code is wrong or expired — ask for a new QR.', ERR_INTERN_ACC_ENDED: 'Your intern account has ended — ask your ER resident to extend it.',
+  gr_R1: 'R1 · residency year 1', gr_R2: 'R2 · year 2', gr_R3: 'R3 · year 3', gr_R4: 'R4 · year 4', gr_R5: 'R5 · year 5', gr_hint: 'R = residency year. It goes up by itself every 1 March.'
+});
+Object.assign(I18N.ar, {
+  in_my: 'الامتياز بتوعي', in_add: 'ضيف امتياز', in_addT: '🎓 ضيف امتياز (شغال تحت إشرافك)',
+  in_addSub: 'بيسجل المرضى مكانك — وانت بتراجع كل مريض. اكتب بياناته؛ وهو يكمل حسابه من الـQR (الرقم القومي، كارنيه الامتياز، الجيميل).',
+  in_name: 'الاسم رباعي (عربي)', in_batch: 'دفعة الامتياز', in_batchPh: 'مثلاً ٢٠٢٦ / مجموعة ب', in_phone: 'الموبايل',
+  in_make: 'اعمل اللينك بتاعه', in_linkT: '📲 خليه يصوّر ده', in_linkSub: 'يفتحه على موبايله ← ينزّل التطبيق ← يبعت الرقم القومي وكارنيه الامتياز والجيميل. هيوصلك إشعار تراجع وتقبل. اللينك شغال ٣ أيام، مرة واحدة.',
+  in_wa: 'ابعته واتساب', in_waMsg: 'طوارئ مستشفى إصابات أسيوط — حساب الامتياز بتاعك (تحت إشراف {s}). افتح ده على موبايلك وكمّله: {u}',
+  in_exists: 'ليه حساب بالفعل', in_existsSub: '{n} — ضافه {b} ({d}).', in_existsW: { user: 'حساب', request: 'طلب مستني مراجعة', link: 'لينك اتبعت قبل كده' },
+  in_blockT: '⛔ مش هتقدر تضيف امتياز جديد', in_blockSub: 'انت خالفت شروط النظام.', in_reason: 'السبب',
+  in_st: { link: '📲 اللينك اتبعت — لسه ماكملش', review: '🩺 مستني مراجعتك انت', admin: '⏳ مستني الأدمن', on: '✅ حسابه (محتاج QR كل يوم)', today: '🟢 تحت إشرافك النهارده', ended: '⌛ حسابه خلص', off: '⛔ متوقف' },
+  in_until: 'لحد {d}', in_more: '+٣٠ يوم', in_showQr: 'اعرض الـQR', in_cancelLink: 'الغي اللينك', in_none: 'مفيش امتياز لسه.', in_left: '{n} من {m}',
+  in_cardT: '🪪 راجع الامتياز', in_cardBatch: 'الدفعة', in_cardAge: 'السن', in_cardMail: 'الجيميل', in_cardNo: 'مفيش صورة كارنيه (نسخة تجربة).',
+  in_resp: 'راجعت كارنيه الامتياز والبيانات — صحيحة، على مسؤوليتي.', in_accept: 'اقبله', in_refuse: 'ارفض',
+  in_refuseQ: 'ليه؟ (هيقراها)', in_respNeed: 'علّم على "على مسؤوليتي" الأول.', in_reviewCard: 'راجع الكارنيه', in_kJoin: 'امتياز — كمّل حسابه',
+  in_kReg: 'سجّله الامتياز بتاعك {b}', in_kRegO: 'سجّله امتياز تبع {r} (مش في النوبتجية)', in_open: 'افتح', in_ok: 'راجعته ✓', in_okPrint: 'صح — اطبع', in_done: 'اتراجع — شكراً',
+  in_waitPrint: 'الكارت ده بيتطبع بعد ما {s} يراجعه.', in_reviewNow: 'الامتياز بتاعك سجّل المريض ده. البيانات صح؟ (بيتطبع بعد ما تقول صح)',
+  in_meBanner: '🎓 انت شغال تحت إشراف {s} — كل مريض بتسجله هو بيراجعه.', in_meBefore: 'الكارت بيتطبع بعد مراجعته.', in_meUntil: 'حسابك شغال لحد {d}.',
+  in_doneRev: '🩺 مستني مراجعة {s}', in_setT: '🎓 الامتياز تحت نواب الطوارئ', in_setSub: 'الامتياز بيدخل بس من جوه التطبيق عن طريق نائب الطوارئ بتاعه، اللي بيتحمل مسؤولية الكارنيه وبيراجع كل مريض بيسجله.',
+  in_cAdd: 'نواب الطوارئ يقدروا يضيفوا امتياز', in_cRev: 'تسجيلات الامتياز', in_cRevA: 'الكارت بيتطبع على طول — والنائب يراجع بعدها', in_cRevB: 'الكارت مايتطبعش غير بعد ما النائب يقبل',
+  in_cRem: 'فكّر النائب بعد (دقيقة)', in_cLate: 'اعتبره "ماتراجعش" بعد (دقيقة)', in_cMax: 'عدد الامتياز لكل نائب', in_cDays: 'حساب الامتياز شغال (يوم، ٠ = على طول)',
+  in_cOwner: 'المالك / الأدمن يقبلوا بعد النائب', in_cGate: 'كل دخول للامتياز محتاج نائب طوارئ في النوبتجية يأكد', in_cGrade: 'كل ١ مارس: النواب يطلعوا سنة (R1←R2 … R4←R5)',
+  in_tRes: 'نائب الطوارئ', in_tInt: 'امتياز', in_tRegs: 'اتسجل', in_tOk: 'اتراجع', in_tLate: 'متأخر / ماتراجعش', in_tAvg: 'متوسط دقايق', in_tRef: 'كارنيهات اترفضت',
+  in_block: '⛔ امنع', in_unblock: 'شيل المنع', in_blockQ: 'هيقرا: "انت خالفت شروط النظام" + السبب ده.', in_bCards: 'كارنيهات الامتياز اللي اترفعت ماكانتش صحيحة',
+  in_bRev: 'تسجيلات الامتياز ماكانتش بتتراجع', in_bOther: 'سبب تاني…', in_blocked: 'ممنوع', in_last: 'آخر {n} يوم', in_none2: 'مفيش نائب طوارئ عنده امتياز لسه.',
+  in_iT: 'كمّل حساب الامتياز بتاعك', in_iSub: 'نائب الطوارئ {s} عملهولك. انت شغال تحت إشراف: كل مريض بتسجله بيتراجع. حسابك شغال يوم بيوم — كل يوم بتدخل بـQR من نائب الطوارئ أو المدرس المساعد اللي مشرف عليك.',
+  in_iCard: 'كارنيه الامتياز (صورة)', in_iCardHint: 'الكارنيه اللي الكلية ادتهولك — واضح، كله.', in_iSent: 'اتبعت — {s} هيراجع الكارنيه ويقبلك. هيوصلك إيميل.',
+  ERR_INTERN_WHO: 'نواب الطوارئ بس (R1 وفوق) يضيفوا امتياز.', ERR_INTERN_OFF: 'إضافة الامتياز مقفولة.', ERR_INTERN_BLOCKED: 'مش هتقدر تضيف امتياز جديد — انت خالفت شروط النظام.',
+  ERR_INTERN_EXISTS: 'ليه حساب بالفعل.', ERR_INTERN_MAX: 'عندك أقصى عدد امتياز مسموح ({m}).', ERR_INTERN_BATCH: 'اكتب دفعة الامتياز.', ERR_INTERN_CARD: 'ضيف صورة كارنيه الامتياز.',
+  ERR_INTERN_RESP: 'علّم على "على مسؤوليتي" الأول.', ERR_INTERN_ENDED: 'حساب الامتياز بتاعك خلص — اطلب من نائب الطوارئ يمدّه.', ERR_INTERN_NOSUP: 'حساب نائب الطوارئ بتاعك متوقف — اطلب من نائب طوارئ تاني يضيفك.',
+  in_dayBtn: 'QR النهارده', in_dayT: '📲 QR النهارده لامتياز', in_daySub: 'يصوّره (أو يكتب الكود) وهو بيدخل ← يشتغل تحت إشرافك {h} ساعة. شغال ١٥ دقيقة، لامتياز واحد.',
+  in_dayAsk: 'يومك كامتياز خلص. اطلب QR النهارده من نائب طوارئ أو مدرس مساعد في النوبتجية — صوّره بالكاميرا، أو اكتب الـ٦ أرقام هنا:', in_dayPh: '٦ أرقام', in_dayGo: 'ادخل',
+  in_dayGot: 'كود الإشراف بتاع النهارده جاهز — ادخل.', in_nid: 'الرقم القومي (١٤ رقم)', in_nidOk: '{a} سنة · {s}', in_male: 'ذكر', in_female: 'أنثى', in_cardNid: 'الرقم القومي',
+  in_cHours: 'يوم الامتياز (ساعات)', in_stop: '⏹ خلّص يومه دلوقتي', in_stopQ: 'تخلّص يوم {n} دلوقتي؟ هيخرج من التطبيق على طول؛ المرة الجاية محتاج QR جديد.', in_stopped: 'يومه خلص.',
+  in_hT: '🎓 امتياز', in_hReg: 'سجّل مريض جديد', in_hSub: 'حسابك لتسجيل المرضى بس. كل اللي بتسجله بيراجعه {s}.', ERR_INTERN_ONLYREG: 'الامتياز يقدر يسجل مرضى جدد بس.', in_meUntilT: 'يومك بيخلص الساعة {t} — بكره صوّر QR جديد.',
+  ERR_INTERN_DAYCODE: 'الكود غلط أو خلص — اطلب QR جديد.', ERR_INTERN_ACC_ENDED: 'حساب الامتياز بتاعك خلص — اطلب من نائب الطوارئ يمدّه.',
+  gr_R1: 'R1 · سنة أولى نيابة', gr_R2: 'R2 · سنة تانية', gr_R3: 'R3 · سنة تالتة', gr_R4: 'R4 · سنة رابعة', gr_R5: 'R5 · سنة خامسة', gr_hint: 'R = سنة النيابة. بتطلع لوحدها كل ١ مارس.'
+});
+function in95NidTxt(n){ var p = parseNid_(String(n || '')); if (!p || govName_(p.gov)[0] === '?') return ''; return esc(t('in_nidOk', { a: p.years, s: t(p.sex === 'F' ? 'in_female' : 'in_male') })); }
+document.addEventListener('input', function(e){ if (e.target && e.target.id === 'jNid95') { var el = $('#jNidInfo'); if (el) el.innerHTML = in95NidTxt(e.target.value.replace(/\D/g, '')); } });
+function in95T(k, sub){ var v = t(k); return (v && typeof v === 'object') ? (v[sub] || '') : v; }
+function in95Day(ms){ try { return fmtDay(ms); } catch (e) { return new Date(ms).toLocaleDateString(); } }
+
+/* ---------- R1 = residency year 1 on the sign-up form ---------- */
+var _v95rjp = renderJoinPage;
+renderJoinPage = function(){
+  var r = S.jp;
+  if (r && r.ok && r.intern && r.stage === 'form') return in95Form();
+  var out = _v95rjp.apply(this, arguments);
+  try {
+    $$('#joinBody [data-jgrade]').forEach(function(b){ var g = b.getAttribute('data-jgrade'); if (/^R[1-5]$/.test(g)) b.textContent = t('gr_' + g); });
+    var ch = $('#joinBody [data-jgrade]'); if (ch && !$('#gr95')) { var h = document.createElement('div'); h.className = 'hint'; h.id = 'gr95'; h.textContent = t('gr_hint'); ch.parentNode.parentNode.insertBefore(h, ch.parentNode.nextSibling); }
+    if (r && r.ok && r.intern && r.stage === 'status' && r.status === 'Pending') { var a = $('#joinBody .alert'); if (a) a.insertAdjacentHTML('beforebegin', '<div class="alert ok"><span>✓</span><span>' + esc(t('in_iSent', { s: r.sup || '' })) + '</span></div>'); }
+  } catch (e) {}
+  return out;
+};
+
+/* ---------- the intern's page: only what he needs ---------- */
+function in95Form(){
+  var b = $('#joinBody'), r = S.jp, I = r.intern; if (!b) return;
+  if (!JF) JF = { name: '', nid: '', age: '', sex: '', phone: '', wa: '', waSame: true, email: '', spec: '', grade: 'Intern', sup: '', photo: '', proof: '', pin: '', pin2: '', mailCode: '' };
+  JF.name = I.name; JF.phone = I.phone; JF.grade = 'Intern';
+  var pick = '<input type="file" accept="image/*" id="jf-proof" class="hide"><div class="jpick" data-jpick="proof" style="border:1px dashed var(--line2);border-radius:14px;padding:10px;display:flex;gap:12px;align-items:center;cursor:pointer;background:var(--surface2)">' +
+    (JF.proof ? '<img src="' + JF.proof + '" style="width:96px;height:64px;object-fit:cover;border-radius:10px">' : '<span style="font-size:26px">🪪</span>') +
+    '<span><b style="font-size:14px">' + esc(t('jn_tap')) + '</b><br><small style="color:var(--mut)">' + esc(t('in_iCardHint')) + '</small></span></div>';
+  b.innerHTML = '<div class="card"><div class="sh"><span class="n">🎓</span><span>' + esc(t('in_iT')) + '</span></div>' +
+    '<div class="hint">' + esc(t('in_iSub', { s: I.sup + (I.supGrade ? ' (' + I.supGrade + ')' : '') })) + '</div>' +
+    '<div class="ndc" style="display:block;margin-top:10px"><b dir="auto" style="font-size:16px">' + esc(I.name) + '</b><div class="hint" style="margin:2px 0 0">' + esc(t('in_batch')) + ': ' + esc(I.batch) + ' · <span dir="ltr">' + esc(I.phone) + '</span></div></div>' +
+    '<label class="l req">' + esc(t('in_iCard')) + '</label>' + pick +
+    '<label class="l req">' + esc(t('in_nid')) + '</label><input id="jNid95" inputmode="numeric" maxlength="14" dir="ltr" class="mono" value="' + esc(JF.nid || '') + '"><div class="hint" id="jNidInfo">' + in95NidTxt(JF.nid) + '</div>' +
+    '<label class="l req">' + esc(t('jn_gmail')) + '</label><input id="jEmail" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com" value="' + esc(JF.email) + '"><div class="hint">' + esc(t('jn_gmailHint')) + '</div>' +
+    '<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn ghost sm" type="button" data-act="jMailCode" style="white-space:nowrap">✉️ ' + esc(t('mc_send')) + '</button>' +
+    '<input id="jMailCode" inputmode="numeric" maxlength="6" dir="ltr" placeholder="' + esc(t('mc_ph')) + '" value="' + esc(JF.mailCode || '') + '" style="letter-spacing:.2em;font-weight:700"></div><div class="hint" id="jMailHint">' + esc(JF.mailHint || t('mc_why')) + '</div>' +
+    '<label class="l req">' + esc(t('jn_pinRes')) + '</label><input id="jPin" type="password" autocomplete="new-password" value="' + esc(JF.pin) + '"><div class="hint" id="pHint">' + esc(t('ad_pinHint')) + '</div>' +
+    '<label class="l req">' + esc(t('ad_newPin2')) + '</label><input id="jPin2" type="password" autocomplete="new-password" value="' + esc(JF.pin2) + '">' +
+    '<div class="alert red hide" id="jErr"></div><div style="height:14px"></div><button class="btn" data-jsend="1" id="jSendBtn">' + esc(t('jn_send')) + '</button></div>';
+}
+var _v95rjf = readJoinForm;
+readJoinForm = function(){
+  if (!(S.jp && S.jp.intern && S.jp.stage === 'form')) return _v95rjf.apply(this, arguments);
+  if (!JF) return;
+  if ($('#jNid95')) JF.nid = $('#jNid95').value.replace(/\D/g, ''); if ($('#jEmail')) JF.email = $('#jEmail').value;
+  if ($('#jPin')) { JF.pin = $('#jPin').value; JF.pin2 = $('#jPin2').value; }
+  if ($('#jMailCode')) JF.mailCode = $('#jMailCode').value.replace(/\D/g, '');
+};
+var _v95sj = sendJoin;
+sendJoin = function(){
+  if (!(S.jp && S.jp.intern && S.jp.stage === 'form')) return _v95sj.apply(this, arguments);
+  readJoinForm();
+  var pn = parseNid_(JF.nid || ''), tOwn = S.jp.test && S.auth && S.auth.role === 'Owner';
+  if (!pn || govName_(pn.gov)[0] === '?') return joinErr('ERR_JOIN_NID');
+  if (!(pn.years >= 20 && pn.years <= 45)) return joinErr('ERR_JOIN_AGE');
+  if (!JF.proof && !tOwn) return joinErr('ERR_INTERN_CARD');
+  if (!/^[a-z0-9._%+-]+\x40(gmail|googlemail)\.com$/.test(JF.email.trim().toLowerCase())) return joinErr('ERR_JOIN_EMAIL');
+  if (!/^\d{6}$/.test(JF.mailCode || '')) return joinErr('ERR_CODE_MISSING');
+  if (JF.pin.length < 6) return joinErr('ERR_PIN_LEN'); if (JF.pin !== JF.pin2) return joinErr('ERR_PIN_MATCH');
+  var btn = $('#jSendBtn'); btn.disabled = true; btn.textContent = t('jn_sending');
+  api('apiJoinSubmit', S.id || BOOT.pid, { name: S.jp.intern.name, nid: JF.nid, email: JF.email.trim().toLowerCase(), pin: JF.pin, mailCode: JF.mailCode, proof: JF.proof }).then(function(res){
+    if (!res.ok) { btn.disabled = false; btn.textContent = t('jn_send'); return joinErr(res.code); }
+    JF = null; S.jp = res; renderJoinPage(); window.scrollTo(0, 0);
+  }).catch(function(){ btn.disabled = false; btn.textContent = t('jn_send'); });
+};
+
+/* ---------- the ER resident: 🎓 + the 🩺 card (his intern's card · his interns' registrations) ---------- */
+var _v95sc = renderSupCard;
+renderSupCard = function(){
+  var el = $('#supCard'), d = S.home; if (!el) return;
+  var I = d && d.int94, l = (d && d.supReq) || [];
+  var mine = l.filter(function(x){ return x.intern || x.kind === 'reg'; }), rest = l.filter(function(x){ return !(x.intern || x.kind === 'reg'); });
+  var keep = d ? d.supReq : null;
+  if (d) d.supReq = rest; _v95sc.apply(this, arguments); if (d) d.supReq = keep;
+  var head = I && I.sup ? '<div style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap"><button class="btn ghost sm" data-in95="mine" style="flex:1">🎓 ' + esc(t('in_my')) + '</button><button class="btn ghost sm" data-in95="day" style="flex:1">📲 ' + esc(t('in_dayBtn')) + '</button><button class="btn sm" data-in95="add" style="flex:1">＋ ' + esc(t('in_add')) + '</button></div>' : '';
+  if (I && I.intern) head = '<div class="alert" style="margin-bottom:10px"><span>🎓</span><span>' + esc(t('in_meBanner', { s: I.sup })) + (I.review === 'before' ? ' ' + esc(t('in_meBefore')) : '') + (I.until ? ' ' + esc(t('in_meUntilT', { t: hm(new Date(I.until)) })) : '') + '</span></div>';
+  if (!head && !mine.length) return;
+  var rows = mine.map(function(x){
+    if (x.kind === 'join') return '<div style="padding:10px 0 4px;border-top:1px solid var(--line)"><b dir="auto" style="font-size:15px">' + esc(x.name) + '</b>' +
+      '<div class="hint" style="margin:2px 0 8px">' + esc(t('in_kJoin')) + ' · ' + esc(t('in_cardBatch')) + ' ' + esc(x.batch || '') + ' · ' + esc(hm(new Date(x.at))) + '</div>' +
+      '<div style="display:flex;gap:8px"><button class="btn sm" data-in95card="' + esc(x.id) + '" style="flex:1;min-height:42px">🪪 ' + esc(t('in_reviewCard')) + '</button>' + (x.phone ? '<a class="btn ghost sm" href="tel:' + esc(x.phone) + '" style="min-height:42px">📞</a>' : '') + '</div></div>';
+    return '<div style="padding:10px 0 4px;border-top:1px solid var(--line)"><b dir="auto" style="font-size:15px">' + esc(x.name) + '</b>' +
+      '<div class="hint" style="margin:2px 0 8px">' + esc(x.forOther ? t('in_kRegO', { r: x.forOther }) : t('in_kReg', { b: x.by })) + ' · ' + esc(hm(new Date(x.at))) + (x.sys ? ' · ' + esc(x.sys) : '') + '</div>' +
+      '<div style="display:flex;gap:8px"><button class="btn ghost sm" data-in95open="' + esc(x.id) + '" style="min-height:42px">' + esc(t('in_open')) + '</button>' +
+      '<button class="btn sm" data-in95ok="' + esc(x.id) + '" data-print="' + (x.mode === 'before' ? 1 : 0) + '" style="flex:1;min-height:42px">✓ ' + esc(t(x.mode === 'before' ? 'in_okPrint' : 'in_ok')) + '</button></div></div>';
+  }).join('');
+  var box = '<div class="card" id="in95Card" style="border-color:var(--acc)"><div class="sh"><span class="n">🩺</span><span>' + esc(t('sp_cardT')) + '</span>' + (mine.length ? '<span class="pill">' + mine.length + '</span>' : '') + '</span></div>' + head + rows + '</div>';
+  el.insertAdjacentHTML('afterbegin', box);
+};
+function in95Add(){
+  modal('<h3>' + esc(t('in_addT')) + '</h3><div class="hint">' + esc(t('in_addSub')) + '</div>' +
+    '<label class="l req">' + esc(t('in_name')) + '</label><input id="in95n" dir="rtl" autocomplete="off">' +
+    '<label class="l req">' + esc(t('in_batch')) + '</label><input id="in95b" placeholder="' + esc(t('in_batchPh')) + '">' +
+    '<label class="l req">' + esc(t('in_phone')) + '</label><input id="in95p" type="tel" inputmode="tel" class="mono" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx">' +
+    '<div class="alert red hide" id="in95e"></div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="modalClose">' + esc(t('cancel')) + '</button><button class="btn" data-in95="make">' + esc(t('in_make')) + '</button></div>');
+}
+function in95Err(r){
+  var e = $('#in95e'); if (!e) return toast(t(r.code), 'err');
+  var msg;
+  if (r.code === 'ERR_INTERN_EXISTS' && r.dup) msg = '<b>' + esc(t('in_exists')) + '</b> — ' + esc(in95T('in_existsW', r.dup.where)) + '<br>' + esc(t('in_existsSub', { n: r.dup.name, b: r.dup.by, d: r.dup.since ? in95Day(r.dup.since) : '' }));
+  else if (r.code === 'ERR_INTERN_BLOCKED') msg = '<b>' + esc(t('in_blockT')) + '</b><br>' + esc(t('in_blockSub')) + (r.reason ? '<br>' + esc(t('in_reason')) + ': ' + esc(r.reason) : '');
+  else msg = esc(t(r.code, { m: r.max }) || r.code);
+  e.innerHTML = msg; e.classList.remove('hide');
+}
+function in95Qr(url, name){
+  var who = (S.auth && S.auth.name) || '';
+  var msg = t('in_waMsg', { s: who, u: url });
+  modal('<h3>' + esc(t('in_linkT')) + '</h3>' + (name ? '<div dir="auto" style="font-weight:700;margin-bottom:6px">' + esc(name) + '</div>' : '') +
+    '<div style="background:#fff;padding:10px;border-radius:12px;max-width:260px;margin:0 auto">' + qrSVG(url) + '</div>' +
+    '<div class="hint" style="margin-top:8px">' + esc(t('in_linkSub')) + '</div><div class="mono" dir="ltr" style="font-size:12px;word-break:break-all;margin:6px 0">' + esc(url) + '</div>' +
+    '<div class="btns"><button class="btn ghost" data-copy="' + esc(url) + '">⧉ ' + esc(t('ad_copy')) + '</button><a class="btn ghost" target="_blank" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">' + esc(t('in_wa')) + '</a></div>' +
+    '<div style="height:10px"></div><button class="btn" data-act="modalClose">' + esc(t('ad_ok')) + '</button>');
+}
+function in95DayQr(){
+  modal('<h3>' + esc(t('in_dayT')) + '</h3><div id="in95d" class="hint">' + esc(t('loading')) + '</div>');
+  api('apiInternDayQr', A()).then(function(r){
+    var el = $('#in95d'); if (!el) return;
+    if (!r || !r.ok) { el.innerHTML = r && r.code === 'ERR_INTERN_BLOCKED' ? '<b>' + esc(t('in_blockT')) + '</b><br>' + esc(t('in_blockSub')) + (r.reason ? '<br>' + esc(t('in_reason')) + ': ' + esc(r.reason) : '') : esc(t((r && r.code) || 'ERR_NET', { m: r && r.max })); return; }
+    el.className = '';
+    el.innerHTML = '<div style="background:#fff;padding:10px;border-radius:12px;max-width:260px;margin:0 auto">' + qrSVG(r.url) + '</div>' +
+      '<div class="mono" dir="ltr" style="text-align:center;font-size:34px;font-weight:800;letter-spacing:.25em;margin:10px 0">' + esc(r.code) + '</div>' +
+      '<div class="hint">' + esc(t('in_daySub', { h: r.hours })) + '</div><div style="height:10px"></div><button class="btn" data-act="modalClose">' + esc(t('ad_ok')) + '</button>';
+  }).catch(function(){});
+}
+function in95Mine(){
+  modal('<h3>🎓 ' + esc(t('in_my')) + '</h3><div id="in95m" class="hint">' + esc(t('loading')) + '</div>');
+  api('apiInternMine', A()).then(function(r){
+    var el = $('#in95m'); if (!el) return;
+    if (!r || !r.ok) { el.textContent = t((r && r.code) || 'ERR_NET'); return; }
+    var block = r.can === 'ERR_INTERN_BLOCKED' ? '<div class="alert red"><span>⛔</span><span><b>' + esc(t('in_blockT')) + '</b><br>' + esc(t('in_blockSub')) + (r.reason ? ' ' + esc(t('in_reason')) + ': ' + esc(r.reason) : '') + '</span></div>' : '';
+    var act = r.list.filter(function(x){ return /^(on|link|review|admin)$/.test(x.st); }).length;
+    el.className = '';
+    el.innerHTML = block + '<div class="hint">' + esc(t('in_left', { n: act, m: r.max })) + '</div>' + (r.list.length ? r.list.map(function(x){
+      return '<div style="padding:10px 0;border-top:1px solid var(--line)"><b dir="auto">' + esc(x.name) + '</b><div class="hint" style="margin:2px 0 6px">' + esc(in95T('in_st', x.st)) + (x.batch ? ' · ' + esc(x.batch) : '') + (x.st === 'today' && x.until ? ' · ' + esc(t('in_until', { d: hm(new Date(x.until)) })) : '') + (x.end ? ' · ⌛ ' + esc(in95Day(x.end)) : '') + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        (x.st === 'link' ? '<button class="btn ghost sm" data-in95qr="' + esc(x.url) + '" data-n="' + esc(x.name) + '">' + esc(t('in_showQr')) + '</button><button class="btn ghost sm" data-in95cancel="' + esc(x.id) + '">' + esc(t('in_cancelLink')) + '</button>' : '') +
+        (x.st === 'today' ? '<button class="btn ghost sm" data-in95stop="' + esc(x.code) + '" data-n="' + esc(x.name) + '">' + esc(t('in_stop')) + '</button>' : '') +
+        (x.mine && /^(on|ended|today)$/.test(x.st) ? '<button class="btn ghost sm" data-in95more="' + esc(x.code) + '">' + esc(t('in_more')) + '</button>' : '') +
+        (x.phone ? '<a class="btn ghost sm" href="tel:' + esc(x.phone) + '">📞</a>' : '') + '</div></div>';
+    }).join('') : '<div class="empty">' + esc(t('in_none')) + '</div>') +
+    '<div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="modalClose">' + esc(t('ad_ok')) + '</button>' + (r.can ? '' : '<button class="btn" data-in95="add">＋ ' + esc(t('in_add')) + '</button>') + '</div>';
+  }).catch(function(){});
+}
+function in95Card(id){
+  modal('<h3>' + esc(t('in_cardT')) + '</h3><div id="in95c" class="hint">' + esc(t('loading')) + '</div>');
+  api('apiInternCard', A(), id).then(function(r){
+    var el = $('#in95c'); if (!el) return;
+    if (!r || !r.ok) { el.textContent = t((r && r.code) || 'ERR_NET'); return; }
+    el.className = '';
+    el.innerHTML = '<b dir="auto" style="font-size:16px">' + esc(r.name) + '</b><div class="hint" style="margin:4px 0 8px">' + esc(t('in_cardBatch')) + ': ' + esc(r.batch) + ' · ' + esc(t('in_cardAge')) + ': ' + esc(r.age) + '<br>' + esc(t('in_cardMail')) + ': <span dir="ltr">' + esc(r.email) + '</span> · <span dir="ltr">' + esc(r.phone) + '</span>' + (r.nid ? '<br>' + esc(t('in_cardNid')) + ': <span dir="ltr" class="mono">' + esc(r.nid) + '</span>' : '') + '</div>' +
+      (r.src ? '<img src="' + r.src + '" style="width:100%;border-radius:12px;border:1px solid var(--line)">' : '<div class="alert">' + esc(t('in_cardNo')) + '</div>') +
+      '<label class="chip" style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;white-space:normal;text-align:start;padding:10px"><input type="checkbox" id="in95resp" style="margin-top:3px"><span>' + esc(t('in_resp')) + '</span></label>' +
+      '<div class="btns" style="margin-top:12px"><button class="btn ghost" data-in95no="' + esc(id) + '">✕ ' + esc(t('in_refuse')) + '</button><button class="btn" data-in95yes="' + esc(id) + '">✓ ' + esc(t('in_accept')) + '</button></div>';
+  }).catch(function(){});
+}
+function in95Drop(kind, id){ if (S.home && S.home.supReq) S.home.supReq = S.home.supReq.filter(function(x){ return !(x.kind === kind && x.id === id); }); if (S.home && S.home.int94 && kind === 'reg') S.home.int94.wait = Math.max(0, (S.home.int94.wait || 1) - 1); try { renderSupCard(); } catch (e) {} }
+function in95Review(id, andPrint, btn){
+  if (btn) btn.disabled = true;
+  return api('apiInternReview', A(), id, true).then(function(r){
+    if (btn) btn.disabled = false;
+    if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err');
+    toast('✓ ' + t('in_done'), 'ok'); in95Drop('reg', id);
+    if (andPrint) api('apiPatient', A(), id).then(function(p){ var P = p && (p.patient || p); if (P && P.InternalID) { P.RevState = 'ok'; try { printTicket(P); } catch (e) {} } }).catch(function(){});
+    return r;
+  }).catch(function(){ if (btn) btn.disabled = false; });
+}
+document.addEventListener('click', function(e){
+  var c = e.target.closest && e.target.closest('[data-in95stop],[data-in95],[data-in95card],[data-in95yes],[data-in95no],[data-in95ok],[data-in95open],[data-in95qr],[data-in95cancel],[data-in95more]');
+  if (!c) return; e.preventDefault();
+  var a = c.getAttribute('data-in95');
+  if (a === 'add') return in95Add();
+  if (a === 'mine') return in95Mine();
+  if (a === 'day') return in95DayQr();
+  if (a === 'make') {
+    var n = ($('#in95n').value || '').replace(/\s+/g, ' ').trim(), b = ($('#in95b').value || '').trim(), p = ($('#in95p').value || '').replace(/\D/g, '');
+    if (n.split(' ').length < 4) return in95Err({ code: 'ERR_JOIN_NAME_AR' });
+    if (!b) return in95Err({ code: 'ERR_INTERN_BATCH' });
+    if (!/^01[0125]\d{8}$/.test(p)) return in95Err({ code: 'ERR_JOIN_PHONE' });
+    c.disabled = true;
+    api('apiInternInvite', A(), { name: n, batch: b, phone: p }).then(function(r){ c.disabled = false; if (!r || !r.ok) return in95Err(r || { code: 'ERR_NET' }); in95Qr(r.url, r.name); }).catch(function(){ c.disabled = false; });
+    return;
+  }
+  var v;
+  if ((v = c.getAttribute('data-in95stop'))) { var code = v; return confirmBox(t('in_stopQ', { n: c.getAttribute('data-n') || '' }), function(){ api('apiInternStop', A(), code).then(function(r){ if (r && r.ok) { toast(t('in_stopped'), 'ok'); in95Mine(); } else toast(t((r && r.code) || 'ERR_NET'), 'err'); }).catch(function(){}); }); }
+  if ((v = c.getAttribute('data-in95card'))) return in95Card(v);
+  if ((v = c.getAttribute('data-in95qr'))) return in95Qr(v, c.getAttribute('data-n') || '');
+  if ((v = c.getAttribute('data-in95cancel'))) { api('apiInternLinkCancel', A(), v).then(function(){ in95Mine(); }).catch(function(){}); return; }
+  if ((v = c.getAttribute('data-in95more'))) { api('apiInternUntil', A(), v, 30).then(function(r){ if (r && r.ok) { toast('✓', 'ok'); in95Mine(); } else toast(t((r && r.code) || 'ERR_NET'), 'err'); }).catch(function(){}); return; }
+  if ((v = c.getAttribute('data-in95yes'))) {
+    if (!$('#in95resp') || !$('#in95resp').checked) return toast(t('in_respNeed'), 'warn');
+    c.disabled = true;
+    api('apiSupDecide', A(), 'join', v, true, true).then(function(r){ c.disabled = false; if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); closeModal(); toast('✓ ' + t('sp_doneYes'), 'ok'); in95Drop('join', v); }).catch(function(){ c.disabled = false; });
+    return;
+  }
+  if ((v = c.getAttribute('data-in95no'))) {
+    var why = prompt(t('in_refuseQ')); if (why == null) return;
+    api('apiSupDecide', A(), 'join', v, false, false, why).then(function(r){ if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); closeModal(); toast(t('sp_doneNo'), 'ok'); in95Drop('join', v); }).catch(function(){});
+    return;
+  }
+  if ((v = c.getAttribute('data-in95ok'))) return in95Review(v, c.getAttribute('data-print') === '1', c);
+  if ((v = c.getAttribute('data-in95open'))) { try { loadPatient(v); } catch (x) { go('patient', v); } return; }
+}, true);
+
+/* ---------- "review before printing": the card waits for the resident ---------- */
+var _v95pt = printTicket;
+printTicket = function(p){
+  try {
+    if (p && String(p.RevState) === 'wait' && String(p.RevNote) === 'before') {
+      var I = S.home && S.home.int94;
+      if (I && I.sup && !(S.auth && S.auth.role === 'ER Resident' && I.intern)) {   // his resident (or an ER resident on duty): review now → print
+        var self = this, args = arguments;
+        return confirmBox(t('in_reviewNow'), function(){ in95Review(p.InternalID, false).then(function(r){ if (r && r.ok) { p.RevState = 'ok'; _v95pt.apply(self, args); } }); });
+      }
+      var s = (S.home && S.home.int94 && S.home.int94.sup) || (S.last && S.last._rev && S.last._rev.by) || '';
+      return toast(t('in_waitPrint', { s: s }), 'warn');
+    }
+  } catch (e) {}
+  return _v95pt.apply(this, arguments);
+};
+/* the Done page after an intern registers: "waiting for Dr X's review" */
+var _v95rd = renderDone;
+renderDone = function(){
+  var r = _v95rd.apply(this, arguments);
+  try { var L = S.last; if (L && String(L.RevState) === 'wait') { var s = (S.home && S.home.int94 && S.home.int94.sup) || '';
+    var el = $('#doneTg'); if (el && !$('#in95done')) el.insertAdjacentHTML('afterend', '<div class="alert" id="in95done" style="margin-top:8px"><span>🩺</span><span>' + esc(t('in_doneRev', { s: s })) + (String(L.RevNote) === 'before' ? ' — ' + esc(t('in_meBefore')) : '') + '</span></div>'); } } catch (e) {}
+  return r;
+};
+
+/* ---------- owner: Admin → Settings → 🎓 Interns ---------- */
+var IN95 = { r: null, days: 30 };
+function in95SetHtml(){
+  var r = IN95.r;
+  if (!r) return '<div class="sh"><span class="n">🎓</span><span>' + esc(t('in_setT')) + '</span></div><div class="hint">' + esc(t('loading')) + '</div>';
+  var c = r.cfg, onoff = function(k, lbl){ return '<label class="chip' + (c[k] === 'on' ? ' on' : '') + '" style="display:flex;justify-content:space-between;gap:8px;white-space:normal;text-align:start;margin-top:6px" data-in95cfg="' + k + '" data-v="' + (c[k] === 'on' ? 'off' : 'on') + '"><span>' + esc(t(lbl)) + '</span><b>' + (c[k] === 'on' ? '✓' : '—') + '</b></label>'; };
+  var num = function(k, lbl){ return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><span class="hint" style="margin:0">' + esc(t(lbl)) + '</span><input type="number" min="0" max="999" value="' + esc(c[k]) + '" data-in95num="' + k + '" style="width:80px"></div>'; };
+  return '<div class="sh"><span class="n">🎓</span><span>' + esc(t('in_setT')) + '</span></div><div class="hint">' + esc(t('in_setSub')) + '</div>' +
+    onoff('InternAdd', 'in_cAdd') +
+    '<div class="hint" style="margin:10px 0 4px">' + esc(t('in_cRev')) + '</div><div class="seg"><button class="' + (c.InternReview === 'after' ? 'on' : '') + '" data-in95cfg="InternReview" data-v="after">' + esc(t('in_cRevA')) + '</button><button class="' + (c.InternReview === 'before' ? 'on' : '') + '" data-in95cfg="InternReview" data-v="before">' + esc(t('in_cRevB')) + '</button></div>' +
+    num('InternRemindMin', 'in_cRem') + num('InternLateMin', 'in_cLate') + num('InternMax', 'in_cMax') + num('InternHours', 'in_cHours') + num('InternDays', 'in_cDays') +
+    onoff('InternOwnerOk', 'in_cOwner') + onoff('GradeUpMarch', 'in_cGrade') +
+    '<div class="hint" style="margin-top:14px">' + esc(t('in_last', { n: r.days })) + '</div>' +
+    (r.rows.length ? '<div style="overflow-x:auto"><table class="fu93t"><tr><th>' + esc(t('in_tRes')) + '</th><th>' + esc(t('in_tInt')) + '</th><th>' + esc(t('in_tRegs')) + '</th><th>' + esc(t('in_tOk')) + '</th><th>' + esc(t('in_tLate')) + '</th><th>' + esc(t('in_tAvg')) + '</th><th>' + esc(t('in_tRef')) + '</th><th></th></tr>' +
+      r.rows.map(function(x){ return '<tr><td><b dir="auto">' + esc(x.name) + '</b><div class="hint" style="margin:0">' + esc(x.grade) + (x.block ? ' · ⛔ ' + esc(t('in_blocked')) : '') + '</div></td><td>' + x.on + (x.wait ? ' +' + x.wait : '') + '</td><td>' + x.regs + '</td><td>' + x.ok + '</td>' +
+        '<td class="' + (x.late ? 'bad' : '') + '">' + x.late + '</td><td>' + (x.avgMin == null ? '—' : x.avgMin) + '</td><td class="' + (x.refused ? 'bad' : '') + '">' + x.refused + '</td>' +
+        '<td>' + (x.block ? '<button class="btn sm ghost" data-in95unblock="' + esc(x.code) + '">' + esc(t('in_unblock')) + '</button>' : '<button class="btn sm ghost" data-in95block="' + esc(x.code) + '" data-n="' + esc(x.name) + '">' + esc(t('in_block')) + '</button>') + '</td></tr>'; }).join('') + '</table></div>'
+      : '<div class="empty">' + esc(t('in_none2')) + '</div>');
+}
+function in95SetLoad(){ api('apiInternAdmin', A(), IN95.days).then(function(r){ if (!r || !r.ok) return; IN95.r = r; var el = $('#in95Set'); if (el) el.innerHTML = in95SetHtml(); }).catch(function(){}); }
+var _v95ra = renderAdmin;
+renderAdmin = function(){
+  var r = _v95ra.apply(this, arguments);
+  try { var host = $('#admBody'); if (host && S.adm && S.adm.me && S.adm.me.role === 'Owner') {
+    var el = $('#in95Set'); if (!el) { el = document.createElement('div'); el.className = 'card'; el.id = 'in95Set'; host.appendChild(el); }
+    el.innerHTML = in95SetHtml(); el.classList.toggle('hide', S.admTab !== 'set'); if (S.admTab === 'set') in95SetLoad(); } } catch (e) {}
+  return r;
+};
+try { ADM_G.filter(function(g){ return g[0] === 'flow'; })[0][2].push('in95Set'); } catch (e) {}
+function in95Cfg(k, v){ api('apiInternCfgSet', A(), k, String(v)).then(function(r){ if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); if (IN95.r) IN95.r.cfg = r.cfg; var el = $('#in95Set'); if (el) el.innerHTML = in95SetHtml(); toast('✓', 'ok'); }).catch(function(){}); }
+document.addEventListener('click', function(e){
+  var c = e.target.closest && e.target.closest('#in95Set [data-in95cfg],#in95Set [data-in95block],#in95Set [data-in95unblock]'); if (!c) return;
+  e.preventDefault(); e.stopPropagation();
+  var v;
+  if ((v = c.getAttribute('data-in95cfg'))) return in95Cfg(v, c.getAttribute('data-v'));
+  if ((v = c.getAttribute('data-in95unblock'))) { api('apiInternBlock', A(), v, '').then(function(){ in95SetLoad(); }).catch(function(){}); return; }
+  if ((v = c.getAttribute('data-in95block'))) {
+    var code = v;
+    modal('<h3>' + esc(t('in_block')) + ' — <span dir="auto">' + esc(c.getAttribute('data-n') || '') + '</span></h3><div class="hint">' + esc(t('in_blockQ')) + '</div>' +
+      '<div class="chips" style="margin-top:8px"><button class="chip" data-in95why="' + esc(t('in_bCards')) + '">' + esc(t('in_bCards')) + '</button><button class="chip" data-in95why="' + esc(t('in_bRev')) + '">' + esc(t('in_bRev')) + '</button></div>' +
+      '<label class="l">' + esc(t('in_bOther')) + '</label><input id="in95why" maxlength="200">' +
+      '<div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="modalClose">' + esc(t('cancel')) + '</button><button class="btn" data-in95doblock="' + esc(code) + '">' + esc(t('in_block')) + '</button></div>');
+  }
+}, true);
+document.addEventListener('click', function(e){
+  var c = e.target.closest && e.target.closest('[data-in95why],[data-in95doblock]'); if (!c) return; e.preventDefault();
+  if (c.hasAttribute('data-in95why')) { $('#in95why').value = c.getAttribute('data-in95why'); return; }
+  var why = ($('#in95why').value || '').trim(); if (!why) return toast(t('in_blockQ'), 'warn');
+  api('apiInternBlock', A(), c.getAttribute('data-in95doblock'), why).then(function(r){ if (!r || !r.ok) return toast(t((r && r.code) || 'ERR_NET'), 'err'); closeModal(); toast('✓', 'ok'); in95SetLoad(); }).catch(function(){});
+}, true);
+document.addEventListener('change', function(e){
+  var el = e.target; if (!el || !el.getAttribute || !el.getAttribute('data-in95num')) return;
+  var v = String(parseInt(el.value, 10) || 0); in95Cfg(el.getAttribute('data-in95num'), v);
+});
+
+/* ---------- 🕐 the intern's day: the QR link (?page=iday&p=123456) is kept; sign-in sends it; no code → asked for it ---------- */
+var ID95 = { k: 'ter.iday' };
+function id95Get(){ try { var j = JSON.parse(localStorage.getItem(ID95.k) || 'null'); if (j && Date.now() - j.at < 900000) return j.c; } catch (e) {} return ''; }
+function id95Put(c){ try { if (c) localStorage.setItem(ID95.k, JSON.stringify({ c: String(c), at: Date.now() })); else localStorage.removeItem(ID95.k); } catch (e) {} }
+try { if (typeof BOOT === 'object' && BOOT && BOOT.page === 'iday') { id95Put(String(BOOT.pid || '').replace(/\D/g, '')); BOOT.page = 'home'; setTimeout(function(){ try { toast(t('in_dayGot'), 'ok'); } catch (e) {} }, 1500); } } catch (e) {}
+function id95Wrap(orig){
+  return function(fn, d){
+    if (fn !== 'apiSignIn' || !d || typeof d !== 'object') return orig.apply(this, arguments);
+    var self = this, rest = Array.prototype.slice.call(arguments, 2);
+    var c = id95Get(); if (c && !d.iday) d.iday = c;
+    return orig.apply(self, [fn, d].concat(rest)).then(function(r){
+      if (r && r.ok && d.iday) id95Put('');
+      if (!r || r.ok || !/^ERR_INTERN_(ENDED|DAYCODE)$/.test(r.code)) return r;
+      return new Promise(function(res){
+        modal('<h3>🎓</h3><div class="hint">' + esc(t('in_dayAsk')) + '</div>' + (r.code === 'ERR_INTERN_DAYCODE' ? '<div class="alert red">' + esc(t('ERR_INTERN_DAYCODE')) + '</div>' : '') +
+          '<input id="id95c" inputmode="numeric" maxlength="6" dir="ltr" class="mono" placeholder="' + esc(t('in_dayPh')) + '" style="font-size:26px;letter-spacing:.3em;text-align:center;font-weight:800;margin-top:8px">' +
+          '<div class="btns" style="margin-top:12px"><button class="btn ghost" id="id95x">' + esc(t('cancel')) + '</button><button class="btn" id="id95go">' + esc(t('in_dayGo')) + '</button></div>');
+        var done = false, fin = function(v){ if (done) return; done = true; res(v); };
+        $('#id95x').onclick = function(){ closeModal(); fin(r); };
+        $('#id95go').onclick = function(){
+          var v = ($('#id95c').value || '').replace(/\D/g, ''); if (v.length !== 6) return;
+          closeModal(); d.iday = v; id95Put(v);
+          api('apiSignIn', d).then(fin, function(){ fin(r); });
+        };
+        setTimeout(function(){ try { $('#id95c').focus(); } catch (e) {} }, 100);
+      });
+    });
+  };
+}
+try { api = id95Wrap(api); } catch (e) {}
+
+/* ---------- 🎓 the intern's app: ONLY "register a new patient" ---------- */
+(function(){ var st = document.createElement('style'); st.textContent =
+  'body.in95only #tabbar,body.in95only [data-act="goMe"],body.in95only #v-home>*:not(#in95home){display:none!important}' +
+  '#in95home .big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:76px;font-size:19px;font-weight:800;border-radius:18px;margin:14px 0}';
+  document.head.appendChild(st); })();
+function in95Only(){ return !!(S.auth && S.home && S.home.internOnly); }
+function in95HomeDraw(){
+  var v = $('#v-home'); if (!v) return;
+  var h = $('#in95home'); if (!h) { h = document.createElement('div'); h.id = 'in95home'; v.insertBefore(h, v.firstChild); }
+  var I = S.home.int94 || {};
+  h.innerHTML = '<div class="card"><div class="sh"><span class="n">🎓</span><span>' + esc(t('in_hT')) + ' · ' + esc((S.auth && S.auth.name) || '') + '</span></div>' +
+    '<div class="hint">' + esc(t('in_hSub', { s: I.sup || '' })) + '</div>' +
+    (I.until ? '<div class="alert" style="margin-top:8px"><span>🕐</span><span>' + esc(t('in_meUntilT', { t: hm(new Date(I.until)) })) + (I.review === 'before' ? ' ' + esc(t('in_meBefore')) : '') + '</span></div>' : '') +
+    '<button class="btn big" data-in95reg="1">＋ ' + esc(t('in_hReg')) + '</button>' +
+    '<button class="btn ghost" data-act="signout" data-force="1" style="width:100%">⎋ ' + esc(t('signout')) + '</button></div>';
+}
+var _v95rh = renderHome;
+renderHome = function(){
+  var only = in95Only();
+  document.body.classList.toggle('in95only', only);
+  if (!only) { var h = $('#in95home'); if (h) h.remove(); return _v95rh.apply(this, arguments); }
+  in95HomeDraw();
+};
+var _v95go = go;
+go = function(view){
+  if (in95Only() && !/^(home|register|done|login|join)$/.test(String(view || ''))) view = 'home', arguments[0] = 'home';
+  return _v95go.apply(this, arguments);
+};
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-in95reg]'); if (b) { e.preventDefault(); go('register'); } }, true);
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-act="signout"]')) { document.body.classList.remove('in95only'); } }, true);
+
+/* =====================================================================
+   v9.4b — 21 Dec 2026 (the owner's list)
+   ✉️ the Gmail code is sent BY ITSELF as soon as a real Gmail is typed (join form · first sign-in) — the button resends
+   📞 on a computer, a call button shows the number (a computer cannot dial)
+   🔎 the Ahwal desk: a search box on Home and in Patients — any patient in the hospital: where he is + his specialties
+      (Patients: everybody gets the box)
+   🔑 the one-time sign-up code works a limited time (v9.6: the owner chooses, 1 h default) ("ended" → ask a new code)
+   🔐 on a computer, doctors need the weekly ER code (nurses never)
+   ===================================================================== */
+Object.assign(I18N.en, {
+  sr_ph: 'Search any patient — name, ER number, phone, national ID', sr_er: 'In the ER now', sr_left: 'Left the ER', sr_room: 'Room {r}', sr_ward: 'Upstairs (inpatients)',
+  sr_goFloor: 'going to {f}', sr_admit: '🛏 Admitted', sr_none: 'No patient found.', sr_specs: 'Specialties',
+  tel_t: '📞 Call this number', tel_sub: 'A computer cannot call — dial it from a phone.', tel_copy: 'Copy', tel_copied: 'Copied',
+  ERR_OTP_OLD: 'This code has ended (each code works once, for a limited time). Ask for a new code — it works at once.',
+  ERR_WEEK_DESK: 'On a computer, doctors sign in with the weekly ER code (ask the Ahwal desk). Nurses do not need it.'
+});
+Object.assign(I18N.ar, {
+  sr_ph: 'دوّر على أي مريض — الاسم، رقم الطوارئ، التليفون، الرقم القومي', sr_er: 'في الطوارئ دلوقتي', sr_left: 'خرج من الطوارئ', sr_room: 'غرفة {r}', sr_ward: 'فوق (الأقسام الداخلية)',
+  sr_goFloor: 'رايح {f}', sr_admit: '🛏 اتحجز', sr_none: 'مفيش مريض بالاسم ده.', sr_specs: 'التخصصات',
+  tel_t: '📞 اتصل بالرقم ده', tel_sub: 'الكمبيوتر مايقدرش يتصل — اطلبه من موبايل.', tel_copy: 'انسخ', tel_copied: 'اتنسخ',
+  ERR_OTP_OLD: 'الكود ده خلص (كل كود بيشتغل مرة واحدة ولوقت محدود). اطلب كود جديد — بيشتغل على طول.',
+  ERR_WEEK_DESK: 'على الكمبيوتر، الدكاترة بيدخلوا بكود الطوارئ الأسبوعي (من مكتب الأحوال). التمريض مش محتاجه.'
+});
+
+/* ---------- ✉️ the Gmail code goes by itself ---------- */
+var MC96 = { sent: {} };
+function mc96Ok(v){ return /^[a-z0-9._%+-]+\x40(gmail|googlemail)\.com$/.test(String(v || '').trim().toLowerCase()); }
+function mc96Try(inp){
+  var v = String(inp.value || '').trim().toLowerCase(); if (!mc96Ok(v) || MC96.sent[v]) return;
+  var act = inp.id === 'lgEm' ? 'lgMailCode' : 'jMailCode', b = document.querySelector('[data-act="' + act + '"]'); if (!b || b.disabled) return;
+  MC96.sent[v] = Date.now(); b.click();
+}
+document.addEventListener('focusout', function(e){ var el = e.target; if (el && (el.id === 'jEmail' || el.id === 'lgEm')) mc96Try(el); }, true);
+document.addEventListener('input', function(e){ var el = e.target; if (!el || (el.id !== 'jEmail' && el.id !== 'lgEm')) return;
+  clearTimeout(MC96.t); MC96.t = setTimeout(function(){ if (/\.com$/i.test(el.value.trim())) mc96Try(el); }, 1400); }, true);
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-act="jMailCode"],[data-act="lgMailCode"]'); if (!b) return;
+  var inp = $(b.getAttribute('data-act') === 'lgMailCode' ? '#lgEm' : '#jEmail'); if (inp) MC96.sent[String(inp.value || '').trim().toLowerCase()] = Date.now(); }, true);
+
+/* ---------- 📞 on a computer: show the number ---------- */
+function tel96On(){ try { return typeof isPC === 'function' && isPC(); } catch (e) { return false; } }
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('a[href^="tel:"]'); if (!a || !tel96On()) return;
+  e.preventDefault(); e.stopPropagation();
+  var num = decodeURIComponent(a.getAttribute('href').slice(4)).replace(/[^\d+]/g, ''), who = (a.getAttribute('title') || a.getAttribute('data-name') || (a.closest('[data-name]') && a.closest('[data-name]').getAttribute('data-name')) || '').trim();
+  modal('<h3>' + esc(t('tel_t')) + '</h3>' + (who ? '<div dir="auto" style="font-weight:700">' + esc(who) + '</div>' : '') +
+    '<div class="mono" dir="ltr" style="font-size:38px;font-weight:800;letter-spacing:.06em;text-align:center;margin:12px 0;user-select:all">' + esc(num) + '</div>' +
+    '<div class="hint" style="text-align:center">' + esc(t('tel_sub')) + '</div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-copy="' + esc(num) + '">⧉ ' + esc(t('tel_copy')) + '</button>' +
+    '<button class="btn" data-act="modalClose">' + esc(t('ad_ok')) + '</button></div>');
+}, true);
+
+/* ---------- 🔎 search any patient: the Ahwal desk's Home + everybody's Patients tab ---------- */
+var SR96 = { q: { h: '', p: '' }, res: { h: null, p: null }, t: null };
+function sr96Wide(){ var a = S.auth || {}; return /^(Leader|Owner|Nurse|Resident|ER Resident|Staff)$/.test(a.role || '') || (a.perms || []).indexOf('super') >= 0; }
+function sr96Box(where){
+  return '<div class="searchbox" style="margin-bottom:12px"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+    '<input type="search" autocomplete="off" data-sr96="' + where + '" placeholder="' + esc(t('sr_ph')) + '" value="' + esc(SR96.q[where]) + '"></div><div id="sr96r' + where + '"></div>';
+}
+function sr96Specs(s){ return String(s || '').split(',').filter(Boolean).map(function(c){ return '<span class="pill" style="padding:2px 8px;font-size:12px">' + esc(typeof specName === 'function' ? specName(c) : c) + '</span>'; }).join(' '); }
+function sr96Place(p){
+  if (!p.dispo) return '🚑 ' + esc(t('sr_er')) + (p.room ? ' · ' + esc(t('sr_room', { r: p.room })) : '') + (p.spot ? ' · ' + esc(p.spot) : '') + (p.tr ? ' · ⏳ ' + esc(t('sr_goFloor', { f: typeof floorName === 'function' ? floorName(p.tr) : p.tr })) : '');
+  return (p.dispo === 'Admit' ? esc(t('sr_admit')) : esc(typeof dispoLabel === 'function' ? dispoLabel(p.dispo) : p.dispo)) + (p.regMs ? ' · ' + esc(new Date(p.regMs).toLocaleDateString()) : '');
+}
+function sr96Draw(where){
+  var el = $('#sr96r' + where); if (!el) return;
+  var r = SR96.res[where], q = SR96.q[where];
+  if (q.length < 2) { el.innerHTML = ''; return; }
+  if (!r) { el.innerHTML = '<div class="empty">' + esc(t('loading')) + '</div>'; return; }
+  var er = r.er || [], ward = r.ward || [];
+  if (!er.length && !ward.length) { el.innerHTML = '<div class="empty">' + esc(t('sr_none')) + '</div>'; return; }
+  el.innerHTML = '<div class="card" style="padding:6px 14px">' +
+    ward.map(function(w){ return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b dir="auto">' + esc(w.name) + '</b><div class="hint" style="margin:2px 0">🛏 ' + esc(t('sr_ward')) + ' · ' + esc(w.ward) + (w.room ? ' · ' + esc(t('sr_room', { r: w.room })) : '') + (w.status ? ' · ' + esc(w.status) : '') + '</div>' + (w.dx ? '<div class="hint" style="margin:0" dir="auto">' + esc(w.dx) + '</div>' : '') + '</div>'; }).join('') +
+    er.map(function(p){ return '<div data-open="' + esc(p.id) + '" style="padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="auto">' + esc(p.name) + ' <small style="font-weight:400">· ' + esc(typeof ageTxt === 'function' ? ageTxt(p.age, p.unit) : p.age) + '</small></b><span class="mono hint" style="margin:0">' + esc(p.sys) + '</span></div>' +
+      '<div style="margin:3px 0;font-size:14px">' + sr96Place(p) + '</div>' + (p.specs ? '<div style="display:flex;flex-wrap:wrap;gap:4px">' + sr96Specs(p.specs) + '</div>' : '') + '</div>'; }).join('') + '</div>';
+}
+function sr96Go(where){
+  var q = SR96.q[where]; SR96.res[where] = null; sr96Draw(where);
+  if (q.length < 2) return;
+  clearTimeout(SR96.t); SR96.t = setTimeout(function(){
+    var wide = sr96Wide();
+    api(wide ? 'apiSearchAll' : 'apiSearch', A(), q).then(function(res){
+      if (SR96.q[where] !== q) return;
+      SR96.res[where] = wide ? (res || {}) : { er: res || [], ward: [] }; sr96Draw(where);
+    }).catch(function(){});
+  }, 350);
+}
+document.addEventListener('input', function(e){ var el = e.target; if (!el || !el.getAttribute || !el.getAttribute('data-sr96')) return;
+  var w = el.getAttribute('data-sr96'); SR96.q[w] = el.value.trim(); sr96Go(w); });
+function sr96Place2(){
+  try {
+    if (!S.auth || (S.home && S.home.internOnly)) return;
+    if (typeof isDeskPc === 'function' && isDeskPc()) {                 // the Ahwal desk's Home = the Board (its usual search is not there)
+      var v = $('#v-board'); if (v && !$('#sr96h')) { var d = document.createElement('div'); d.id = 'sr96h'; d.innerHTML = sr96Box('h'); v.insertBefore(d, v.firstChild); sr96Draw('h'); }
+    }
+    var pv = $('#v-patients'), top = $('#mpTop');
+    if (pv && top && !$('#sr96p')) { var d2 = document.createElement('div'); d2.id = 'sr96p'; d2.innerHTML = sr96Box('p'); pv.insertBefore(d2, pv.firstChild); sr96Draw('p'); }
+  } catch (e) {}
+}
+var _v96rh = renderHome; renderHome = function(){ var r = _v96rh.apply(this, arguments); sr96Place2(); return r; };
+try { var _v96rb = renderBoard; renderBoard = function(){ var r = _v96rb.apply(this, arguments); sr96Place2(); return r; }; } catch (e) {}
+try { var _v96rp = renderPatients; renderPatients = function(){ var r = _v96rp.apply(this, arguments); sr96Place2(); return r; }; } catch (e) {}
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-act="signout"]')) { ['#sr96h', '#sr96p'].forEach(function(s){ var x = $(s); if (x) x.remove(); }); SR96.q = { h: '', p: '' }; SR96.res = { h: null, p: null }; } }, true);
+
+/* ---------- 🔑 a sign-up code that ended → "ask a new code" ---------- */
+function oc96Wrap(orig){
+  return function(fn, tok){
+    var p = orig.apply(this, arguments);
+    if (!/^api(PassOpen|PassJoin|PassWard)$/.test(fn) || !/^\d{6}$/.test(String(tok || '')) || !p || typeof p.then !== 'function') return p;
+    return p.then(function(r){ if (r && !r.ok && /^ERR_PASS_(EXPIRED|USED)$/.test(r.code)) r.code = 'ERR_OTP_OLD'; return r; });
+  };
+}
+try { api = oc96Wrap(api); } catch (e) {}
+
+/* 🔑 v9.5: the sign-in box says it — Gmail, username, or the last 4 digits of the national ID */
+Object.assign(I18N.en, { lg_user96: 'Gmail, username, or the last 4 digits of your national ID' });
+Object.assign(I18N.ar, { lg_user96: 'الجيميل، أو اسم المستخدم، أو آخر ٤ أرقام من الرقم القومي' });
+function lg96Label(){ var l = $('#lgRL'); if (l && l.getAttribute('data-i') === 'lg_user') l.textContent = t('lg_user96'); var r = $('#lgR'); if (r) r.setAttribute('autocapitalize', 'none'); }
+try { var _v96lm = setLgMode; setLgMode = function(){ var r = _v96lm.apply(this, arguments); lg96Label(); return r; }; } catch (e) {}
+try { var _v96al = applyLang; applyLang = function(){ var r = _v96al.apply(this, arguments); lg96Label(); return r; }; } catch (e) {}
+setTimeout(lg96Label, 0);
+
+/* =====================================================================
+   v9.5 🩺 the Patients tab looks like BEDSIDE ROUNDING (the Inpatients app):
+   specialty chips with counts · number tiles · a tile per place · toolbar (place · Plan / Cards / Table / Rounds · size
+   XS–L · print) · PLAN = each place a tinted panel, inside it the rooms (ER: Room n / no room · upstairs: by bed) and
+   a card per patient (bed / room code · status badge · name · date + days · age · diagnosis · specialty tags).
+   Draws from the same data as before (apiMyPatients) — no extra server calls.
+   ===================================================================== */
+Object.assign(I18N.en, {
+  pl_plan: 'Plan', pl_table: 'Table', pl_spec: 'Specialty', pl_all: 'All', pl_noSpec: 'none yet', pl_print: 'Print board',
+  pl_kNow: 'Patients now', pl_kER: 'In the ER', pl_kUp: 'Upstairs', pl_kGoing: 'Going up', pl_kNew: 'New today', pl_kTodo: 'To-do', pl_kNoRoom: 'No room / bed',
+  pl_noRoom: 'No room yet', pl_room: 'Room {r}', pl_day: '{n} d', pl_noSpecTag: 'no specialty', pl_tBed: 'Bed / room', pl_tName: 'Name', pl_tAge: 'Age',
+  pl_tDx: 'Diagnosis', pl_tSpec: 'Specialties', pl_tDays: 'Days', pl_tStatus: 'Status', pl_size: 'Size'
+});
+Object.assign(I18N.ar, {
+  pl_plan: 'الخريطة', pl_table: 'جدول', pl_spec: 'التخصص', pl_all: 'الكل', pl_noSpec: 'لسه مفيش', pl_print: 'اطبع اللوحة',
+  pl_kNow: 'المرضى دلوقتي', pl_kER: 'في الطوارئ', pl_kUp: 'فوق', pl_kGoing: 'طالعين', pl_kNew: 'جداد النهارده', pl_kTodo: 'مهام', pl_kNoRoom: 'من غير غرفة / سرير',
+  pl_noRoom: 'لسه من غير غرفة', pl_room: 'غرفة {r}', pl_day: '{n} يوم', pl_noSpecTag: 'من غير تخصص', pl_tBed: 'السرير / الغرفة', pl_tName: 'الاسم', pl_tAge: 'السن',
+  pl_tDx: 'التشخيص', pl_tSpec: 'التخصصات', pl_tDays: 'أيام', pl_tStatus: 'الحالة', pl_size: 'الحجم'
+});
+(function(){ var st = document.createElement('style'); st.textContent =
+  '.pl97 .chips97{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 10px}.pl97 .chips97 .lb{font-weight:700;font-size:13px;margin-inline-end:4px}' +
+  '.pl97 .chips97 button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;min-height:0;cursor:pointer}' +
+  '.pl97 .chips97 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.pl97 .chips97 button i{font-style:normal;font-weight:800;margin-inline-start:4px}' +
+  '.pl97 .kp97{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}' +
+  '.pl97 .kp97>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.pl97 .kp97 small{display:block;font-size:12px;color:var(--mut);font-weight:600}' +
+  '.pl97 .kp97 b{font-size:24px;font-weight:800}.pl97 .kp97 .b97{height:4px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}.pl97 .kp97 .b97 i{display:block;height:100%;background:var(--acc)}' +
+  '.pl97 .kp97 .warn b{color:#c0392b}.pl97 .kp97 .b97{padding:0!important;border:0!important}.pl97 .tool97{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:12px}' +
+  '.pl97 .tool97 .seg{margin:0}.pl97 .tool97 .seg button{min-height:34px;padding:4px 12px}.pl97 .tool97 input{max-width:240px;min-height:36px}' +
+  '.pl97 .pan97{border-radius:18px;padding:10px;margin-bottom:14px;background:#EAF6EE;border:1px solid #CFE9D7}.pl97 .pan97.up{background:#EEF1FB;border-color:#D7DDF3}' +
+  '.pl97 .pan97>h4{margin:2px 6px 10px;font-size:15px;display:flex;gap:8px;align-items:center}.pl97 .pan97>h4 span{font-weight:600;color:var(--mut);font-size:13px}' +
+  '.pl97 .rooms97{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--c97,210px) + 24px),1fr));gap:10px}' +
+  '.pl97 .room97{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px}.pl97 .room97>div.h{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin:0 2px 6px;color:var(--mut)}' +
+  '.pl97 .beds97{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--c97,210px),1fr));gap:8px}' +
+  '.pl97 .bc97{border:1px solid var(--line);border-inline-start:4px solid var(--c,#999);border-radius:12px;padding:8px 10px;background:var(--surface);cursor:pointer;position:relative}' +
+  '.pl97 .bc97:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}.pl97 .bc97 .t{display:flex;justify-content:space-between;align-items:center;gap:6px}' +
+  '.pl97 .bc97 .bed{font-weight:800;font-size:13px}.pl97 .bc97 .bd{font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px}' +
+  '.pl97 .bc97 .nm{font-weight:800;font-size:15px;margin:4px 0 2px}.pl97 .bc97 .dt{float:inline-end;font-size:11px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:1px 6px;margin-inline-start:6px}' +
+  '.pl97 .bc97 .ag{font-size:12px;color:var(--mut)}.pl97 .bc97 .dx{font-size:13px;margin:3px 0;line-height:1.35}' +
+  '.pl97 .bc97 .sp{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.pl97 .bc97 .sp span{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:0 6px}' +
+  '.pl97 .bc97 .sp span.me{background:var(--acc);color:#fff;border-color:var(--acc)}.pl97 .bc97 .sp span.out{text-decoration:line-through;opacity:.6}.pl97 .bc97 .sp span.no{color:#c0392b;border-color:#f1b0b0}' +
+  '.pl97 .bc97 .td{position:absolute;bottom:6px;inset-inline-end:8px;font-size:11px;font-weight:800;color:#8a5a00}.pl97 .bc97.isout{opacity:.55}' +
+  '.pl97 table.tb97{width:100%;border-collapse:collapse;background:var(--surface);border-radius:12px;overflow:hidden;font-size:13px}.pl97 table.tb97 th{background:var(--surface2);text-align:start;padding:8px;font-size:12px}' +
+  '.pl97 table.tb97 td{padding:8px;border-top:1px solid var(--line);vertical-align:top}.pl97 table.tb97 tr{cursor:pointer}' +
+  '@media print{#tabbar,.pl97 .tool97,.pl97 .chips97,#mpTop,header,.appfoot{display:none!important}.pl97 .bc97{break-inside:avoid}}';
+  document.head.appendChild(st); })();
+var PL97 = { sp: 'all', pl: 'all', sz: null };
+var PL97_SZ = { XS: 150, S: 180, M: 210, L: 260 };
+function pl97Specs(p){ return (p.specs || []).map(function(s){ return typeof s === 'string' ? { c: s, s: 'on' } : s; }); }
+function pl97Days(p){ var ms = p.src === 'er' ? (p.regMs || 0) : (p.doa ? new Date(p.doa + 'T12:00:00').getTime() : 0); return ms ? Math.max(0, Math.floor((Date.now() - ms) / 864e5)) : null; }
+function pl97Date(p){ try { var d = p.src === 'er' ? new Date(p.regMs || Date.now()) : new Date((p.doa || '') + 'T12:00:00'); if (isNaN(d)) return ''; return d.getDate() + '-' + d.toLocaleString('en', { month: 'short' }); } catch (e) { return ''; } }
+function pl97Room(p){ if (p.src === 'er') return p.room ? t('pl_room', { r: p.room }) : t('pl_noRoom'); var b = String(p.bed || ''); var m = b.match(/^(\d*[A-Za-z]+)/); return m ? m[1] : (b ? b : t('pl_noRoom')); }
+function pl97Badge(p){
+  if (p.src === 'er') {
+    var c = { red: ['#c0392b', '#fff'], orange: ['#e67e22', '#fff'], yellow: ['#f1c40f', '#222'], green: ['#27ae60', '#fff'] }[String(p.phys || '').toLowerCase()];
+    if (p.phys) return '<span class="bd" style="background:' + (c ? c[0] : 'var(--line2)') + ';color:' + (c ? c[1] : 'var(--txt)') + '">' + esc(typeof catLabel === 'function' ? catLabel(p.phys) : p.phys) + '</span>';
+    return '<span class="bd" style="background:#DCF3FF;color:#0B4A63">ER</span>';
+  }
+  var st = String(p.status || ''), sc = (typeof BR_SC === 'object' && BR_SC[st]) || ['#eee', '#333', '#999'];
+  return st ? '<span class="bd" style="background:' + sc[0] + ';color:' + sc[1] + '">' + esc(st) + '</span>' : '';
+}
+function pl97Color(p){
+  if (p.src === 'er') return { red: '#c0392b', orange: '#e67e22', yellow: '#f1c40f', green: '#27ae60' }[String(p.phys || '').toLowerCase()] || '#5aa9d6';
+  var sc = (typeof BR_SC === 'object' && BR_SC[String(p.status || '')]) || null; return sc ? sc[2] : '#999';
+}
+function pl97Card(p, i){
+  var my = S.mp && S.mp.spec, sp = pl97Specs(p), d = pl97Days(p), dx = p.src === 'er' ? (p.dx || p.cc || '') : (p.dx || '') + (p.dec ? ' → ' + p.dec : '');
+  var age = p.src === 'er' ? (typeof ageTxt === 'function' ? ageTxt(p.age, p.unit) : p.age) + ' ' + (typeof sexS === 'function' ? sexS(p.sex) : '') : (p.age ? (/^\d+(\.\d+)?$/.test(p.age) ? p.age + ' y' : p.age) : '');
+  var bed = p.src === 'er' ? (p.spot || (p.room ? 'R' + p.room : 'ER')) : (p.bed || p.place);
+  return '<div class="bc97' + (p.mine === 'out' ? ' isout' : '') + '" data-mp="' + i + '" style="--c:' + pl97Color(p) + '">' +
+    '<div class="t"><span class="bed">' + esc(bed) + '</span>' + pl97Badge(p) + '</div>' +
+    '<div class="nm"><span class="dt">' + esc(pl97Date(p)) + (d != null ? ' (' + esc(t('pl_day', { n: d })) + ')' : '') + '</span><bdi>' + esc(p.name || '') + '</bdi></div>' +
+    '<div class="ag">' + esc(age) + (p.code ? ' · #' + esc(p.code) : '') + '</div>' +
+    (dx ? '<div class="dx" dir="auto">' + esc(dx) + '</div>' : '') +
+    '<div class="sp">' + (sp.length ? sp.map(function(s){ return '<span class="' + (s.c === my ? 'me' : '') + (s.s === 'out' ? ' out' : '') + '">' + esc(s.c) + '</span>'; }).join('') : '<span class="no">' + esc(t('pl_noSpecTag')) + '</span>') + '</div>' +
+    ((p.tasks || []).length ? '<span class="td">☑ ' + p.tasks.length + '</span>' : '') + '</div>';
+}
+function pl97Filter(V){
+  return V.filter(function(p){
+    if (PL97.pl !== 'all' && p.place !== PL97.pl) return false;
+    if (PL97.sp === 'all') return true;
+    var sp = pl97Specs(p).map(function(s){ return s.c; });
+    return PL97.sp === '-' ? !sp.length : sp.indexOf(PL97.sp) >= 0;
+  });
+}
+function pl97Draw(){
+  var b = $('#plBody'), r = S.mp; if (!b || !r) return;
+  var all = r.list || [], V0 = mpVisible(), V = pl97Filter(V0), sz = PL97.sz || store('pl97sz') || 'M';
+  var cnt = {}, none = 0; V0.forEach(function(p){ var sp = pl97Specs(p); if (!sp.length) none++; sp.forEach(function(s){ cnt[s.c] = (cnt[s.c] || 0) + 1; }); });
+  var places = []; V0.forEach(function(p){ if (places.indexOf(p.place) < 0) places.push(p.place); });
+  var nER = V0.filter(function(p){ return p.src === 'er'; }).length, nUp = V0.length - nER, going = V0.filter(function(p){ return p.trs === 'Waiting' || p.waiting; }).length;
+  var fresh = V0.filter(function(p){ return pl97Days(p) === 0; }).length, todo = V0.reduce(function(a, p){ return a + (p.tasks || []).length; }, 0);
+  var noRoom = V0.filter(function(p){ return p.src === 'er' ? !p.room : !p.bed; }).length, mx = Math.max(1, V0.length);
+  var tile = function(lbl, n, of, warn){ return '<div class="' + (warn && n ? 'warn' : '') + '"><small>' + esc(lbl) + '</small><b>' + n + '</b>' + (of != null ? '<span class="hint" style="margin:0"> / ' + of + '</span>' : '') + '<div class="b97"><i style="width:' + Math.round(n * 100 / mx) + '%"></i></div></div>'; };
+  var x = '<div class="pl97" style="--c97:' + PL97_SZ[sz] + 'px">' +
+    '<div class="mphd"><b>🩺 ' + esc(r.spec === 'ER' ? t('bd_er') : specLbl(r.spec)) + '</b>' + (r.scope ? '<span class="hint"> · 📍 ' + esc(r.scope.join(' + ')) + '</span>' : '') + '</div>' +
+    '<div class="chips97"><span class="lb">🩺 ' + esc(t('pl_spec')) + '</span><button data-pl97sp="all" class="' + (PL97.sp === 'all' ? 'on' : '') + '">' + esc(t('pl_all')) + '<i>' + V0.length + '</i></button>' +
+      Object.keys(cnt).sort(function(a, c){ return cnt[c] - cnt[a]; }).map(function(c){ return '<button data-pl97sp="' + esc(c) + '" class="' + (PL97.sp === c ? 'on' : '') + '">' + esc(c) + '<i>' + cnt[c] + '</i></button>'; }).join('') +
+      (none ? '<button data-pl97sp="-" class="' + (PL97.sp === '-' ? 'on' : '') + '">' + esc(t('pl_noSpec')) + '<i>' + none + '</i></button>' : '') + '</div>' +
+    '<div class="kp97">' + tile('👥 ' + t('pl_kNow'), V0.length) + tile('🚑 ' + t('pl_kER'), nER) + tile('🛏 ' + t('pl_kUp'), nUp) + tile('⏳ ' + t('pl_kGoing'), going) +
+      tile('🆕 ' + t('pl_kNew'), fresh) + tile('☑ ' + t('pl_kTodo'), todo) + tile('⚠ ' + t('pl_kNoRoom'), noRoom, null, true) + '</div>' +
+    (places.length > 1 ? '<div class="kp97">' + places.map(function(pl){ var n = V0.filter(function(p){ return p.place === pl; }).length; return tile(pl, n); }).join('') + '</div>' : '') +
+    '<div class="tool97"><div class="seg pseg"><button data-pl97pl="all" class="' + (PL97.pl === 'all' ? 'on' : '') + '">' + esc(t('pl_all')) + '</button>' + places.map(function(pl){ return '<button data-pl97pl="' + esc(pl) + '" class="' + (PL97.pl === pl ? 'on' : '') + '">' + esc(pl) + '</button>'; }).join('') + '</div>' +
+      '<div class="seg pseg">' + [['plan', 'pl_plan'], ['cards', 'mp_cards'], ['table', 'pl_table'], ['rounds', 'mp_rounds']].map(function(v){ return '<button data-mpv="' + v[0] + '" class="' + (S.mpV === v[0] ? 'on' : '') + '">' + esc(t(v[1])) + '</button>'; }).join('') + '</div>' +
+      '<div class="seg pseg">' + [['now', 'mp_fNow'], ['out', 'mp_fOut'], ['all', 'pv_all']].map(function(v){ return '<button data-mpf="' + v[0] + '" class="' + (S.mpF === v[0] ? 'on' : '') + '">' + esc(t(v[1])) + '</button>'; }).join('') + '</div>' +
+      (S.mpV === 'plan' ? '<div class="seg pseg" title="' + esc(t('pl_size')) + '">' + Object.keys(PL97_SZ).map(function(k){ return '<button data-pl97sz="' + k + '" class="' + (sz === k ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div>' : '') +
+      '<input id="mpQ" type="search" placeholder="' + esc(t('mp_search')) + '" value="' + esc(S.mpQ || '') + '" dir="auto"><button class="btn ghost sm" data-pl97print="1">🖨 ' + esc(t('pl_print')) + '</button></div>';
+  if (!V.length) { b.innerHTML = x + '<div class="empty">' + esc(t('mp_none')) + '</div></div>'; wireMine(); return; }
+  if (S.mpV === 'table') {
+    x += '<div style="overflow-x:auto"><table class="tb97"><tr><th>' + esc(t('pl_tBed')) + '</th><th>' + esc(t('pl_tName')) + '</th><th>' + esc(t('pl_tAge')) + '</th><th>' + esc(t('pl_tStatus')) + '</th><th>' + esc(t('pl_tDx')) + '</th><th>' + esc(t('pl_tSpec')) + '</th><th>' + esc(t('pl_tDays')) + '</th></tr>' +
+      V.map(function(p){ var i = all.indexOf(p); return '<tr data-mp="' + i + '"><td><b>' + esc(p.place) + '</b> ' + esc(p.src === 'er' ? (p.room ? t('pl_room', { r: p.room }) : '') : (p.bed || '')) + '</td><td><bdi><b>' + esc(p.name || '') + '</b></bdi></td><td>' + esc(p.src === 'er' ? (typeof ageTxt === 'function' ? ageTxt(p.age, p.unit) : p.age) : (p.age || '')) + '</td><td>' + pl97Badge(p) + '</td><td dir="auto">' + esc(p.dx || p.cc || '') + '</td><td>' + esc(pl97Specs(p).map(function(s){ return s.c; }).join(' · ')) + '</td><td>' + (pl97Days(p) != null ? pl97Days(p) : '') + '</td></tr>'; }).join('') + '</table></div>';
+  } else {
+    places.forEach(function(pl){
+      var inP = V.filter(function(p){ return p.place === pl; }); if (!inP.length) return;
+      var rooms = {}, order = []; inP.forEach(function(p){ var k = pl97Room(p); if (!rooms[k]) { rooms[k] = []; order.push(k); } rooms[k].push(p); });
+      order.sort(function(a, c){ var na = t('pl_noRoom'); return a === na ? 1 : c === na ? -1 : a.localeCompare(c, undefined, { numeric: true }); });
+      x += '<div class="pan97' + (pl === 'ER' ? '' : ' up') + '"><h4>' + esc(pl === 'ER' ? t('bd_er') : pl) + ' <span>' + inP.length + '</span></h4><div class="rooms97">' +
+        order.map(function(k){ return '<div class="room97"><div class="h"><span>' + esc(k) + '</span><span>' + rooms[k].length + '</span></div><div class="beds97">' + rooms[k].map(function(p){ return pl97Card(p, all.indexOf(p)); }).join('') + '</div></div>'; }).join('') + '</div></div>';
+    });
+  }
+  b.innerHTML = x + '</div>'; wireMine();
+  if (S.view === 'patients') document.body.classList.add('wide');   // like the rounding app: the whole width on a computer
+}
+var _v97rm = renderMine;
+renderMine = function(){
+  if (S.mp && S.mp.offDuty) return _v97rm.apply(this, arguments);
+  if (!store('pl97def')) { store('pl97def', 1); S.mpV = 'plan'; store('mpV', 'plan'); }   // v9.5: Plan (like Bedside Rounding) becomes the default once; his own choice after that stays
+  if (!S.mpV) S.mpV = store('mpV') || 'plan';
+  if (S.mpV === 'list') S.mpV = 'table';
+  if (S.mpV === 'plan' || S.mpV === 'table') return pl97Draw();
+  if (S.view === 'patients') document.body.classList.remove('wide');
+  _v97rm.apply(this, arguments);
+  try { var seg = $('#plBody .mptool .seg'); if (seg && !seg.querySelector('[data-mpv="plan"]')) seg.insertAdjacentHTML('afterbegin', '<button data-mpv="plan">' + esc(t('pl_plan')) + '</button>'); } catch (e) {}
+};
+document.addEventListener('click', function(e){
+  if (!e.target.closest || !e.target.closest('#plBody')) return;
+  var c = e.target.closest('[data-pl97sp],[data-pl97pl],[data-pl97sz],[data-pl97print]'); if (!c) return;
+  e.preventDefault(); e.stopPropagation();
+  if (c.hasAttribute('data-pl97sp')) PL97.sp = c.getAttribute('data-pl97sp');
+  if (c.hasAttribute('data-pl97pl')) PL97.pl = c.getAttribute('data-pl97pl');
+  if (c.hasAttribute('data-pl97sz')) { PL97.sz = c.getAttribute('data-pl97sz'); store('pl97sz', PL97.sz); }
+  if (c.hasAttribute('data-pl97print')) return window.print();
+  pl97Draw();
+}, true);
+
+/* =====================================================================
+   v9.5 👑 ACTIVITY (owner only) — Admin console → Settings → "👥 Who is active":
+   every person grouped (ER residents · each specialty's doctors · interns · nurses · others · admins), online dot,
+   on duty, last action + when, how many actions in the chosen time · tap a person → all his actions in a day / a period
+   (a count per kind + the list, with the patient's name).
+   ===================================================================== */
+Object.assign(I18N.en, {
+  ac_t: '👥 Who is active', ac_sub: 'Everybody grouped — last action, online now, on duty. Tap a person for all his actions in a day or a period.', ac_open: 'Open',
+  ac_h1: 'Last hour', ac_h24: 'Today (24 h)', ac_h72: '3 days', ac_h168: '7 days', ac_onlyAct: 'Only people active in this time', ac_find: 'Search a name…',
+  ac_gER: '🚑 ER residents', ac_gINTERN: '🎓 Interns', ac_gNURSE: '👩‍⚕️ Nurses', ac_gOTHER: '🧰 Others (physio, pharmacists…)', ac_gADMIN: '🛡 Admins', ac_gDOC: '🩺 Doctors (no specialty)',
+  ac_online: 'online now', ac_duty: 'on duty', ac_last: 'last', ac_never: 'never active', ac_n: '{n} actions', ac_ago: '{t} ago', ac_none: 'Nobody here.',
+  ac_uT: 'Actions of {n}', ac_today: 'Today', ac_yest: 'Yesterday', ac_7: '7 days', ac_30: '30 days', ac_from: 'From', ac_to: 'To', ac_show: 'Show',
+  ac_total: '{n} actions', ac_kinds: 'By kind', ac_list: 'All, newest first', ac_noAct: 'No actions in this time.', ac_more: 'Showing the last {n}.',
+  ac_active: '{a} active of {b}'
+});
+Object.assign(I18N.ar, {
+  ac_t: '👥 مين شغال', ac_sub: 'الكل متقسم — آخر حاجة عملها، أونلاين دلوقتي، نوبتجي. اضغط على أي حد تشوف كل اللي عمله في يوم أو فترة.', ac_open: 'افتح',
+  ac_h1: 'آخر ساعة', ac_h24: 'النهارده (٢٤ ساعة)', ac_h72: '٣ أيام', ac_h168: '٧ أيام', ac_onlyAct: 'اللي اشتغلوا في الوقت ده بس', ac_find: 'دوّر على اسم…',
+  ac_gER: '🚑 نواب الطوارئ', ac_gINTERN: '🎓 الامتياز', ac_gNURSE: '👩‍⚕️ التمريض', ac_gOTHER: '🧰 غيرهم (علاج طبيعي، صيادلة…)', ac_gADMIN: '🛡 الأدمن', ac_gDOC: '🩺 دكاترة (من غير تخصص)',
+  ac_online: 'أونلاين دلوقتي', ac_duty: 'نوبتجي', ac_last: 'آخر حاجة', ac_never: 'ماشتغلش خالص', ac_n: '{n} حاجة', ac_ago: 'من {t}', ac_none: 'مفيش حد هنا.',
+  ac_uT: 'اللي عمله {n}', ac_today: 'النهارده', ac_yest: 'امبارح', ac_7: '٧ أيام', ac_30: '٣٠ يوم', ac_from: 'من', ac_to: 'لحد', ac_show: 'اعرض',
+  ac_total: '{n} حاجة', ac_kinds: 'حسب النوع', ac_list: 'الكل، الأحدث الأول', ac_noAct: 'مفيش حاجة في الوقت ده.', ac_more: 'آخر {n} بس.',
+  ac_active: '{a} شغالين من {b}'
+});
+var AC98 = { h: 24, only: true, q: '', r: null, open: {} };
+var AC98_ACT = {
+  en: { SignIn: 'signed in', Register: 'registered a patient', DxSave: 'saved a diagnosis', SpecDecide: 'specialty decision', CallSeen: 'saw a call', CallComing: '"coming"', CallAnswer: 'answered a call',
+    InternReg: 'intern registered', InternRegOk: 'reviewed an intern registration', InternConfirm: 'accepted an intern', NsFuSave: 'daily follow-up', FuAlert: 'follow-up alert', Printed: 'printed', Discharge: 'discharge',
+    Admit: 'admit', Transfer: 'transfer', PasswordSet: 'set his password', FailedAuth: 'wrong sign-in', DutyOn: 'on duty', DutyOff: 'off duty', OrBook: 'OR booking', PhotoAdd: 'photo', Edit: 'edited' },
+  ar: { SignIn: 'دخل', Register: 'سجّل مريض', DxSave: 'حفظ تشخيص', SpecDecide: 'قرار التخصص', CallSeen: 'شاف الطلب', CallComing: '"جاي"', CallAnswer: 'رد على طلب',
+    InternReg: 'امتياز سجّل', InternRegOk: 'راجع تسجيل امتياز', InternConfirm: 'قبل امتياز', NsFuSave: 'متابعة يومية', FuAlert: 'تنبيه متابعة', Printed: 'طبع', Discharge: 'خروج',
+    Admit: 'حجز', Transfer: 'تحويل', PasswordSet: 'عمل باسورد', FailedAuth: 'دخول غلط', DutyOn: 'بدأ نوبتجية', DutyOff: 'خلّص نوبتجية', OrBook: 'حجز عمليات', PhotoAdd: 'صورة', Edit: 'عدّل' }
+};
+function ac98Act(a){ var m = AC98_ACT[S.lang === 'ar' ? 'ar' : 'en']; return m[a] || a; }
+function ac98Ago(ms){ if (!ms) return ''; var m = Math.round((Date.now() - ms) / 60000); if (m < 1) return S.lang === 'ar' ? 'دلوقتي' : 'just now'; var tx = m < 60 ? m + (S.lang === 'ar' ? ' د' : ' min') : m < 1440 ? Math.round(m / 60) + (S.lang === 'ar' ? ' س' : ' h') : Math.round(m / 1440) + (S.lang === 'ar' ? ' يوم' : ' d'); return t('ac_ago', { t: tx }); }
+function ac98GName(g){ if (/^SP:/.test(g)) return '🩺 ' + (typeof specLbl === 'function' ? specLbl(g.slice(3)) : g.slice(3)); return t('ac_g' + g) || g; }
+function ac98Open(){
+  modal('<h3>' + esc(t('ac_t')) + '</h3><div class="hint">' + esc(t('ac_sub')) + '</div><div id="ac98" style="min-height:200px"><div class="empty">' + esc(t('loading')) + '</div></div>');
+  try { var mb = $('#modalBox'); if (mb) { mb.style.maxWidth = '980px'; mb.style.width = '96vw'; } } catch (e) {}
+  ac98Load();
+}
+function ac98Load(){
+  api('apiActivity', A(), AC98.h).then(function(r){ if (!r || !r.ok) { var el0 = $('#ac98'); if (el0) el0.innerHTML = '<div class="empty">' + esc(t((r && r.code) || 'ERR_NET')) + '</div>'; return; } AC98.r = r; ac98Draw(); }).catch(function(){});
+}
+function ac98Draw(){
+  var el = $('#ac98'), r = AC98.r; if (!el || !r) return;
+  var since = Date.now() - AC98.h * 3600e3, q = (AC98.q || '').trim().toLowerCase();
+  var rows = r.rows.filter(function(x){ return (!AC98.only || x.lastAt >= since) && (!q || x.name.toLowerCase().indexOf(q) >= 0 || x.code.toLowerCase().indexOf(q) >= 0); });
+  var groups = {}; rows.forEach(function(x){ (groups[x.g] = groups[x.g] || []).push(x); });
+  var order = ['ER', 'INTERN'].concat(Object.keys(groups).filter(function(g){ return /^SP:/.test(g); }).sort()).concat(['DOC', 'NURSE', 'OTHER', 'ADMIN']).filter(function(g){ return groups[g]; });
+  var act = r.rows.filter(function(x){ return x.lastAt >= since; }).length;
+  var x = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><div class="seg pseg" style="margin:0">' +
+    [[1, 'ac_h1'], [24, 'ac_h24'], [72, 'ac_h72'], [168, 'ac_h168']].map(function(v){ return '<button data-ac98h="' + v[0] + '" class="' + (AC98.h === v[0] ? 'on' : '') + '">' + esc(t(v[1])) + '</button>'; }).join('') + '</div>' +
+    '<label class="chip' + (AC98.only ? ' on' : '') + '" data-ac98only="1" style="cursor:pointer">' + (AC98.only ? '✓ ' : '') + esc(t('ac_onlyAct')) + '</label>' +
+    '<input id="ac98q" type="search" placeholder="' + esc(t('ac_find')) + '" value="' + esc(AC98.q) + '" style="max-width:220px;min-height:36px">' +
+    '<span class="hint" style="margin:0">' + esc(t('ac_active', { a: act, b: r.rows.length })) + '</span></div>';
+  x += order.length ? order.map(function(g){
+    var L = groups[g].sort(function(a, b){ return b.lastAt - a.lastAt; }), on = L.filter(function(u){ return Date.now() - u.seen < 5 * 60000; }).length;
+    return '<details open style="margin-bottom:8px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--surface)"><summary style="cursor:pointer;font-weight:800;padding:4px 0">' + esc(ac98GName(g)) +
+      ' <span class="hint" style="margin:0;font-weight:600">· ' + L.length + (on ? ' · 🟢 ' + on : '') + '</span></summary>' +
+      L.map(function(u){ var live = Date.now() - u.seen < 5 * 60000;
+        return '<div data-ac98u="' + esc(u.code) + '" style="display:flex;gap:10px;align-items:center;padding:8px 2px;border-top:1px solid var(--line);cursor:pointer">' +
+          '<span style="width:10px;height:10px;border-radius:50%;flex:none;background:' + (live ? '#27ae60' : u.lastAt >= since ? '#f1c40f' : 'var(--line2)') + '" title="' + esc(live ? t('ac_online') : '') + '"></span>' +
+          '<div style="flex:1;min-width:0"><b dir="auto">' + esc(u.name) + '</b> <span class="hint" style="margin:0">' + esc(u.grade || u.role) + (u.duty ? ' · 🟢 ' + esc(t('ac_duty')) : '') + '</span>' +
+          '<div class="hint" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (u.actAt ? esc(t('ac_last')) + ': ' + esc(ac98Act(u.act)) + (u.det ? ' — ' + esc(u.det) : '') + ' · ' + esc(ac98Ago(u.actAt)) : (u.lastAt ? esc(ac98Ago(u.lastAt)) : esc(t('ac_never')))) + '</div></div>' +
+          (u.n ? '<span class="pill" style="flex:none">' + esc(t('ac_n', { n: u.n })) + '</span>' : '') + '</div>'; }).join('') + '</details>';
+  }).join('') : '<div class="empty">' + esc(t('ac_none')) + '</div>';
+  el.innerHTML = x;
+  var qi = $('#ac98q'); if (qi) qi.oninput = function(){ AC98.q = qi.value; clearTimeout(AC98.t); AC98.t = setTimeout(function(){ ac98Draw(); var n = $('#ac98q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); };
+}
+function ac98Day(off){ var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + off); return d.getTime(); }
+function ac98ymd(ms){ var d = new Date(ms); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function ac98User(code, from, to){
+  var u = AC98.r && AC98.r.rows.filter(function(x){ return x.code === code; })[0];
+  from = from || ac98Day(0); to = to || Date.now();
+  modal('<h3>' + esc(t('ac_uT', { n: u ? u.name : code })) + '</h3>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0"><div class="seg pseg" style="margin:0">' +
+      [['t', 'ac_today', ac98Day(0), 0], ['y', 'ac_yest', ac98Day(-1), ac98Day(0) - 1], ['7', 'ac_7', ac98Day(-6), 0], ['30', 'ac_30', ac98Day(-29), 0]].map(function(v){ return '<button data-ac98r="' + esc(code) + '|' + v[2] + '|' + v[3] + '">' + esc(t(v[1])) + '</button>'; }).join('') + '</div>' +
+      '<span class="hint" style="margin:0">' + esc(t('ac_from')) + '</span><input type="date" id="ac98f" value="' + ac98ymd(from) + '" style="width:auto;min-height:34px"><span class="hint" style="margin:0">' + esc(t('ac_to')) + '</span><input type="date" id="ac98t" value="' + ac98ymd(to) + '" style="width:auto;min-height:34px">' +
+      '<button class="btn sm" data-ac98go="' + esc(code) + '">' + esc(t('ac_show')) + '</button></div><div id="ac98l"><div class="empty">' + esc(t('loading')) + '</div></div>' +
+    '<div class="btns" style="margin-top:10px"><button class="btn ghost" data-ac98back="1">‹ ' + esc(t('ac_t')) + '</button></div>');
+  try { var mb = $('#modalBox'); if (mb) { mb.style.maxWidth = '900px'; mb.style.width = '96vw'; } } catch (e) {}
+  api('apiActivityUser', A(), code, from, to).then(function(r){
+    var el = $('#ac98l'); if (!el) return;
+    if (!r || !r.ok) { el.innerHTML = '<div class="empty">' + esc(t((r && r.code) || 'ERR_NET')) + '</div>'; return; }
+    if (!r.list.length) { el.innerHTML = '<div class="empty">' + esc(t('ac_noAct')) + '</div>'; return; }
+    el.innerHTML = '<div style="font-weight:800;margin:6px 0">' + esc(t('ac_total', { n: r.total })) + '</div>' +
+      '<div class="hint" style="margin:0 0 4px">' + esc(t('ac_kinds')) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' + r.kinds.map(function(k){ return '<span class="pill">' + esc(ac98Act(k.a)) + ' · <b>' + k.n + '</b></span>'; }).join('') + '</div>' +
+      '<div class="hint" style="margin:0 0 4px">' + esc(t('ac_list')) + (r.total > r.list.length ? ' · ' + esc(t('ac_more', { n: r.list.length })) : '') + '</div>' +
+      '<div style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px">' + r.list.map(function(l){
+        var d = new Date(l.at);
+        return '<div style="display:flex;gap:10px;padding:7px 10px;border-top:1px solid var(--line);font-size:13px"><span class="mono" style="flex:none;color:var(--mut)">' + esc(ac98ymd(l.at).slice(5) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2)) + '</span>' +
+          '<span style="flex:1;min-width:0"><b>' + esc(ac98Act(l.a)) + '</b>' + (l.pn ? ' · <bdi>' + esc(l.pn) + '</bdi>' : '') + (l.d ? '<span class="hint" style="margin:0;display:block" dir="auto">' + esc(l.d) + '</span>' : '') + '</span></div>'; }).join('') + '</div>';
+  }).catch(function(){});
+}
+document.addEventListener('click', function(e){
+  if (!e.target.closest) return;
+  var c = e.target.closest('[data-ac98h],[data-ac98only],[data-ac98u],[data-ac98r],[data-ac98go],[data-ac98back],[data-ac98open]'); if (!c) return;
+  e.preventDefault();
+  if (c.hasAttribute('data-ac98open')) return ac98Open();
+  if (c.hasAttribute('data-ac98h')) { AC98.h = +c.getAttribute('data-ac98h'); var el = $('#ac98'); if (el) el.innerHTML = '<div class="empty">' + esc(t('loading')) + '</div>'; return ac98Load(); }
+  if (c.hasAttribute('data-ac98only')) { AC98.only = !AC98.only; return ac98Draw(); }
+  if (c.hasAttribute('data-ac98u')) return ac98User(c.getAttribute('data-ac98u'));
+  if (c.hasAttribute('data-ac98r')) { var p = c.getAttribute('data-ac98r').split('|'); return ac98User(p[0], +p[1], +p[2] || Date.now()); }
+  if (c.hasAttribute('data-ac98go')) { var f = new Date($('#ac98f').value + 'T00:00:00').getTime(), tt = new Date($('#ac98t').value + 'T23:59:59').getTime(); return ac98User(c.getAttribute('data-ac98go'), f, Math.min(tt, Date.now())); }
+  if (c.hasAttribute('data-ac98back')) { ac98Open(); return; }
+}, true);
+/* the card: Admin console → Settings (owner only), beside "Every specialty — today" */
+var _v98ra = renderAdmin;
+renderAdmin = function(){
+  var r = _v98ra.apply(this, arguments);
+  try { var host = $('#admBody'); if (host && S.adm && S.adm.me && S.adm.me.role === 'Owner') {
+    var el = $('#ac98Card'); if (!el) { el = document.createElement('div'); el.className = 'card'; el.id = 'ac98Card'; var f = $('#fu93Card'); if (f && f.parentNode === host) host.insertBefore(el, f); else host.appendChild(el); }
+    el.innerHTML = '<div class="sh"><span class="n">👑</span><span>' + esc(t('ac_t')) + '</span></div><div class="hint">' + esc(t('ac_sub')) + '</div><button class="btn" data-ac98open="1" style="margin-top:8px">' + esc(t('ac_open')) + '</button>';
+    el.classList.toggle('hide', S.admTab !== 'set'); } } catch (e) {}
+  return r;
+};
+try { ADM_G.filter(function(g){ return g[0] === 'flow'; })[0][2].push('ac98Card'); } catch (e) {}
+
+/* =====================================================================
+   v9.6 🖥 THE BOARD — ORGANIZED + EVERYTHING CUSTOMIZABLE
+   · every waiting time = ONE sentence ("⏳ Waiting 23 min for Orthopedics to see him")
+   · "⚙ Customize the board" — big and clear at the top; the settings in 6 groups:
+       🧭 Layout · 🧱 Sections · 🚦 Which patients · 📝 Each patient line · ⏱ Times · 🌊 Flow view
+     saved on THIS computer; the owner sets the defaults for every computer (and can lock them)
+   · 🔎 WHO CAN SEARCH (owner): per approved computer and per nurse — off / name + place + status + specialty /
+     + diagnosis / the whole file (the server decides; Interns.gs)
+   · 🔑 the sign-up code: how long it works (owner; 1 hour by default)
+   ===================================================================== */
+Object.assign(I18N.en, {
+  b9_btn: '⚙ Customize the board', b9_t: '⚙ Customize the board', b9_sub: 'Saved on this computer only. Changes show at once behind this window.',
+  b9_subOwn: 'The DEFAULT for every computer (each one can still change its own, unless you lock it).', b9_locked: '🔒 The owner fixed the board for all computers.',
+  b9_gLay: '🧭 Layout', b9_gSec: '🧱 Sections — what to show', b9_gSt: '🚦 Which patients to show', b9_gLine: '📝 Each patient line', b9_gTime: '⏱ Times', b9_gFlow: '🌊 Flow view — columns',
+  b9_start: 'Open the board on', b9_last: 'The last one used', b9_size: 'Text size', b9_cols: 'Specialty columns', b9_auto: 'Auto', b9_compact: 'Compact rows (more patients on the screen)',
+  b9_tv: 'Wall screen (TV): big text, no buttons', b9_sort: 'Order of the specialties', b9_sortLate: 'Most late first', b9_sortN: 'Most patients first', b9_sortAZ: 'A → Z',
+  b9_sSearch: 'Search box', b9_sAns: '⏱ Answer times (Flow view)', b9_sCounts: 'Counters (in the ER now · late)', b9_week: "This week's ER code", b9_add: '➕ Add a new user', b9_sJoin: 'Join requests',
+  b9_sCpr: '🫀 CPR room', b9_sCprEmpty: '… even when nobody is in CPR', b9_sNobody: '⚠ "Nobody on duty" warning', b9_sTodo: '🔔 Do this now', b9_sDuty: '🩺 On duty now', b9_dutyFull: '… as big cards',
+  b9_sSpecs: '📋 Specialties',
+  b9_stWait: '⏳ Waiting to be seen', b9_stLate: '🔴 Late', b9_stDec: '🩺 Seen — waiting for a decision (مستني قرار)', b9_stBed: '🛏 Admitted — waiting for a bed / the floor',
+  b9_stList: '🗓 On the OR list', b9_stDone: '✓ Done · operated · not theirs', b9_todoUnst: '"Do this now" also shows unstable patients waiting > 5 min',
+  b9_one: 'Waiting time as ONE sentence', b9_oneEx: '"⏳ Waiting 23 min for Orthopedics to see him"', b9_inEr: 'Total time in the ER', b9_age: 'Age · sex', b9_room: 'Room', b9_cat: 'Unstable / peri-arrest badge',
+  b9_nv: 'Nerve / vessel warning', b9_cc: 'Complaint / diagnosis', b9_ccAll: '… the complaint even after the diagnosis', b9_mot: 'How and when he was injured (MOT · DOT)', b9_comorb: 'Chronic diseases',
+  b9_sys: 'ER number', b9_docs: 'On-duty doctors (names · 📞) in "Do this now"', b9_btns: 'Remind / Ring buttons',
+  b9_decMin: '"No decision yet" turns late after', b9_fmt: 'Write the time as', b9_fmtM: 'Minutes (75 min)', b9_fmtH: 'Hours + minutes (1 h 15 min)', b9_min: '{n} min',
+  b9_f_wait: 'Waiting for specialty', b9_f_seen: 'Seen — decision (مستني قرار)', b9_f_adm: 'Admission pending', b9_f_admitted: 'Admitted today', b9_f_out: 'Discharged / left today',
+  b9_reset: '↺ Back to default', b9_done: '✓ Done', b9_ownSave: '💾 Save as the default for ALL computers', b9_lock: '🔒 Lock — computers cannot change it', b9_saved: 'Saved for all computers ✓',
+  b9_ownT: '🖥 Board — defaults for all computers', b9_ownSub: 'What every Ahwal desk / floor computer shows on its board. Each one can change its own unless you lock it.', b9_ownOpen: 'Open',
+  b9_w: '⏳ Waiting {d} for {s} to see him', b9_l: '🔴 Waiting {d} for {s} — late (limit {l} min)', b9_dc: '🩺 {s} saw him {d} ago — waiting for a decision', b9_dcL: '🔴 {s} saw him {d} ago — still no decision',
+  b9_h: '{h} h', b9_hm: '{h} h {m} min',
+  sr9_t: '🔎 Who can search patients — and how much', sr9_sub: 'For nurses and the Ahwal desk / floor computers. A nurse\'s own choice wins over her computer\'s; empty = the default.',
+  sr9_open: 'Open', sr9_def: 'Default for everybody', sr9_pcs: '🖥 Approved computers', sr9_nur: '👩‍⚕️ Nurse accounts', sr9_none: 'None yet.',
+  sr9_lvDef: '— the default —', sr9_lvOff: '⛔ No search', sr9_lvBasic: 'Name · age · place · status of each specialty', sr9_lvDx: '+ diagnoses · operations · surgeons', sr9_lvFile: '📂 + the file and images (choose)',
+  sr9_see_basic: '🔒 You see: name · age · where he is · the status of each specialty', sr9_see_dx: '🔒 You see: name · age · where he is · each specialty\'s status and diagnosis · operations and surgeons',
+  sr9_note: 'Below "the file": an old file (left the ER and came more than 48 h ago) does not open. The last 48 h: as before (board, printing, admission).', sr9_parts: 'In the file show:',
+  sr9_p_rad: '🩻 Radiology (x-ray · CT · MRI · US)', sr9_p_lab: '🧪 Labs', sr9_p_ml: '⚖️ Medicolegal reports', sr9_p_resp: '💬 Specialties\' responses', sr9_p_oth: '📷 Clinical photos & other papers',
+  sr9_k_wait: 'waiting to be seen', sr9_k_seen: 'seen — waiting for a decision', sr9_k_pre: 'admitted — waiting for a bed', sr9_k_list: 'on the OR list', sr9_k_post: 'operated', sr9_k_done: 'done', sr9_k_no: 'not theirs', sr9_ops: '🔪',
+  ot9_t: '🔑 Sign-up code — how long it works', ot9_sub: 'A new person types it once to make his account. Longer = easier; shorter = safer.', ot9_saved: 'Saved ✓',
+  ot9_dur: 'It works once, for {d}.', ERR_SEARCH_LVL: 'Your search is limited — this old file opens only for "the whole file" (ask the owner).', ERR_SEARCH_OFF: 'Search is off for this account / computer.'
+});
+Object.assign(I18N.ar, {
+  b9_btn: '⚙ ظبّط اللوحة', b9_t: '⚙ ظبّط اللوحة', b9_sub: 'بيتحفظ على الكمبيوتر ده بس. التغيير بيبان على طول ورا الشباك ده.',
+  b9_subOwn: 'الافتراضي لكل الكمبيوترات (كل واحد يقدر يغيّر بتاعه، إلا لو قفلتها).', b9_locked: '🔒 المالك ثبّت اللوحة لكل الكمبيوترات.',
+  b9_gLay: '🧭 الشكل', b9_gSec: '🧱 الأقسام — تظهر إيه', b9_gSt: '🚦 أنهي مرضى يظهروا', b9_gLine: '📝 سطر كل مريض', b9_gTime: '⏱ الأوقات', b9_gFlow: '🌊 عرض المسار — الأعمدة',
+  b9_start: 'اللوحة تفتح على', b9_last: 'آخر واحد اتستخدم', b9_size: 'حجم الكلام', b9_cols: 'أعمدة التخصصات', b9_auto: 'تلقائي', b9_compact: 'سطور مضغوطة (مرضى أكتر على الشاشة)',
+  b9_tv: 'شاشة حيطة (تلفزيون): كلام كبير ومن غير زراير', b9_sort: 'ترتيب التخصصات', b9_sortLate: 'الأكتر تأخير الأول', b9_sortN: 'الأكتر مرضى الأول', b9_sortAZ: 'أبجدي',
+  b9_sSearch: 'خانة البحث', b9_sAns: '⏱ أوقات الرد (عرض المسار)', b9_sCounts: 'العدادات (في الطوارئ دلوقتي · متأخرين)', b9_week: 'كود الطوارئ الأسبوعي', b9_add: '➕ إضافة مستخدم جديد', b9_sJoin: 'طلبات الانضمام',
+  b9_sCpr: '🫀 غرفة الإنعاش', b9_sCprEmpty: '… حتى لو مفيش حد في الإنعاش', b9_sNobody: '⚠ تنبيه "مفيش نوبتجي"', b9_sTodo: '🔔 اعملي ده دلوقتي', b9_sDuty: '🩺 النوبتجية دلوقتي', b9_dutyFull: '… كروت كبيرة',
+  b9_sSpecs: '📋 التخصصات',
+  b9_stWait: '⏳ مستني الكشف', b9_stLate: '🔴 متأخر', b9_stDec: '🩺 اتكشف — مستني قرار', b9_stBed: '🛏 اتحجز — مستني سرير / الدور',
+  b9_stList: '🗓 على قايمة العمليات', b9_stDone: '✓ خلص · اتعمله العملية · مش تبعهم', b9_todoUnst: '"اعملي ده دلوقتي" يظهر كمان غير المستقر اللي مستني أكتر من 5 دقايق',
+  b9_one: 'وقت الانتظار في جملة واحدة', b9_oneEx: '"⏳ بقاله 23 دقيقة مستني العظام يكشف عليه"', b9_inEr: 'الوقت كله في الطوارئ', b9_age: 'السن · النوع', b9_room: 'الغرفة', b9_cat: 'علامة غير مستقر / على وشك توقف',
+  b9_nv: 'تنبيه الأعصاب / الأوعية', b9_cc: 'الشكوى / التشخيص', b9_ccAll: '… الشكوى حتى بعد التشخيص', b9_mot: 'اتصاب إزاي وإمتى', b9_comorb: 'الأمراض المزمنة',
+  b9_sys: 'رقم الطوارئ', b9_docs: 'النوبتجية (الأسامي · 📞) في "اعملي ده دلوقتي"', b9_btns: 'زراير فكّر / رنّ',
+  b9_decMin: '"لسه مفيش قرار" يبقى متأخر بعد', b9_fmt: 'اكتب الوقت', b9_fmtM: 'دقايق (75 دقيقة)', b9_fmtH: 'ساعات + دقايق (ساعة و15 دقيقة)', b9_min: '{n} دقيقة',
+  b9_f_wait: 'مستني التخصص', b9_f_seen: 'اتكشف — مستني قرار', b9_f_adm: 'مستني الحجز', b9_f_admitted: 'اتحجز النهارده', b9_f_out: 'خرج النهارده',
+  b9_reset: '↺ رجّع الافتراضي', b9_done: '✓ تمام', b9_ownSave: '💾 احفظه افتراضي لكل الكمبيوترات', b9_lock: '🔒 اقفل — الكمبيوترات ماتقدرش تغيّره', b9_saved: 'اتحفظ لكل الكمبيوترات ✓',
+  b9_ownT: '🖥 اللوحة — الافتراضي لكل الكمبيوترات', b9_ownSub: 'كل كمبيوتر أحوال / دور بيعرض إيه على اللوحة. كل واحد يقدر يغيّر بتاعه إلا لو قفلتها.', b9_ownOpen: 'افتح',
+  b9_w: '⏳ بقاله {d} مستني {s} يكشف عليه', b9_l: '🔴 بقاله {d} مستني {s} — متأخرين (المسموح {l} دقيقة)', b9_dc: '🩺 {s} كشف عليه من {d} — مستني قرار', b9_dcL: '🔴 {s} كشف عليه من {d} — ولسه مفيش قرار',
+  b9_h: '{h} ساعة', b9_hm: '{h} ساعة و{m} دقيقة',
+  sr9_t: '🔎 مين يدوّر على المرضى — ويشوف قد إيه', sr9_sub: 'للتمريض وكمبيوترات الأحوال / الأدوار. اختيار الممرضة نفسها بيغلب اختيار الكمبيوتر؛ فاضي = الافتراضي.',
+  sr9_open: 'افتح', sr9_def: 'الافتراضي للكل', sr9_pcs: '🖥 الكمبيوترات المعتمدة', sr9_nur: '👩‍⚕️ حسابات التمريض', sr9_none: 'لسه مفيش.',
+  sr9_lvDef: '— الافتراضي —', sr9_lvOff: '⛔ من غير بحث', sr9_lvBasic: 'الاسم · السن · المكان · حالة كل تخصص', sr9_lvDx: '+ التشخيصات · العمليات · الجراحين', sr9_lvFile: '📂 + الملف والصور (اختار)',
+  sr9_see_basic: '🔒 بتشوفي: الاسم · السن · هو فين · حالة كل تخصص', sr9_see_dx: '🔒 بتشوفي: الاسم · السن · هو فين · حالة وتشخيص كل تخصص · العمليات والجراحين',
+  sr9_note: 'أقل من "الملف": الملف القديم (خرج من الطوارئ وجه من أكتر من 48 ساعة) مابيفتحش. آخر 48 ساعة: زي الأول (اللوحة، الطباعة، الحجز).', sr9_parts: 'في الملف يظهر:',
+  sr9_p_rad: '🩻 الأشعة (عادية · مقطعية · رنين · سونار)', sr9_p_lab: '🧪 التحاليل', sr9_p_ml: '⚖️ التقارير الطبية الشرعية', sr9_p_resp: '💬 ردود التخصصات', sr9_p_oth: '📷 صور الحالة والأوراق التانية',
+  sr9_k_wait: 'مستني الكشف', sr9_k_seen: 'اتكشف — مستني قرار', sr9_k_pre: 'حجز — مستني سرير', sr9_k_list: 'على قايمة العمليات', sr9_k_post: 'اتعمله العملية', sr9_k_done: 'خلص', sr9_k_no: 'مش تبعهم', sr9_ops: '🔪',
+  ot9_t: '🔑 كود التسجيل — بيشتغل قد إيه', ot9_sub: 'الشخص الجديد بيكتبه مرة واحدة عشان يعمل حسابه. أطول = أسهل؛ أقصر = أأمن.', ot9_saved: 'اتحفظ ✓',
+  ot9_dur: 'بيشتغل مرة واحدة، لمدة {d}.', ERR_SEARCH_LVL: 'البحث عندك محدود — الملف القديم ده بيفتح بس مع "الملف كله" (اسألي المالك).', ERR_SEARCH_OFF: 'البحث مقفول للحساب / الكمبيوتر ده.'
+});
+
+/* ---------- the settings: defaults · the owner's defaults · this computer ---------- */
+var B9_DEF = { start: '', size: 'm', cols: 'auto', compact: false, tv: false, sort: 'late',
+  sSearch: true, sAns: true, sCounts: true, sJoin: true, sCpr: true, sCprEmpty: true, sNobody: true, sTodo: true, sDuty: true, sSpecs: true,
+  stWait: true, stLate: true, stDec: true, stBed: true, stList: true, stDone: true, todoUnst: true,
+  one: true, inEr: false, age: true, cat: true, nv: true, sys: false, docs: true, btns: true,
+  decMin: 60, fmt: 'h', f_wait: true, f_seen: true, f_adm: true, f_admitted: true, f_out: true };
+var B9_GROUPS = [
+  ['b9_gLay', [['start', ['', 'desk', 'flow', 'spec', 'patient']], ['size', ['s', 'm', 'l', 'xl']], ['cols', ['auto', '1', '2', '3', '4']], ['sort', ['late', 'n', 'az']], 'compact', 'tv']],
+  ['b9_gSec', ['sSearch', 'sAns', 'sCounts', 'week', 'add', 'sJoin', 'sCpr', 'sCprEmpty', 'sNobody', 'sTodo', 'sDuty', 'dutyFull', 'sSpecs']],
+  ['b9_gSt', ['stWait', 'stLate', 'stDec', 'stBed', 'stList', 'stDone', 'todoUnst']],
+  ['b9_gLine', ['one', 'inEr', 'age', 'room', 'cat', 'nv', 'cc', 'ccAll', 'mot', 'comorb', 'sys', 'docs', 'btns']],
+  ['b9_gTime', [['decMin', [30, 45, 60, 90, 120, 180]], ['fmt', ['h', 'm']]]],
+  ['b9_gFlow', ['f_wait', 'f_seen', 'f_adm', 'f_admitted', 'f_out']]
+];
+var B9 = { own: false, draft: null };
+function b9Owner(){ return !!(S.auth && S.auth.role === 'Owner'); }
+function b9OwnDef(){ return (S.home && S.home.bdDef) || {}; }
+function b9Locked(){ return !!b9OwnDef().lock && !b9Owner(); }
+function b9Local(){ var o = {}; try { o = JSON.parse(localStorage.getItem('ter.d8v') || '{}') || {}; } catch (e) {} return o; }
+d8v = function(){ var own = Object.assign({}, b9OwnDef()); delete own.lock; return Object.assign({}, D8V_DEF, B9_DEF, own, b9Locked() ? {} : b9Local()); };
+d8vSet = function(k, v){ var o = b9Local(); o[k] = v; try { localStorage.setItem('ter.d8v', JSON.stringify(o)); } catch (e) {} };
+
+/* ---------- ⏳ one sentence ---------- */
+function b9Dur(ms){
+  var m = Math.max(0, Math.round((ms || 0) / 60000)), V = d8v();
+  if (m < 1) return S.lang === 'ar' ? 'أقل من دقيقة' : '< 1 min';
+  if (m < 60 || V.fmt === 'm') return t('b9_min', { n: m });
+  var h = Math.floor(m / 60), r = m % 60;
+  if (S.lang === 'ar') { var hs = h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h + ' ساعات'; return r ? hs + ' و' + r + ' دقيقة' : hs; }
+  return r ? t('b9_hm', { h: h, m: r }) : t('b9_h', { h: h });
+}
+function b9Kind(st){ var c = String(st && st.cls || ''); return /dec/.test(c) ? 'dec' : /late/.test(c) ? 'late' : c === 'wait' || c === 'cpr' ? 'wait' : c === 'bed' ? 'bed' : c === 'list' ? 'list' : c === 'ok' ? 'done' : 'wait'; }
+function b9Show(st, V){ var k = b9Kind(st); return V[{ wait: 'stWait', late: 'stLate', dec: 'stDec', bed: 'stBed', list: 'stList', done: 'stDone' }[k]] !== false; }
+var _b9St = d8St;
+d8St = function(p, x){
+  var st = _b9St(p, x), V = d8v(), nm = specNice(x.s), now = Date.now();
+  if (/dec/.test(st.cls) && x.seen > 1) {                                    // "no decision yet" → late after the chosen minutes
+    var w2 = now - x.seen, lateD = w2 > (+V.decMin || 60) * 60000;
+    st = { cls: lateD ? 'dec late' : 'dec', rank: lateD ? 2.6 : 1.6, txt: st.txt, dec: lateD, w: w2 };
+    if (V.one) st.txt = t(lateD ? 'b9_dcL' : 'b9_dc', { s: nm, d: b9Dur(w2) });
+    return st;
+  }
+  if (!V.one) return st;
+  if (st.cls === 'wait') st.txt = t('b9_w', { s: nm, d: b9Dur(st.w) });
+  else if (st.late) st.txt = t('b9_l', { s: nm, d: b9Dur(st.w), l: Math.round(d8Limit(p, x) / 60000) });
+  return st;
+};
+d8Age = function(p){
+  var V = d8v(), a = V.age !== false ? esc([ageTxt(p.age, p.unit), sexS(p.sex)].filter(Boolean).join(' · ')) : '';
+  return a + (V.sys && p.sys ? ' <span class="mono b9sys">' + esc(p.sys) + '</span>' : '') +
+    (V.inEr && p.regMs && !p.dispo ? ' <span class="d8er">⏱ ' + esc(t('d8_inEr', { d: V.one ? b9Dur(Date.now() - p.regMs) : (dur(Date.now() - p.regMs) || '0') })) + '</span>' : '');
+};
+var _b9Cat = d8Cat; d8Cat = function(p){ return d8v().cat === false ? '' : _b9Cat(p); };
+var _b9Doc = d8Doc; d8Doc = function(spec){ return d8v().docs === false ? '' : _b9Doc(spec); };
+var _b9Call = d8CallBox; d8CallBox = function(p, spec){ var V = d8v(); return V.btns === false || V.tv ? '' : _b9Call(p, spec); };
+function b9Nv(p, V){ return V.nv !== false && nvW(p) ? '<div class="nvw">⚠ ' + esc(nvW(p)) + '</div>' : ''; }
+d8Row = function(p, xs, st, V){
+  var cc = '', sure = !!xs.dx;
+  if (V.cc) { var d = sure ? xs.dx : (p.cc || p.dx || ''); if (sure && V.ccAll && p.cc && p.cc !== xs.dx) d += ' · ' + p.cc; cc = d ? '<div class="d8cc" dir="auto">' + esc(d) + '</div>' : ''; }
+  return '<div class="d8r ' + esc(st.cls) + '" data-d8pt="' + esc(p.id) + '"><span class="dot c-' + esc(p.phys || 'none') + '"></span><div class="d8rm"><div><b dir="auto"><bdi>' + esc(p.name) + '</bdi></b> <small>' + d8Age(p) + '</small>' +
+    (V.room && p.room ? ' <span class="d8room">' + esc(t('roomShort', { n: p.room })) + '</span>' : '') + (p.spot === 'CPR' ? ' <span class="cprchip">🫀 CPR</span>' : '') + ' ' + d8Cat(p) + '</div>' +
+    '<div class="d8st ' + esc(st.cls) + '">' + esc(st.txt) + '</div>' + cc +
+    (V.comorb && p.comorb ? '<div class="d8cc">' + esc(comorbTxt(p.comorb)) + '</div>' : '') + (V.mot && (p.mot || p.dot) ? '<div class="d8cc">' + injLine(p) + '</div>' : '') +
+    b9Nv(p, V) + '</div></div>';
+};
+
+/* ---------- the desk board, by the settings ---------- */
+d8Todo = function(active){
+  var items = [], miss = {}, V = d8v();
+  ((S.bd && S.bd.duty) || []).forEach(function(g){ var k = String(g.spec).split('@')[0]; if (!g.on.length) miss[k] = (miss[k] || 0) + 0; else miss[k] = -1; });
+  active.forEach(function(p){
+    if (p.tr) return;
+    (p.state || []).forEach(function(x){
+      var st = d8St(p, x), unst = /^(Unstable|Peri-Arrest)$/.test(p.phys || ''), nodoc = miss[x.s] === 0 && !x.seen;
+      if (!(st.late || st.dec || nodoc || (V.todoUnst !== false && unst && !x.seen && st.w > 5 * 60000))) return;
+      if (!nodoc && !b9Show(st, V)) return;
+      var pr = (p.spot === 'CPR' ? 100 : 0) + (p.phys === 'Peri-Arrest' ? 50 : p.phys === 'Unstable' ? 30 : 0) + (nodoc ? 20 : 0) + st.rank;
+      items.push({ p: p, x: x, st: st, nodoc: nodoc, pr: pr });
+    });
+  });
+  return items.sort(function(a, b){ return b.pr - a.pr; }).slice(0, 30);
+};
+function b9Btn(){ return '<button class="btn sm b9btn" data-b9open="1">' + esc(t('b9_btn')) + '</button>'; }
+d8Board = function(){
+  var b = $('#bdBody'), r = S.bd; if (!b || !r) return;
+  if (r.dc && r !== D8.from) { D8.calls = r.dc; D8.at = Date.now(); D8.from = r; }
+  var V = d8v(), list = r.list || [], active = list.filter(function(p){ return !p.dispo || p.tr; }), now = Date.now();
+  var late = 0; active.forEach(function(p){ (p.state || []).forEach(function(x){ if (!x.seen && now - (x.called || p.regMs) > d8Limit(p, x)) late++; }); });
+  var c = addCan(), x = '<div class="d8top"><div class="seg pseg" style="margin:0">' + [['desk', 'd8_now'], ['flow', 'pv_flow'], ['spec', 'pv_spec'], ['patient', 'bd_byPt']].map(function(m){ return '<button data-bdm="' + m[0] + '" class="' + (m[0] === 'desk' ? 'on' : '') + '">' + esc(t(m[1])) + '</button>'; }).join('') + '</div>';
+  if (V.sCounts !== false) x += '<span class="d8k"><b>' + active.length + '</b> ' + esc(t('inErNow')) + '</span><span class="d8k' + (late ? ' bad' : '') + '"><b>' + late + '</b> ' + esc(t('bd_late')) + '</span>';
+  if (V.week && !V.tv && r.week && weekSeeable(S.auth && S.auth.role)) { var code = r.week.codes && r.week.codes[0] ? r.week.codes[0].code : '';
+    x += '<span class="d8k wk">' + esc(t('ad_weekNow')) + ' <b class="mono">' + esc(code ? (S.bdWeek ? code : code.slice(0, 2) + '•••') : '—') + '</b>' + (code ? ' <button class="btn ghost sm" data-act="bdWeek">' + esc(S.bdWeek ? t('bd_hide') : t('bd_show')) + '</button>' : '') + '</span>'; }
+  if (V.add && !V.tv && (c.poster || c.link || c.otp)) x += '<button class="btn ghost sm" data-act="addUser">' + esc(t('d8_v_add')) + '</button>';
+  x += b9Btn() + '</div>';
+  var L = V.sJoin !== false && typeof jrList === 'function' ? jrList() : []; if (L.length) x += jrCardHTML(L);
+  var incpr = active.filter(function(p){ return p.spot === 'CPR'; }), cn = r.cprNurses || [];
+  if (V.sCpr !== false && (incpr.length || V.sCprEmpty !== false)) x += '<div class="d8cpr' + (incpr.length ? ' on' : '') + '" data-act="goCpr"><div class="d8h"><b>' + esc(t('d8_cpr')) + '</b><span>' + incpr.length + '</span>' +
+    '<span class="d8cn">' + (cn.length ? '👩‍⚕️ ' + cn.map(function(o){ return '<bdi>' + esc(o.name) + '</bdi>'; }).join(' · ') : (incpr.length ? '<b class="bad">' + esc(t('d8_cprNoNurse')) + '</b>' : '')) + '</span></div>' +
+    (incpr.length ? incpr.map(function(p){ var m = d8Main(p), st = (p.state || []).map(function(y){ return d8St(p, y); }).sort(function(a, b2){ return b2.rank - a.rank; })[0];
+      return '<div class="d8cp" data-d8pt="' + esc(p.id) + '"><b dir="auto"><bdi>' + esc(p.name) + '</bdi></b> <small>' + d8Age(p) + '</small> ' + d8Cat(p) + '<div class="d8st cpr">' + esc(m.txt) + (st ? ' · ' + esc(st.txt) : '') + '</div></div>'; }).join('')
+      : '<div class="hint" style="margin:4px 0 0">' + esc(t('d8_cprNone')) + '</div>') + '</div>';
+  var duty = r.duty || [], nobody = duty.filter(function(g){ return !g.on.length && g.min <= 1; }), boss = S.auth && /^(Nurse|Owner)$/.test(S.auth.role || '');
+  if (V.sNobody !== false && nobody.length) x += '<div class="b7none"><span class="lbl">⚠ ' + esc(t('b7_nobody', { n: nobody.length })) + '</span>' + nobody.map(function(g){
+    return boss && !V.tv ? '<button class="b7chip" data-ndas="' + esc(g.spec) + '">' + esc(specNice(g.spec)) + '<i>+</i></button>' : '<span class="b7chip ro">' + esc(specNice(g.spec)) + '</span>'; }).join('') + '</div>';
+  if (V.sTodo !== false) {
+    var todo = d8Todo(active);
+    x += '<div class="d8sec"><h4>' + esc(t('d8_todo')) + ' <span class="cnt">' + todo.length + '</span></h4>' + (todo.length ? todo.map(function(it){
+      var p = it.p, docs = d8Doc(it.x.s);
+      return '<div class="d8it ' + esc(it.st.cls) + '"><div class="d8l1" data-d8pt="' + esc(p.id) + '"><b dir="auto"><bdi>' + esc(p.name) + '</bdi></b> <small>' + d8Age(p) + '</small>' + (V.room && p.room ? ' <span class="d8room">' + esc(t('roomShort', { n: p.room })) + '</span>' : '') + ' ' + d8Cat(p) + '</div>' +
+        '<div class="d8why">' + esc(it.nodoc ? t('d8_nodoc', { s: specNice(it.x.s) }) : it.st.txt) + '</div>' + b9Nv(p, V) +
+        (docs ? '<div class="d8l3">' + docs + '</div>' : '') + (it.nodoc && boss ? (V.tv ? '' : '<div class="d8act"><button class="btn sm" data-ndas="' + esc(it.x.s) + '">＋ ' + esc(t('nd_assign')) + '</button></div>') : d8CallBox(p, it.x.s)) + '</div>';
+    }).join('') : '<div class="d8ok">' + esc(t('d8_todoNone')) + '</div>') + '</div>';
+  }
+  var staffed = duty.filter(function(g){ return g.on.length; });
+  if (V.sDuty !== false && staffed.length) {
+    x += '<div class="d8sec"><h4>🩺 ' + esc(t('bd_onDuty')) + '</h4>';
+    x += V.dutyFull ? '<div class="b7grid">' + staffed.map(function(g){ return b7DutyCard(g, boss); }).join('') + '</div>'
+      : '<div class="d8duty">' + staffed.map(function(g){ return '<div class="d8dr"><b>' + esc(specNice(g.spec)) + '</b>' + g.on.map(function(o){ return '<button class="d8nm" data-dd88="' + esc(g.spec) + '|' + esc(o.code) + '">' + presDot(o.pr) + '<bdi>' + esc(o.name) + '</bdi></button>' + (o.phone ? '<a href="tel:' + esc(o.phone) + '" class="d8tel">📞</a>' : ''); }).join(' · ') + '</div>'; }).join('') + '</div>';
+    x += '</div>';
+  }
+  if (V.sSpecs !== false) {
+    var specs = {};
+    active.forEach(function(p){ (p.state || []).forEach(function(s2){ var st = d8St(p, s2); if (b9Show(st, V)) (specs[s2.s] = specs[s2.s] || []).push({ p: p, x: s2, st: st }); }); });
+    var nLate = function(k){ return specs[k].filter(function(o){ return /late/.test(o.st.cls); }).length; };
+    var keys = Object.keys(specs).sort(function(a, b2){
+      if (V.sort === 'az') return String(specNice(a)).localeCompare(String(specNice(b2)));
+      if (V.sort === 'n') return specs[b2].length - specs[a].length || nLate(b2) - nLate(a);
+      return nLate(b2) - nLate(a) || specs[b2].length - specs[a].length; });
+    var gc = V.cols && V.cols !== 'auto' ? ' style="grid-template-columns:repeat(' + (+V.cols) + ',minmax(0,1fr))"' : '';
+    x += '<div class="d8sec"><h4>' + esc(t('d8_specs')) + '</h4>' + (keys.length ? '<div class="d8cols"' + gc + '>' + keys.map(function(s2){
+      var rows = specs[s2].sort(function(a, b2){ return b2.st.rank - a.st.rank; });
+      return '<div class="d8col"><div class="d8ch"><b>' + esc(specNice(s2)) + '</b><span>' + rows.length + '</span></div>' + rows.map(function(o){ return d8Row(o.p, o.x, o.st, V); }).join('') + '</div>'; }).join('') + '</div>' : '<div class="empty">' + esc(t('noPatients')) + '</div>') + '</div>';
+  }
+  b.innerHTML = x;
+  b9Look();
+};
+/* the other views (Flow · Specialty · By patient): the same button, the same sections */
+function b9Other(V){
+  var b = $('#bdBody'); if (!b || b.querySelector('.d8top')) return;
+  var top = b.querySelector('.b7top') || b.querySelector('.bdtop'); if (top && !top.querySelector('.b9btn')) top.insertAdjacentHTML('beforeend', b9Btn());
+  var hide = function(sel, off){ $$('#bdBody ' + sel).forEach(function(e){ e.classList.toggle('hide', !!off); }); };
+  hide('#anCard', V.sAns === false); hide('.b7top .b7k', V.sCounts === false); hide('.b7wk', !V.week || V.tv); hide('.b7add', !V.add || V.tv);
+  hide('.b7none', V.sNobody === false); hide('.b7grid .b7d.cpr', V.sCpr === false);
+  var g = b.querySelector('.b7grid'); if (g) { var sec = g.previousElementSibling; hide('.b7grid', V.sDuty === false); if (sec && sec.classList.contains('b7sec')) sec.classList.toggle('hide', V.sDuty === false); }
+}
+/* text size · compact · TV — on the whole board view */
+function b9Look(){
+  var V = d8v(), v = $('#v-board'); if (!v) return;
+  ['s', 'm', 'l', 'xl'].forEach(function(k){ v.classList.toggle('b9z-' + k, (V.tv && V.size === 'm' ? 'xl' : V.size) === k); });
+  v.classList.toggle('b9c', !!V.compact); v.classList.toggle('b9tv', !!V.tv);
+  var sh = $('#sr96h'); if (sh) sh.classList.toggle('hide', V.sSearch === false || V.tv || (S.home && S.home.srch === 'off'));
+}
+(function(){ var st = document.createElement('style'); st.textContent =
+  '#v-board.b9z-s #bdBody{zoom:.9}#v-board.b9z-l #bdBody{zoom:1.15}#v-board.b9z-xl #bdBody{zoom:1.35}' +
+  '#v-board.b9c .d8r{padding:4px 6px}#v-board.b9c .d8it{padding:8px 12px;margin-bottom:6px}#v-board.b9c .d8sec h4{margin:8px 0 6px}#v-board.b9c .d8col{padding:4px 6px}' +
+  '#v-board.b9tv .d8act,#v-board.b9tv .b7chip i{display:none}' +
+  '.b9btn{background:var(--brand,#0e7c86)!important;color:#fff!important;border-color:transparent!important;font-weight:800;margin-inline-start:auto}' +
+  '.b9sys{font-size:12px;opacity:.75}.b9g{border:1px solid var(--line);border-radius:14px;margin-top:10px;background:var(--card)}.b9g>summary{cursor:pointer;padding:11px 14px;font-weight:800;font-size:15px;list-style:none}' +
+  '.b9g>summary::-webkit-details-marker{display:none}.b9g>summary:after{content:"▾";float:inline-end;opacity:.6}.b9g[open]>summary:after{content:"▴"}.b9g>.b9in{padding:0 14px 12px}' +
+  '.b9sel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line2,#eee)}.b9sel select{max-width:60%}' +
+  '.b9ex{font-size:12px;opacity:.7;margin-inline-start:52px;margin-top:-2px}.sr9row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line2,#eee)}.sr9row select{max-width:55%}' +
+  '.sr9lv{font-size:12.5px;margin:-4px 0 8px;opacity:.8}.sr9parts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.10)}.sr9parts small{flex-basis:100%;opacity:.75}.sr9p{font-size:13.5px;display:flex;align-items:center;gap:8px;flex:1 1 45%;min-width:180px;margin:0}.sr9p input{width:18px!important;height:18px!important;min-width:18px;flex:0 0 18px;margin:0;padding:0}' +
+  '.sr9k{padding:2px 8px;font-size:12px}.sr9k-wait{background:rgba(245,158,11,.16)}.sr9k-seen{background:rgba(220,38,38,.13)}.sr9k-pre,.sr9k-list{background:rgba(59,130,246,.14)}.sr9k-post,.sr9k-done{background:rgba(22,163,74,.14)}';
+  document.head.appendChild(st); })();
+
+/* ---------- ⚙ the settings window (organized) ---------- */
+function b9Lbl(k){ var lk = 'b9_' + k; return I18N[S.lang] && I18N[S.lang][lk] || I18N.en[lk] ? t(lk) : t('d8_v_' + k); }
+function b9OptLbl(k, v){
+  if (k === 'start') return v === '' ? t('b9_last') : v === 'desk' ? t('d8_now') : v === 'flow' ? t('pv_flow') : v === 'spec' ? t('pv_spec') : t('bd_byPt');
+  if (k === 'size') return { s: 'S', m: 'M', l: 'L', xl: 'XL' }[v];
+  if (k === 'cols') return v === 'auto' ? t('b9_auto') : v;
+  if (k === 'sort') return t({ late: 'b9_sortLate', n: 'b9_sortN', az: 'b9_sortAZ' }[v]);
+  if (k === 'decMin') return b9DurFixed(v);
+  if (k === 'fmt') return t(v === 'm' ? 'b9_fmtM' : 'b9_fmtH');
+  return String(v);
+}
+function b9DurFixed(m){ return m < 60 ? t('b9_min', { n: m }) : (m % 60 ? t('b9_hm', { h: Math.floor(m / 60), m: m % 60 }) : t('b9_h', { h: m / 60 })); }
+function b9Vals(){ return B9.own ? Object.assign({}, D8V_DEF, B9_DEF, B9.draft) : d8v(); }
+function b9Open(own){
+  B9.own = !!own && b9Owner();
+  if (B9.own) B9.draft = Object.assign({}, b9OwnDef());
+  var V = b9Vals(), ro = !B9.own && b9Locked();
+  var h = '<h3 style="margin-top:0">' + esc(B9.own ? t('b9_ownT') : t('b9_t')) + '</h3><div class="hint">' + esc(ro ? t('b9_locked') : B9.own ? t('b9_subOwn') : t('b9_sub')) + '</div>';
+  h += B9_GROUPS.map(function(g, gi){
+    return '<details class="b9g"' + (gi < 2 ? ' open' : '') + '><summary>' + esc(t(g[0])) + '</summary><div class="b9in">' + g[1].map(function(it){
+      if (Array.isArray(it)) { var k = it[0];
+        return '<div class="b9sel"><b>' + esc(b9Lbl(k)) + '</b><select data-b9k="' + k + '"' + (ro ? ' disabled' : '') + '>' + it[1].map(function(v){ return '<option value="' + esc(v) + '"' + (String(V[k]) === String(v) ? ' selected' : '') + '>' + esc(b9OptLbl(k, v)) + '</option>'; }).join('') + '</select></div>'; }
+      return '<label class="tog" style="margin-top:8px"><input type="checkbox" data-b9k="' + it + '"' + (V[it] ? ' checked' : '') + (ro ? ' disabled' : '') + '><span class="sw"></span><span><b>' + esc(b9Lbl(it)) + '</b></span></label>' +
+        (it === 'one' ? '<div class="b9ex">' + esc(t('b9_oneEx')) + '</div>' : '');
+    }).join('') + '</div></details>';
+  }).join('');
+  if (B9.own) h += '<label class="tog" style="margin-top:12px"><input type="checkbox" data-b9k="lock"' + (B9.draft.lock ? ' checked' : '') + '><span class="sw"></span><span><b>' + esc(t('b9_lock')) + '</b></span></label>';
+  h += '<div class="btns">' + (ro ? '' : '<button class="btn ghost" data-b9reset="1">' + esc(t('b9_reset')) + '</button>') +
+    (B9.own ? '<button class="btn" data-b9own="1">' + esc(t('b9_ownSave')) + '</button>' : '<button class="btn" data-act="modalClose">' + esc(t('b9_done')) + '</button>') + '</div>';
+  if (!B9.own && b9Owner()) h += '<div style="margin-top:8px"><button class="btn ghost sm" data-b9open="own">' + esc(t('b9_ownT')) + '</button></div>';
+  modal('<div id="b9m">' + h + '</div>');
+}
+function b9Redraw(){ try { if (S.view === 'board' || S.view === 'home') renderBoard(); } catch (e) {} b9Look(); }
+document.addEventListener('change', function(e){
+  var el = e.target, k = el && el.getAttribute && el.getAttribute('data-b9k'); if (!k || !$('#b9m')) return;
+  var v = el.type === 'checkbox' ? !!el.checked : (k === 'decMin' ? +el.value : el.value);
+  if (B9.own) { B9.draft[k] = v; return; }
+  if (b9Locked()) return;
+  d8vSet(k, v);
+  if (k === 'start') { if (v) store('bdMode88', v); }
+  b9Redraw();
+}, true);
+document.addEventListener('click', function(e){
+  var c = e.target && e.target.closest && e.target.closest('[data-b9open],[data-b9reset],[data-b9own]'); if (!c) return;
+  e.preventDefault(); e.stopPropagation();
+  if (c.hasAttribute('data-b9open')) return b9Open(c.getAttribute('data-b9open') === 'own');
+  if (c.hasAttribute('data-b9reset')) {
+    if (B9.own) { B9.draft = { lock: !!B9.draft.lock }; return b9Open(true); }
+    try { localStorage.removeItem('ter.d8v'); } catch (e2) {} b9Redraw(); return b9Open(false);
+  }
+  if (c.hasAttribute('data-b9own')) {
+    var d = {}, def = Object.assign({}, D8V_DEF, B9_DEF);
+    Object.keys(B9.draft).forEach(function(k){ if (k === 'lock' || B9.draft[k] !== def[k]) d[k] = B9.draft[k]; });
+    c.disabled = true;
+    api('apiBoardDefSet', A(), d).then(function(r){ c.disabled = false; if (r && r.ok) { if (S.home) S.home.bdDef = r.def; toast(t('b9_saved'), 'ok'); closeModal(); b9Redraw(); } }).catch(function(){ c.disabled = false; });
+  }
+}, true);
+/* the old small "What to show" window → the new organized one */
+d8ViewOpen = function(){ b9Open(false); };
+/* the start view (once per app start) + the button + flow columns in the other views */
+var B9_STARTED = false;
+var _b9rb = renderBoard;
+renderBoard = function(){
+  var V = d8v();
+  if (!B9_STARTED && S.auth) { B9_STARTED = true; if (V.start) store('bdMode88', V.start); }
+  var keep = FLOW;
+  try { FLOW = FLOW.filter(function(f){ return V['f_' + f[0]] !== false; }); if (!FLOW.length) FLOW = keep; } catch (e) {}
+  var r;
+  try { r = _b9rb.apply(this, arguments); } finally { FLOW = keep; }
+  try { b9Other(V); } catch (e) {}
+  b9Look();
+  return r;
+};
+
+/* =====================================================================
+   🔎 SEARCH — what this account / computer may see (the server strips the rest)
+   ===================================================================== */
+function sr9Lv(){ return (S.home && S.home.srch) || ''; }
+sr96Draw = function(where){
+  var el = $('#sr96r' + where); if (!el) return;
+  var r = SR96.res[where], q = SR96.q[where], lv = (r && r.lvl) || sr9Lv();
+  if (q.length < 2) { el.innerHTML = ''; return; }
+  if (!r) { el.innerHTML = '<div class="empty">' + esc(t('loading')) + '</div>'; return; }
+  if (r.code === 'ERR_SEARCH_OFF') { el.innerHTML = '<div class="empty">' + esc(t('ERR_SEARCH_OFF')) + '</div>'; return; }
+  var er = r.er || [], ward = r.ward || [];
+  var lb = String(lv || '').split(':')[0], note = lb === 'basic' || lb === 'dx' ? '<div class="sr9lv">' + esc(t('sr9_see_' + lb)) + '</div>' : '';
+  if (!er.length && !ward.length) { el.innerHTML = note + '<div class="empty">' + esc(t('sr_none')) + '</div>'; return; }
+  el.innerHTML = note + '<div class="card" style="padding:6px 14px">' +
+    ward.map(function(w){ return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b dir="auto">' + esc(w.name) + (w.age ? ' <small style="font-weight:400">· ' + esc(w.age) + '</small>' : '') + '</b><div class="hint" style="margin:2px 0">🛏 ' + esc(t('sr_ward')) + ' · ' + esc(w.ward) + (w.room ? ' · ' + esc(t('sr_room', { r: w.room })) : '') + (w.status ? ' · ' + esc(w.status) : '') + '</div>' + (w.dx ? '<div class="hint" style="margin:0" dir="auto">' + esc(w.dx) + '</div>' : '') + (w.plan ? '<div class="hint" style="margin:0" dir="auto">🔪 ' + esc(w.plan) + '</div>' : '') + '</div>'; }).join('') +
+    er.map(function(p){
+      var age = p.age ? (typeof ageTxt === 'function' ? ageTxt(p.age, p.unit) : p.age) : '', dx = p.dx || p.cc || '';
+      var ss = (p.ss || []).length ? '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px">' + p.ss.map(function(x){ return '<span class="pill sr9k sr9k-' + esc(x.k) + '"><b>' + esc(typeof specName === 'function' ? specName(x.s) : x.s) + '</b>: ' + esc(t('sr9_k_' + x.k) || x.k) + (x.dop ? ' · ' + esc(x.dop) : '') + (x.dx ? ' — <bdi>' + esc(x.dx) + '</bdi>' : '') + '</span>'; }).join('') + '</div>' : (p.specs ? '<div style="display:flex;flex-wrap:wrap;gap:4px">' + sr96Specs(p.specs) + '</div>' : '');
+      var ops = (p.ops || []).map(function(o){ return '<div class="hint" style="margin:3px 0 0" dir="auto">🔪 ' + esc(typeof specName === 'function' ? specName(o.spec) : o.spec) + ': <bdi>' + esc(o.what) + '</bdi>' + (o.dop ? ' · ' + esc(o.dop) : '') + (o.team ? ' · 👨‍⚕️ <bdi>' + esc(o.team) + '</bdi>' : '') + '</div>'; }).join('');
+      return '<div' + (p.id ? ' data-open="' + esc(p.id) + '" style="padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer"' : ' style="padding:10px 0;border-bottom:1px solid var(--line)"') + '><div style="display:flex;justify-content:space-between;gap:8px"><b dir="auto">' + esc(p.name) + (age ? ' <small style="font-weight:400">· ' + esc(age) + (p.sex ? ' · ' + esc(typeof sexS === 'function' ? sexS(p.sex) : p.sex) : '') + '</small>' : '') + '</b><span class="mono hint" style="margin:0">' + esc(p.sys || '') + '</span></div>' +
+        '<div style="margin:3px 0;font-size:14px">' + sr96Place(p) + '</div>' + (dx ? '<div class="hint" style="margin:0 0 4px" dir="auto">' + esc(dx) + '</div>' : '') + ss + ops + '</div>'; }).join('') + '</div>';
+};
+var _b9sp = sr96Place2;
+sr96Place2 = function(){
+  if (sr9Lv() === 'off') { ['#sr96h', '#sr96p'].forEach(function(s){ var e = $(s); if (e) e.remove(); }); return; }
+  _b9sp.apply(this, arguments); b9Look();
+};
+
+/* =====================================================================
+   👑 OWNER CARDS — Admin console → Settings
+   ===================================================================== */
+var SR9 = null;
+var SR9_PARTS = ['rad', 'lab', 'ml', 'resp', 'oth'];
+function sr9LvOpts(cur, withDef){ var b = String(cur || '').split(':')[0]; return (withDef ? [['', 'sr9_lvDef']] : []).concat([['off', 'sr9_lvOff'], ['basic', 'sr9_lvBasic'], ['dx', 'sr9_lvDx'], ['file', 'sr9_lvFile']]).map(function(o){ return '<option value="' + o[0] + '"' + (b === o[0] ? ' selected' : '') + '>' + esc(t(o[1])) + '</option>'; }).join(''); }
+function sr9PartsOf(v){ v = String(v || ''); if (v.split(':')[0] !== 'file') return []; var p = v.split(':')[1]; return !p ? SR9_PARTS.slice() : p === '-' ? [] : p.split(','); }
+function sr9Row(key, label, sub, v, withDef){
+  var on = sr9PartsOf(v), file = String(v || '').split(':')[0] === 'file';
+  return '<div class="sr9row" style="flex-wrap:wrap"><span' + (withDef ? ' dir="auto"' : '') + '>' + label + (sub ? ' <small class="mono">' + esc(sub) + '</small>' : '') + '</span><select data-sr9="' + esc(key) + '">' + sr9LvOpts(v, withDef) + '</select>' +
+    (file ? '<div class="sr9parts" style="flex-basis:100%"><small>' + esc(t('sr9_parts')) + '</small>' + SR9_PARTS.map(function(p){ return '<label class="sr9p"><input type="checkbox" data-sr9p="' + esc(key) + '" value="' + p + '"' + (on.indexOf(p) >= 0 ? ' checked' : '') + '> ' + esc(t('sr9_p_' + p)) + '</label>'; }).join('') + '</div>' : '') + '</div>';
+}
+function sr9Draw(){
+  var el = $('#sr9m'); if (!el || !SR9) return;
+  el.innerHTML = sr9Row('def|', '<b>' + esc(t('sr9_def')) + '</b>', '', SR9.def, false) +
+    '<h4 style="margin:14px 0 4px">' + esc(t('sr9_pcs')) + '</h4>' + ((SR9.devices || []).length ? SR9.devices.map(function(d){ return sr9Row('dev|' + d.key, '<b>' + esc(d.label || d.short) + '</b>', d.short, d.lvl, true); }).join('') : '<div class="hint">' + esc(t('sr9_none')) + '</div>') +
+    '<h4 style="margin:14px 0 4px">' + esc(t('sr9_nur')) + '</h4>' + ((SR9.nurses || []).length ? SR9.nurses.map(function(n){ return sr9Row('nurse|' + n.code, '<b><bdi>' + esc(n.name) + '</bdi></b>', n.code, n.lvl, true); }).join('') : '<div class="hint">' + esc(t('sr9_none')) + '</div>') +
+    '<div class="hint" style="margin-top:12px">' + esc(t('sr9_note')) + '</div>';
+}
+function sr9Cur(key){ var p = key.split('|'); if (p[0] === 'def') return SR9.def; var L = p[0] === 'dev' ? SR9.devices : SR9.nurses; var x = (L || []).filter(function(o){ return (o.key || o.code) === p[1]; })[0]; return x ? x.lvl : ''; }
+function sr9Put(key, v){ var p = key.split('|'); if (p[0] === 'def') SR9.def = v; else { var L = p[0] === 'dev' ? SR9.devices : SR9.nurses; (L || []).forEach(function(o){ if ((o.key || o.code) === p[1]) o.lvl = v; }); } }
+function sr9Save(key, v, el){
+  var p = key.split('|'); if (el) el.disabled = true;
+  api('apiSearchCfgSet', A(), p[0], p[1], v).then(function(r){ if (el) el.disabled = false; if (r && r.ok) { sr9Put(key, v); sr9Draw(); toast(t('ot9_saved'), 'ok'); } }).catch(function(){ if (el) el.disabled = false; });
+}
+function sr9Open(){
+  modal('<h3 style="margin-top:0">' + esc(t('sr9_t')) + '</h3><div class="hint">' + esc(t('sr9_sub')) + '</div><div id="sr9m"><div class="empty">' + esc(t('loading')) + '</div></div><div class="btns"><button class="btn" data-act="modalClose">' + esc(t('b9_done')) + '</button></div>');
+  api('apiSearchCfg', A()).then(function(r){ if (r && r.ok) { SR9 = r; sr9Draw(); } }).catch(function(){});
+}
+document.addEventListener('change', function(e){
+  var el = e.target, a = el && el.getAttribute && el.getAttribute('data-sr9');
+  if (a) { var v = el.value; if (v === 'file') { var old = sr9Cur(a); if (String(old).split(':')[0] === 'file') v = old; } return sr9Save(a, v, el); }
+  var ap = el && el.getAttribute && el.getAttribute('data-sr9p');
+  if (ap) { var on = $$('[data-sr9p="' + ap + '"]').filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
+    return sr9Save(ap, on.length === SR9_PARTS.length ? 'file' : 'file:' + (on.length ? on.join(',') : '-'), null); }
+  if (el && el.id === 'ot9sel') { el.disabled = true;
+    api('apiOtpMinSet', A(), +el.value).then(function(r){ el.disabled = false; if (r && r.ok) { if (S.home) S.home.otpMin = r.min; toast(t('ot9_saved'), 'ok'); } }).catch(function(){ el.disabled = false; }); }
+}, true);
+document.addEventListener('click', function(e){ var c = e.target && e.target.closest && e.target.closest('[data-sr9open]'); if (!c) return; e.preventDefault(); sr9Open(); }, true);
+function ot9Dur(m){ return S.lang === 'ar' ? (m < 60 ? m + ' دقيقة' : m === 60 ? 'ساعة' : m === 120 ? 'ساعتين' : m === 1440 ? 'يوم' : (m / 60) + ' ساعات') : (m < 60 ? m + ' min' : m === 60 ? '1 hour' : m === 1440 ? '1 day' : (m / 60) + ' hours'); }
+function b9Card(host, id, before, html){
+  var el = $('#' + id); if (!el) { el = document.createElement('div'); el.className = 'card'; el.id = id; var f = before && $('#' + before); if (f && f.parentNode === host) host.insertBefore(el, f); else host.appendChild(el); }
+  el.innerHTML = html; el.classList.toggle('hide', S.admTab !== 'set');
+}
+var _b9ra = renderAdmin;
+renderAdmin = function(){
+  var r = _b9ra.apply(this, arguments);
+  try { var host = $('#admBody'); if (host && S.adm && S.adm.me && S.adm.me.role === 'Owner') {
+    b9Card(host, 'bd99Card', 'fu93Card', '<div class="sh"><span class="n">🖥</span><span>' + esc(noIcon(t('b9_ownT'))) + '</span></div><div class="hint">' + esc(t('b9_ownSub')) + '</div><button class="btn" data-b9open="own" style="margin-top:8px">' + esc(t('b9_ownOpen')) + '</button>');
+    b9Card(host, 'sr99Card', 'fu93Card', '<div class="sh"><span class="n">🔎</span><span>' + esc(noIcon(t('sr9_t'))) + '</span></div><div class="hint">' + esc(t('sr9_sub')) + '</div><button class="btn" data-sr9open="1" style="margin-top:8px">' + esc(t('sr9_open')) + '</button>');
+    var cur = (S.home && S.home.otpMin) || 60;
+    b9Card(host, 'ot99Card', 'fu93Card', '<div class="sh"><span class="n">🔑</span><span>' + esc(noIcon(t('ot9_t'))) + '</span></div><div class="hint">' + esc(t('ot9_sub')) + '</div>' +
+      '<select id="ot9sel" style="margin-top:8px">' + [5, 10, 15, 30, 60, 120, 180, 360, 720, 1440].map(function(m){ return '<option value="' + m + '"' + (m === cur ? ' selected' : '') + '>' + esc(ot9Dur(m)) + '</option>'; }).join('') + '</select>');
+  } } catch (e) {}
+  return r;
+};
+try {
+  ADM_G.filter(function(g){ return g[0] === 'flow'; })[0][2].push('bd99Card');
+  ADM_G.filter(function(g){ return g[0] === 'priv'; })[0][2].push('sr99Card');
+  ADM_G.filter(function(g){ return g[0] === 'acct'; })[0][2].push('ot99Card');
+} catch (e) {}
+/* the sign-up code screen: "for 1 hour" (not "60 minutes") */
+try { (function(){ var f = function(L, s){ if (I18N[L] && I18N[L].na_codeSub) I18N[L].na_codeSub = s; };
+  f('en', 'Give it to ONE new person. It works once, for {h}. He opens the app → Create an account (I am new) → types it. Expired? Make a new code.');
+  f('ar', 'اديه لشخص جديد واحد بس. بيشتغل مرة واحدة، لمدة {h}. يفتح التطبيق ← إنشاء حساب (أنا جديد) ← يكتبه. خلص وقته؟ اعمل كود جديد.'); })(); } catch (e) {}
 
 /* V4-END */
 /* =====================================================================
