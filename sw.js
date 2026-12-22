@@ -1,5 +1,5 @@
 /* Trauma ER — service worker: shows the alerts (even when the app is closed) and keeps the app shell offline-ready */
-const V = 'tdy-fast-9.6';
+const V = 'tdy-fast-10.0a';
 /* v5.1 ⚡ the app's screens (app.html) are kept on the phone: it opens at once, even with weak internet.
    A new version on GitHub = a new V here → the phone takes all the files again (fresh) and uses them from the next opening;
    the app also checks version.json and offers "Update now". Data always comes from the hospital server (never kept here). */
@@ -41,8 +41,8 @@ self.addEventListener('push', e => {
   const urgent = d.urgent === '1';
   const opt = {
     body: d.body || '', icon: 'icon-192.png', badge: 'badge-72.png', lang: 'ar', dir: 'auto',
-    tag: d.tag || undefined, renotify: !!d.tag, requireInteraction: urgent,
-    vibrate: urgent ? [400, 150, 400, 150, 800] : [200, 100, 200],
+    tag: d.tag || undefined, renotify: !!d.tag, requireInteraction: urgent || /^call-/.test(d.tag || ''), silent: false, timestamp: +d.ts || Date.now(),   // v9.9: always rings (never silent), calls stay until he taps
+    vibrate: urgent ? [500, 150, 500, 150, 500, 150, 900] : [300, 120, 300],
     data: { url: d.url || '', ack: d.ack || '' }, actions: actions.map(a => ({ action: String(a.action), title: String(a.title) }))
   };
   e.waitUntil((async () => {

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ══ TER-FILE index.html (GitHub site) v8.3 · 15-Dec-2026 ══ before this: the copy in COMPLETE v8.2 ══ -->
+<!-- ══ TER-FILE index.html (GitHub site) v9.9 · 21-Dec-2026 ══ before this: v8.3 ══ -->
 <html lang="ar" dir="rtl" translate="no">
 <head>
 <meta charset="utf-8">
@@ -53,6 +53,14 @@ button.sm{padding:7px 12px;font-size:14px;border-radius:9px}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;background:#fff}
 #bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff8e6;border-bottom:1px solid #f0d79a;font-size:15px}
 #bar span{flex:1}
+#pq9{position:fixed;inset:0;z-index:9999;background:rgba(10,25,40,.72);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#pq9[hidden]{display:none}
+#pq9 .bx{background:#fff;border-radius:20px;max-width:420px;width:100%;padding:22px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center}
+#pq9 .ic{font-size:46px;line-height:1}#pq9 h2{margin:8px 0 6px;font-size:21px}#pq9 p{margin:6px 0;color:var(--mu);font-size:15px}
+#pq9 .big{display:block;width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:var(--ac);color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+#pq9 .big:disabled{opacity:.6}#pq9 .sec{display:block;width:100%;margin-top:8px;padding:11px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:700;color:var(--tx);cursor:pointer}
+#pq9 ol{text-align:start;margin:10px 0 0;padding-inline-start:22px;font-size:14.5px}#pq9 .lk{display:inline-block;margin-top:12px;font-size:12.5px;color:var(--mu);text-decoration:underline;cursor:pointer;background:none;border:0;font-family:inherit}
+#pq9 .st{margin-top:10px;font-weight:700;font-size:14px}
 #f{flex:1;width:100%;border:0;display:block}
 #load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;color:var(--mu);padding:20px;z-index:2;transition:opacity .35s}
 #load.gone{opacity:0;pointer-events:none}
@@ -303,9 +311,12 @@ function updateBar(){
     toApp({ t:'tdy-perm', perm: 'unsupported' }); return;
   }
   toApp({ t:'tdy-perm', perm: p });
-  if (p === 'granted') { bar(''); getToken(false); }
-  else if (p === 'denied') bar(t('bar_denied'), t('bar_x'), function(){ bar(''); });
-  else bar(t('bar_on'), t('bar_btn'), askPerm);
+  try { firebaseNow().catch(function(){}); navigator.serviceWorker.register('sw.js').catch(function(){}); } catch(e){}   // v9.9 ⚡ ready before he taps
+  bar('');
+  if (p === 'granted') { if ($('#pq9') && !$('#pq9').hidden && !PQ9.okShown) pq9Ok(); getToken(false); }
+  else if (PQ9.skip) bar(p === 'denied' ? t('bar_denied') : t('bar_on'), p === 'denied' ? t('bar_x') : t('bar_btn'), p === 'denied' ? function(){ bar(''); } : pq9Ask);
+  else if (p === 'denied') pq9Denied();
+  else pq9Ask();
 }
 function askPerm(){
   var p = permNow();
@@ -328,7 +339,11 @@ function firebaseNow(){
   return fbReady;
 }
 function getToken(loud){
-  Promise.all([firebaseNow(), navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; })])
+  var wd = setTimeout(function(){ var st = $('#pq9st'); if (st && loud) st.textContent = t('pq_slow'); }, 12000);
+  var _gt = getToken0(loud); if (_gt && _gt.then) _gt.then(function(){ clearTimeout(wd); }, function(){ clearTimeout(wd); });
+}
+function getToken0(loud){
+  return Promise.all([firebaseNow(), navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; })])
     .then(function(x){ return x[0].getToken({ vapidKey: pushCfg.vapid, serviceWorkerRegistration: x[1] }); })
     .then(function(tok){
       bar('');
@@ -338,6 +353,52 @@ function getToken(loud){
     .catch(function(err){ fbReady = null; toApp({ t:'tdy-perm', perm: permNow(), err: String(err && (err.code || err.message) || err).slice(0, 80) });
       if (loud) bar(t('bar_fail'), t('bar_btn'), function(){ getToken(true); }); });
 }
+
+/* ---------- v9.9 🔔 alerts: a full-screen box until he allows them (the tap happens HERE, in the outer app, so the phone's "Allow" box opens at once) ---------- */
+Object.assign(T.en, { pq_t:'Turn on alerts — required', pq_s:'New patients, calls and requests ring this phone. The app opens after you allow them.', pq_btn:'🔔 Turn on alerts', pq_wait:'Choose “Allow” in the box that opens…',
+  pq_ok:'✅ Alerts are on', pq_test:'🔊 Send me a test alert', pq_testing:'Sending a test…', pq_tested:'Did it ring? If it came without sound: hold the alert → ⚙ → turn on “Sound” / “Alert”.', pq_testBad:'The test did not go out — tap again in a minute.',
+  pq_done:'Continue to the app', pq_den:'Alerts are blocked on this phone', pq_den1:'Open the phone Settings → Apps → Assiut Trauma (or Chrome) → Notifications → Allow, with sound.', pq_den2:'On iPhone: Settings → Notifications → Assiut Trauma → Allow.', pq_den3:'Come back here — it checks by itself.',
+  pq_again:'↻ I allowed them — check again', pq_cant:'This device cannot get alerts (continue without — the owner sees it)', pq_slow:'Still turning on… (weak internet) — you can continue; it finishes by itself.' });
+Object.assign(T.ar, { pq_t:'شغّل التنبيهات — لازم', pq_s:'المرضى الجداد والنداءات والطلبات بترن على الموبايل ده. التطبيق يفتح بعد ما تسمح بيها.', pq_btn:'🔔 شغّل التنبيهات', pq_wait:'اختار «سماح / Allow» في المربع اللي هيظهر…',
+  pq_ok:'✅ التنبيهات شغالة', pq_test:'🔊 ابعتلي تنبيه تجربة', pq_testing:'بنبعت تجربة…', pq_tested:'رنّ؟ لو جه من غير صوت: دوس مطوّل على التنبيه ← ⚙ ← شغّل «الصوت / Alert».', pq_testBad:'التجربة ما اتبعتتش — جرّب تاني كمان دقيقة.',
+  pq_done:'كمّل للتطبيق', pq_den:'التنبيهات ممنوعة على الموبايل ده', pq_den1:'افتح إعدادات الموبايل ← التطبيقات ← Assiut Trauma (أو Chrome) ← الإشعارات ← سماح، مع الصوت.', pq_den2:'على الآيفون: الإعدادات ← الإشعارات ← Assiut Trauma ← سماح.', pq_den3:'ارجع هنا — بيتأكد لوحده.',
+  pq_again:'↻ سمحت بيها — اتأكد تاني', pq_cant:'الجهاز ده ما بيستقبلش تنبيهات (كمّل من غيرها — المالك بيشوف ده)', pq_slow:'لسه بيشتغل… (النت ضعيف) — تقدر تكمل، هيخلص لوحده.' });
+var PQ9 = { skip: false, okShown: false };
+try { PQ9.skip = sessionStorage.getItem('tdy.pq9skip') === '1'; } catch(e){}
+function pq9El(){ var el = $('#pq9'); if (!el) { el = document.createElement('div'); el.id = 'pq9'; el.hidden = true; document.body.appendChild(el); } return el; }
+function pq9Hide(){ var el = $('#pq9'); if (el) el.hidden = true; }
+function pq9Ask(){
+  var el = pq9El(); el.hidden = false;
+  el.innerHTML = '<div class="bx"><div class="ic">🔔</div><h2>' + t('pq_t') + '</h2><p>' + t('pq_s') + '</p><button class="big" id="pq9go">' + t('pq_btn') + '</button><div class="st" id="pq9st"></div></div>';
+  $('#pq9go').onclick = function(){ this.disabled = true; $('#pq9st').textContent = t('pq_wait'); pq9Request(); };
+}
+function pq9Request(){
+  var fired = false;
+  function done(r){ if (fired) return; fired = true; toApp({ t:'tdy-perm', perm: r });
+    if (r === 'granted') { pq9Ok(); getToken(true); } else updateBar(); }
+  try { var pr = Notification.requestPermission(function(r){ done(r); }); if (pr && pr.then) pr.then(done, function(){ done(permNow()); }); } catch(e){ done(permNow()); }
+  setTimeout(function(){ if (!fired && permNow() !== 'default') done(permNow()); }, 4000);   // some phones never answer the promise
+}
+function pq9Ok(){
+  if (PQ9.okShown) return; PQ9.okShown = true;
+  var el = pq9El(); el.hidden = false;
+  el.innerHTML = '<div class="bx"><div class="ic">✅</div><h2>' + t('pq_ok') + '</h2><button class="sec" id="pq9t">' + t('pq_test') + '</button><div class="st" id="pq9st"></div><button class="big" id="pq9c">' + t('pq_done') + '</button></div>';
+  $('#pq9c').onclick = pq9Hide;
+  $('#pq9t').onclick = function(){ this.disabled = true; $('#pq9st').textContent = t('pq_testing'); toApp({ t:'tdy-pushTest' }); };
+}
+function pq9Denied(){
+  var el = pq9El(); el.hidden = false;
+  el.innerHTML = '<div class="bx"><div class="ic">🔕</div><h2>' + t('pq_den') + '</h2><ol><li>' + t('pq_den1') + '</li><li>' + t('pq_den2') + '</li><li>' + t('pq_den3') + '</li></ol><button class="big" id="pq9a">' + t('pq_again') + '</button><button class="lk" id="pq9x">' + t('pq_cant') + '</button></div>';
+  $('#pq9a').onclick = function(){ updateBar(); };
+  $('#pq9x').onclick = function(){ PQ9.skip = true; try { sessionStorage.setItem('tdy.pq9skip', '1'); } catch(e){} pq9Hide(); };
+}
+window.addEventListener('message', function(e){
+  if (!e.data || typeof e.data !== 'object' || !fromApp(e.source)) return;
+  var d = e.data;
+  if (d.t === 'tdy-showPerm') { appWin = e.source; appOrig = e.origin; var p = permNow(); if (p === 'granted') { PQ9.okShown = false; pq9Ok(); getToken(true); } else if (p === 'denied') pq9Denied(); else pq9Ask(); }
+  if (d.t === 'tdy-testDone') { var st = $('#pq9st'); if (st) st.textContent = d.ok ? t('pq_tested') : t('pq_testBad'); var b = $('#pq9t'); if (b) b.disabled = false; }
+});
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && signedIn && pushCfg && $('#pq9') && !$('#pq9').hidden && permNow() !== 'denied') updateBar(); });
 
 /* ---------- start ---------- */
 var q0 = new URLSearchParams(location.search);
