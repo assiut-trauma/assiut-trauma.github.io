@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ══ TER-FILE BedsideRounding.html v10.4 · 22-Dec-2026 ══ before this: v10.3 · 22-Dec-2026 ══ -->
+<!-- ══ TER-FILE BedsideRounding.html v10.9.1 · 22-Dec-2026 ══ before this: v10.7 · 22-Dec-2026 ══ -->
 <html>
 <head>
 <meta name="robots" content="noindex">
@@ -55,7 +55,7 @@
 </script>
 <style>#loginView{visibility:hidden!important}</style>
 
-<meta name="ter-file" content="BedsideRounding.html v10.4">
+<meta name="ter-file" content="BedsideRounding.html v10.9.1">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22867,6 +22867,7 @@ try{
 function brsWqBlock(op){
   if(!SESSION) return "";
   if(SESSION.spec==="ER") return "ER residents can look at ICU and HDU patients, not change them.";      /* v10.6 */
+  if(SESSION.spec==="ANE"&&window.__p10ro){ var pA=null; (ROWS||[]).forEach(function(r){ if(op&&op.code&&String(r.code)===String(op.code)) pA=r; }); if(pA&&window.__p10ro(pA)) return "You write in your own place only (HDU, ICU A or ICU B)."; }      /* v10.7 */
   if(SESSION.canWrite===false) return "Beds, status and diagnosis can only be changed when the app is opened from the Inpatients sheet's own link.";
   var fn=String(op&&op.fn||"");
   if({bed:1,unbed:1,swap:1,leave:1,incomplete:1,incompleteMany:1}[fn]){
@@ -23640,24 +23641,50 @@ if(window.__p10) window.__p10c=(function(){
 now:now,
     seen:function(){ away=false; if(O.every&&Date.now()-last>Math.min(O.every*60000,60000)) now(); }, away:function(){ away=true; } };
 })();
-/* v10.6 👁 ER residents: ICU · HDU to look at only — nothing is written from here (the server refuses it too) */
+/* v10.6 👁 ER residents: ICU · HDU to look at only · v10.7: anesthesia writes in his own place only (HDU · ICU A · ICU B) — the server refuses it too */
 if(window.__p10) (function(){
-  function ro(){ return !!(SESSION&&SESSION.spec==="ER"); }
-  var T=0; function say(){ if(Date.now()-T<2500) return; T=Date.now(); toast(window.BR_LANG==="ar"?"👁 للمشاهدة بس — نايب الطوارئ مش بيعدّل في العناية والمتوسطة.":"👁 Read only — ER residents do not change ICU / HDU patients."); }
+  function ar(){ return window.BR_LANG==="ar"; }
+  function at(){ var m=/^ANE(?:_(HDU|ICUA|ICUB))?$/.exec(String(window.BR_DUTY||"")); return m&&SESSION&&SESSION.spec==="ANE"?(m[1]||"?"):""; }
+  function nm(a){ return a==="ICUA"?"ICU A":a==="ICUB"?"ICU B":a; }
+  function plc(p){ var c=String(parseSite(p.site).code||"").toUpperCase().replace(/[^0-9A-Z]/g,""); return /^1A/.test(c)?"ICUA":/^1B/.test(c)?"ICUB":p.pl==="ICU"||/^1/.test(c)?"ICU":p.pl==="HDU"||/^(3B3|3B4)/.test(c)?"HDU":"x"; }
+  function ro(p){ if(!SESSION) return false; if(SESSION.spec==="ER") return true; var a=at(); if(!a||!p) return false; if(a==="?") return true; var k=plc(p); return !(k===a||(k==="ICU"&&/^ICU/.test(a))); }
+  function cur(){ return typeof OPEN_ROW!=="undefined"&&OPEN_ROW!=null?findRow(OPEN_ROW):null; }
+  function why(){ var a=at(); return a==="?"?(ar()?"👁 اختار مكانك الأول: الرئيسية ← 📍":"👁 Choose your place first: Home → 📍"):a?(ar()?"👁 للمشاهدة بس — إنت نوبتجي في "+nm(a):"👁 Read only — you are on duty in "+nm(a)):(ar()?"👁 للمشاهدة بس":"👁 Read only"); }
+  var T=0; function say(){ if(Date.now()-T<2500) return; T=Date.now(); toast(at()?why():ar()?"👁 للمشاهدة بس — نايب الطوارئ مش بيعدّل في العناية والمتوسطة.":"👁 Read only — ER residents do not change ICU / HDU patients."); }
   window.__p10ro=ro;
-  if(typeof qPush==="function"){ var _q=qPush; qPush=function(){ if(ro()){ say(); return; } return _q.apply(this,arguments); }; }
-  var _fl=flush; flush=function(){ if(ro()) return; return _fl.apply(this,arguments); };
-  var _gs=gsRun, W=/^api_(br_(batch|setStatus|setSurgItems|blankRow|rename|setLinks|quickAdd|massAdd|applyMatch|pushRound|compactRows|tgSend|sendRoundLog|sendConference)|br5_(ward|addMissed|adopt|conference)|br6_(kobra|restore|listSet))/; gsRun=function(fn){ if(ro()&&W.test(String(fn))){ say(); return Promise.reject(new Error("Read only")); } return _gs.apply(this,arguments); };
+  if(typeof qPush==="function"){ var _q=qPush; qPush=function(fn,pl){ if(ro(pl&&pl.row?findRow(+pl.row):cur())){ say(); return; } return _q.apply(this,arguments); }; }
+  var _fl=flush; flush=function(){ if(SESSION&&SESSION.spec==="ER") return; return _fl.apply(this,arguments); };
+  var _gs=gsRun, W=/^api_(br_(batch|setStatus|setSurgItems|blankRow|rename|setLinks|quickAdd|massAdd|applyMatch|pushRound|compactRows|tgSend|sendRoundLog|sendConference)|br5_(ward|addMissed|adopt|conference)|br6_(kobra|restore|listSet))/;
+  gsRun=function(fn){ if(W.test(String(fn))){ var er=SESSION&&SESSION.spec==="ER", p=null; if(!er&&at()&&!/batch|br5_ward/.test(fn)) [].slice.call(arguments,1).forEach(function(x){ if(x&&x.row&&!x.residentCode) p=findRow(+x.row)||p; else if(Array.isArray(x)) x.forEach(function(y){ if(y&&y.row&&typeof y==="object") p=findRow(+y.row)||p; }); });
+    if(er||(p&&ro(p))){ say(); return Promise.reject(new Error("Read only")); } } return _gs.apply(this,arguments); };
   /* the questions that stand before the page are for who writes; every button of his page that is not "look" says read only */
-  var _ph=patientHTML; patientHTML=function(p){ if(ro()&&p){ GATE_SKIP=p.row; p._fetchSkipped=true; } return _ph.apply(this,arguments); };
+  var _ph=patientHTML; patientHTML=function(p){ if(p&&ro(p)){ GATE_SKIP=p.row; p._fetchSkipped=true; } return _ph.apply(this,arguments); };
   var LOOK={close:1,tog:1,v5tab:1,v5pd:1,v5back:1,gosec:1,v5tiles:1,hx:1,hxc:1,v5copy:1};
-  window.addEventListener("click",function(e){ if(!ro()||!e.target.closest) return; var s=e.target.closest("#sheetEl"); if(!s||e.target.closest("a,.v6fuBtn,[data-v6jump]")) return;
+  window.addEventListener("click",function(e){ if(!e.target.closest) return; var s=e.target.closest("#sheetEl"); if(!s||!ro(cur())||e.target.closest("a,.v6fuBtn,[data-v6jump],[data-icu]")) return;
     var b=e.target.closest("[data-act],button,.chip,.todochip,label"); if(!b||!s.contains(b)) return; var a=b.getAttribute("data-act"); if(a?LOOK[a]:(OPEN_ROW==null||/^\s*(✕|←|→|◀|▶|close)/i.test(b.textContent))) return;
     e.stopImmediatePropagation(); e.preventDefault(); say(); },true);
-  function lock(){ if(!ro()) return; document.documentElement.classList.add("p10ro"); [].forEach.call(document.querySelectorAll("#sheetEl input,#sheetEl textarea,#sheetEl select,#views input:not([type=search]),#views textarea,#views select"),function(e){ if(e.closest("#brsErList")||e.__ro) return; e.__ro=1; if(e.tagName==="SELECT"||/^(checkbox|radio|date|time|file)$/.test(e.type)) e.disabled=true; else e.readOnly=true; });
-    var s=document.getElementById("sheetEl"); if(s&&OPEN_ROW!=null&&!document.getElementById("p10roB")){ var d=document.createElement("div"); d.id="p10roB"; d.textContent=window.BR_LANG==="ar"?"👁 للمشاهدة بس":"👁 Read only"; var h=document.getElementById("p10sum"); if(h) s.insertBefore(d,h); else s.insertBefore(d,s.children[1]||null); } }
+  function lock(){ var er=SESSION&&SESSION.spec==="ER", c=cur(), on=ro(c); document.documentElement.classList.toggle("p10ro",!!on); document.documentElement.classList.toggle("p10roV",!!er);
+    if(at()) [].forEach.call(document.querySelectorAll("#views [data-qn]"),function(b){ var p=findRow(+b.getAttribute("data-qn")); b.style.display=p&&ro(p)?"none":""; });
+    var s=document.getElementById("sheetEl"), old=document.getElementById("p10roB"); if(!on||c==null){ if(old) old.remove(); return; }
+    [].forEach.call(document.querySelectorAll("#sheetEl input,#sheetEl textarea,#sheetEl select"),function(e){ if(e.__ro) return; e.__ro=1; if(e.tagName==="SELECT"||/^(checkbox|radio|date|time|file)$/.test(e.type)) e.disabled=true; else e.readOnly=true; });
+    if(s&&!old){ var d=document.createElement("div"); d.id="p10roB"; d.textContent=why(); var h=document.getElementById("p10sum"); if(h) s.insertBefore(d,h); else s.insertBefore(d,s.children[1]||null); } }
   try{ var tm=0; new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(lock,60); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
-  var st=document.createElement("style"); st.textContent=".p10ro #views [data-qn],.p10ro #sheetEl [data-qn],.p10ro #sheetEl [data-act*='save'],.p10ro #sheetEl [data-act*='add'],.p10ro #sheetEl button.primary,.p10ro #v6mot,.p10ro #v6aspAsk,.p10ro #qn,.p10ro #qnCat,.p10ro #sheetEl [data-act=qnmore],.p10ro #sheetEl [data-act=qndest],.p10ro #sheetEl [data-act=notthis],.p10ro #sheetEl .addchip,.p10ro #sheetEl [data-act=v5as],.p10ro #sheetEl [data-act=v5ccard],.p10ro #sheetEl [data-act=v5conone],.p10ro #sheetEl [data-act=v5coedit],.p10ro #sheetEl [data-act=v5dpre],.p10ro #sheetEl .sec:has(#tgLink){display:none!important}#p10roB{background:#FFF7ED;color:#9A3412;border:1px solid #FED7AA;border-radius:10px;padding:6px 12px;font-weight:800;font-size:13.5px;margin:6px 0}"; document.head.appendChild(st);
+  var st=document.createElement("style"); st.textContent=".p10roV #views [data-qn],.p10ro #sheetEl [data-qn],.p10ro #sheetEl [data-act*='save'],.p10ro #sheetEl [data-act*='add'],.p10ro #sheetEl button.primary,.p10ro #v6mot,.p10ro #v6aspAsk,.p10ro #qn,.p10ro #qnCat,.p10ro #sheetEl [data-act=qnmore],.p10ro #sheetEl [data-act=qndest],.p10ro #sheetEl [data-act=notthis],.p10ro #sheetEl .addchip,.p10ro #sheetEl [data-act=v5as],.p10ro #sheetEl [data-act=v5ccard],.p10ro #sheetEl [data-act=v5conone],.p10ro #sheetEl [data-act=v5coedit],.p10ro #sheetEl [data-act=v5dpre],.p10ro #sheetEl .sec:has(#tgLink){display:none!important}#p10roB{background:#FFF7ED;color:#9A3412;border:1px solid #FED7AA;border-radius:10px;padding:6px 12px;font-weight:800;font-size:13.5px;margin:6px 0}"; document.head.appendChild(st);
+})();
+/* v10.7 🫀 the ICU · HDU follow-up on the card and on the opened patient: how he is, ready since when, last review (the lines come from the ER app; a tap opens the review there) */
+if(window.__p10&&window.BR_GH) (function(){
+  var M=null, C={S:["#DCFCE7","#166534"],B:["#FEF9C3","#854D0E"],U:["#FFEDD5","#9A3412"],X:["#B91C1C","#fff"]}, tm=0;
+  function box(x){ var c=C[x.s]||["#F1F5F9","#475569"], d=document.createElement("button"); d.type="button"; d.className="icuL"; d.setAttribute("data-icu",x.k); d._x=JSON.stringify(x);
+    d.innerHTML="<b style='background:"+c[0]+";color:"+c[1]+"'>🫀 "+esc(x.h)+"</b>"+(x.r?"<span><bdi>"+esc(x.r)+"</bdi></span>":"")+(x.w?"<i"+(x.c?" class='l'":"")+"><bdi>"+esc(x.w)+"</bdi></i>":x.c?"<i class='l'>⏰</i>":""); return d; }
+  function put(h,p,b){ var x=p&&M[br_n(p.code)], o=h.querySelector(".icuL"); if(!x){ if(o) o.remove(); return; } if(o&&o._x===JSON.stringify(x)) return; if(o) o.remove(); var d=box(x); if(b) b.parentNode.insertBefore(d,b); else h.appendChild(d); }
+  function br_n(c){ return String(c||"").replace(/\D/g,""); }
+  function draw(){ if(!M) return; [].forEach.call(document.querySelectorAll("#views .card[data-open]"),function(e){ put(e,findRow(+e.getAttribute("data-open")),null); });
+    var s=document.getElementById("sheetEl"), h=document.getElementById("p10sum"); if(s&&h&&OPEN_ROW!=null){ var x=M[br_n((findRow(OPEN_ROW)||{}).code)], o=s.querySelector(":scope > .icuL"); if(o&&(!x||o._x!==JSON.stringify(x))){ o.remove(); o=null; } if(x&&!o) s.insertBefore(box(x),h); } }
+  function soon(){ clearTimeout(tm); tm=setTimeout(draw,50); }
+  window.addEventListener("message",function(e){ var x=e&&e.data; if(!x||x.t!=="br-icu"||!x.l||e.origin!==location.origin) return; M=x.l; soon(); });
+  try{ new MutationObserver(function(L){ if(M&&L.some(function(m){ return [].some.call(m.addedNodes,function(n){ return n.nodeType===1&&!(n.classList&&n.classList.contains("icuL")); }); })) soon(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  window.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-icu]"); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); try{ window.parent.postMessage({t:"br-icuopen",k:b.getAttribute("data-icu")},location.origin); }catch(x){} },true);
+  var st=document.createElement("style"); st.textContent=".icuL{display:block!important;width:100%;text-align:start;background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:7px 0 2px;font:inherit;font-size:13px;line-height:1.6;color:#1f2937;cursor:pointer;min-height:0}.icuL b{display:inline-block;border-radius:99px;padding:1px 9px;font-weight:800}.icuL span{display:block;font-weight:600}.icuL i{display:block;font-style:normal;font-size:12px;color:#64748b}.icuL i.l{color:#B91C1C;font-weight:700}"; document.head.appendChild(st);
 })();
 if(window.__p10) window.__p10.boot();
 if(window.__p10c&&SESSION){ try{ render(); }catch(e){} }
