@@ -1,9 +1,9 @@
 /* Trauma ER — service worker: shows the alerts (even when the app is closed) and keeps the app shell offline-ready */
-const V = 'tdy-fast-10.0a';
+const V = 'tdy-fast-10.3a';
 /* v5.1 ⚡ the app's screens (app.html) are kept on the phone: it opens at once, even with weak internet.
    A new version on GitHub = a new V here → the phone takes all the files again (fresh) and uses them from the next opening;
    the app also checks version.json and offers "Update now". Data always comes from the hospital server (never kept here). */
-const CORE = ['./', 'index.html', 'app.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'badge-72.png', 'hero.jpg', 'designer.jpg', 'alert.wav'];
+const CORE = ['./', 'index.html', 'app.html', 'rounding.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'badge-72.png', 'hero.jpg', 'designer.jpg', 'alert.wav'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => fetch(u, { cache: 'reload' }).then(r => r.ok ? c.put(u, r) : null).catch(() => null))))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== V) await caches.delete(k);
@@ -25,10 +25,10 @@ self.addEventListener('fetch', e => {
   /* everything else: from the phone at once; if it is not kept yet → from GitHub (and kept) */
   e.respondWith((async () => {
     const c = await caches.open(V);
-    const hit = await c.match(key) || (e.request.mode === 'navigate' && key !== 'app.html' ? await c.match('index.html') : null);
+    const hit = await c.match(key) || (e.request.mode === 'navigate' && !/^(app|rounding)\.html$/.test(key) ? await c.match('index.html') : null);
     if (hit) return hit;
     try { const r = await fetch(e.request); if (r.ok) c.put(key, r.clone()); return r; }
-    catch (err) { return (await c.match('index.html')) || Response.error(); }
+    catch (err) { return (key === 'rounding.html' ? null : await c.match('index.html')) || Response.error(); }
   })());
 });
 
@@ -48,7 +48,8 @@ self.addEventListener('push', e => {
   e.waitUntil((async () => {
     await self.registration.showNotification(d.title || 'Assiut Trauma Hospital', opt);
     if (d.ack) { try { await fetch(d.ack, { mode: 'no-cors' }); } catch (_) {} }   // ✓ the alert reached this phone (calls)
-    for (const c of await clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage({ t: 'pushed', tag: d.tag || '' });
+    const wins = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of wins) c.postMessage({ t: 'pushed', tag: d.tag || '', at: Date.now() });          // v10.2: with its time — a frozen app gets it only when it is opened (then: no late sound)
   })());
 });
 

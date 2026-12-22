@@ -60,7 +60,7 @@ button.sm{padding:7px 12px;font-size:14px;border-radius:9px}
 #pq9 .big{display:block;width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:var(--ac);color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
 #pq9 .big:disabled{opacity:.6}#pq9 .sec{display:block;width:100%;margin-top:8px;padding:11px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:700;color:var(--tx);cursor:pointer}
 #pq9 ol{text-align:start;margin:10px 0 0;padding-inline-start:22px;font-size:14.5px}#pq9 .lk{display:inline-block;margin-top:12px;font-size:12.5px;color:var(--mu);text-decoration:underline;cursor:pointer;background:none;border:0;font-family:inherit}
-#pq9 .st{margin-top:10px;font-weight:700;font-size:14px}
+#pq9 .st{display:block;background:none;border:0;padding:0;margin:10px 0 0;text-align:center;font-weight:700;font-size:14px}
 #f{flex:1;width:100%;border:0;display:block}
 #load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;color:var(--mu);padding:20px;z-index:2;transition:opacity .35s}
 #load.gone{opacity:0;pointer-events:none}
@@ -292,7 +292,7 @@ var tone = null;
 function playTone(){ try { if (!tone) tone = new Audio('alert.wav'); tone.currentTime = 0; tone.play().catch(function(){}); if (navigator.vibrate) navigator.vibrate([200,100,200]); } catch(e){} }
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e){
   var d = e.data || {};
-  if (d.t === 'pushed') { if (document.visibilityState === 'visible') playTone(); toApp({ t:'tdy-pushed', tag: d.tag || '' }); }
+  if (d.t === 'pushed') { if (document.visibilityState === 'visible' && (!d.at || Date.now() - d.at < 6000)) playTone();   /* v10.2: not late, when the app is opened */ toApp({ t:'tdy-pushed', tag: d.tag || '' }); }
   if (d.t === 'open') toApp({ t:'tdy-open', url: d.url || '', action: d.action || '' });
 });
 
@@ -313,8 +313,8 @@ function updateBar(){
   toApp({ t:'tdy-perm', perm: p });
   try { firebaseNow().catch(function(){}); navigator.serviceWorker.register('sw.js').catch(function(){}); } catch(e){}   // v9.9 ⚡ ready before he taps
   bar('');
-  if (p === 'granted') { if ($('#pq9') && !$('#pq9').hidden && !PQ9.okShown) pq9Ok(); getToken(false); }
-  else if (PQ9.skip) bar(p === 'denied' ? t('bar_denied') : t('bar_on'), p === 'denied' ? t('bar_x') : t('bar_btn'), p === 'denied' ? function(){ bar(''); } : pq9Ask);
+  if (p === 'granted') { if ($('#pq9') && !$('#pq9').hidden && !PQ9.okShown) pq9Hide(); getToken(false); }           /* allowed → straight into the app */
+  else if (PQ9.skip && !mobile) bar(p === 'denied' ? t('bar_denied') : t('bar_on'), p === 'denied' ? t('bar_x') : t('bar_btn'), p === 'denied' ? function(){ bar(''); } : pq9Ask);
   else if (p === 'denied') pq9Denied();
   else pq9Ask();
 }
@@ -375,7 +375,7 @@ function pq9Ask(){
 function pq9Request(){
   var fired = false;
   function done(r){ if (fired) return; fired = true; toApp({ t:'tdy-perm', perm: r });
-    if (r === 'granted') { pq9Ok(); getToken(true); } else updateBar(); }
+    if (r === 'granted') { pq9Hide(); getToken(true); } else updateBar(); }
   try { var pr = Notification.requestPermission(function(r){ done(r); }); if (pr && pr.then) pr.then(done, function(){ done(permNow()); }); } catch(e){ done(permNow()); }
   setTimeout(function(){ if (!fired && permNow() !== 'default') done(permNow()); }, 4000);   // some phones never answer the promise
 }
@@ -388,9 +388,9 @@ function pq9Ok(){
 }
 function pq9Denied(){
   var el = pq9El(); el.hidden = false;
-  el.innerHTML = '<div class="bx"><div class="ic">🔕</div><h2>' + t('pq_den') + '</h2><ol><li>' + t('pq_den1') + '</li><li>' + t('pq_den2') + '</li><li>' + t('pq_den3') + '</li></ol><button class="big" id="pq9a">' + t('pq_again') + '</button><button class="lk" id="pq9x">' + t('pq_cant') + '</button></div>';
+  el.innerHTML = '<div class="bx"><div class="ic">🔕</div><h2>' + t('pq_den') + '</h2><ol><li>' + t('pq_den1') + '</li><li>' + t('pq_den2') + '</li><li>' + t('pq_den3') + '</li></ol><button class="big" id="pq9a">' + t('pq_again') + '</button>' + (mobile ? '' : '<button class="lk" id="pq9x">' + t('pq_cant') + '</button>') + '</div>';      /* v10.2: a phone must allow; only a computer may go on without */
   $('#pq9a').onclick = function(){ updateBar(); };
-  $('#pq9x').onclick = function(){ PQ9.skip = true; try { sessionStorage.setItem('tdy.pq9skip', '1'); } catch(e){} pq9Hide(); };
+  if ($('#pq9x')) $('#pq9x').onclick = function(){ PQ9.skip = true; try { sessionStorage.setItem('tdy.pq9skip', '1'); } catch(e){} pq9Hide(); };
 }
 window.addEventListener('message', function(e){
   if (!e.data || typeof e.data !== 'object' || !fromApp(e.source)) return;
