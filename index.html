@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ══ TER-FILE index.html (GitHub site) v9.9 · 21-Dec-2026 ══ before this: v8.3 ══ -->
+<!-- ══ TER-FILE index.html (GitHub site) v10.9.2 · 22-Dec-2026 ══ before this: v9.9 ══ -->
 <html lang="ar" dir="rtl" translate="no">
 <head>
 <meta charset="utf-8">
@@ -278,7 +278,7 @@ window.addEventListener('message', function(e){
     if (cur.indexOf('shell=1') < 0) cur = '?shell=1' + (cur ? '&' + cur.slice(1) : '');
     appWin = null; f0.setAttribute('credentialless', ''); f0.src = TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' + cur.slice(1) : cur); return;
   }
-  if (d.t === 'tdy-askPerm') { appWin = e.source; appOrig = e.origin; askPerm(); return; }
+  if (d.t === 'tdy-askPerm') { appWin = e.source; appOrig = e.origin; if (d.push) pushCfg = d.push; askPerm(d.repair); return; }
   if (d.t === 'tdy-hello') {
     if (!appWin || appWin !== e.source) { appWin = e.source; appOrig = e.origin; toApp({ t:'tdy-restore', data: appStore() }); }
     hideLoad();
@@ -318,10 +318,11 @@ function updateBar(){
   else if (p === 'denied') pq9Denied();
   else pq9Ask();
 }
-function askPerm(){
+function askPerm(repair){
   var p = permNow();
   if (p === 'unsupported') { updateBar(); return; }
-  if (p === 'granted') { getToken(true); return; }
+  if (p === 'granted') { getToken(true, !!repair); return; }
+  if (p === 'denied') { if (pushCfg) pq9Denied(); toApp({ t:'tdy-perm', perm: p }); return; }
   bar(t('bar_wait'));
   try {
     var pr = Notification.requestPermission(function(r){ done(r); });   // old Safari uses the callback
@@ -338,20 +339,26 @@ function firebaseNow(){
     .then(function(){ if (!firebase.apps.length) firebase.initializeApp(pushCfg.cfg); return firebase.messaging(); });
   return fbReady;
 }
-function getToken(loud){
-  var wd = setTimeout(function(){ var st = $('#pq9st'); if (st && loud) st.textContent = t('pq_slow'); }, 12000);
-  var _gt = getToken0(loud); if (_gt && _gt.then) _gt.then(function(){ clearTimeout(wd); }, function(){ clearTimeout(wd); });
+/* v10.9.2: every step has its time limit and tells the app where it is; a step that hangs → the old registration is dropped and it is tried once more.
+   (before: with the permission given, a step that never answered left "Turn on" doing nothing at all) */
+var GT9 = null;
+function lim9(p, ms, name){ return new Promise(function(ok, no){ var w = setTimeout(function(){ no(new Error('timeout ' + name)); }, ms); p.then(function(x){ clearTimeout(w); ok(x); }, function(e){ clearTimeout(w); no(e); }); }); }
+function step9(k){ toApp({ t:'tdy-perm', perm: permNow(), step: k }); var st = $('#pq9st'); if (st && k === 'token' && !$('#pq9').hidden) st.textContent = t('pq_slow'); }
+function tok9(){
+  step9('google');
+  return Promise.all([lim9(firebaseNow(), 15000, 'google'), lim9(navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; }), 10000, 'app')])
+    .then(function(x){ step9('token'); return lim9(x[0].getToken({ vapidKey: pushCfg.vapid, serviceWorkerRegistration: x[1] }), 20000, 'address'); })
+    .then(function(k){ if (!k) throw new Error('no address'); return k; });
 }
-function getToken0(loud){
-  return Promise.all([firebaseNow(), navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; })])
-    .then(function(x){ return x[0].getToken({ vapidKey: pushCfg.vapid, serviceWorkerRegistration: x[1] }); })
-    .then(function(tok){
-      bar('');
-      if (tok && tok !== tokenSent) { tokenSent = tok; toApp({ t:'tdy-token', token: tok, device: device }); }
-      else if (tok) toApp({ t:'tdy-token', token: tok, device: device });
-    })
-    .catch(function(err){ fbReady = null; toApp({ t:'tdy-perm', perm: permNow(), err: String(err && (err.code || err.message) || err).slice(0, 80) });
-      if (loud) bar(t('bar_fail'), t('bar_btn'), function(){ getToken(true); }); });
+function drop9(){ fbReady = null; return lim9(navigator.serviceWorker.getRegistration().then(function(g){ return g && g.pushManager ? g.pushManager.getSubscription() : null; }).then(function(s){ return s ? s.unsubscribe() : null; }), 5000, 'drop').catch(function(){}); }
+function getToken(loud, repair){
+  if (!pushCfg) { toApp({ t:'tdy-perm', perm: permNow(), err: 'no settings' }); return Promise.resolve(); }
+  if (GT9) return GT9;
+  GT9 = (repair ? drop9().then(tok9) : tok9().catch(function(){ return drop9().then(tok9); })).then(function(tok){
+    GT9 = null; bar(''); tokenSent = tok; toApp({ t:'tdy-token', token: tok, device: device });
+  }, function(err){ GT9 = null; fbReady = null; toApp({ t:'tdy-perm', perm: permNow(), err: String(err && (err.code || err.message) || err).slice(0, 80) });
+    if (loud) bar(t('bar_fail'), t('bar_btn'), function(){ bar(t('bar_wait')); getToken(true, true); }); });
+  return GT9;
 }
 
 /* ---------- v9.9 🔔 alerts: a full-screen box until he allows them (the tap happens HERE, in the outer app, so the phone's "Allow" box opens at once) ---------- */
