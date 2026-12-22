@@ -41,6 +41,15 @@
       if (k === 'api_br5_sso' && a[0] === 'none') return setTimeout(function(){ F && F(new Error('no ticket')); }, 0); 
       if (k === 'api_br5_load' && PRE && a[3] === true && a[1] === PRE.part) { var q = PRE; PRE = null; if (q.r) return setTimeout(function(){ if (q.r.bad) call(k, a, S, F); else S && S(q.r.ok); }, 0); q.w.push([S, F]); return; }
       if (k === 'api_br5_erList') return erGet(a, S, F); call(k, a, S, F); }; } }); }
+  /* v10.5 smooth scrolling: the app's search + buttons lie over the top of this page; scrolling down slides them away, scrolling up brings them back.
+     Nothing changes its size while the finger moves (only a free space at the top of the list) */
+  (function(){
+    var PAD = 0, up = true, last = 0, sum = 0, tell = function(v){ if (v === up) return; up = v; top(); try { window.parent.postMessage({ t: 'br-head', up: v }, location.origin); } catch (e) {} }, top = function(){ /* the free space of the list already moves a sticky title down by PAD */ document.documentElement.style.setProperty('--p10top', (up ? 0 : -PAD) + 'px'); };
+    document.addEventListener('scroll', function(e){ var t = e.target, el = t === document ? document.scrollingElement : t; if (!el || (t !== document && t.id !== 'appScroll')) return; var y = el.scrollTop, d = y - last; last = y;
+      if (y < PAD + 10) { sum = 0; return tell(true); } if (y + el.clientHeight > el.scrollHeight - 4) return; sum = (d > 0) === (sum > 0) ? sum + d : d; if (sum > 24) tell(false); else if (sum < -36) tell(true); }, { capture: true, passive: true });
+    window.addEventListener('message', function(e){ var x = e && e.data; if (!x || x.t !== 'br-cmd' || e.origin !== location.origin) return; if (x.c === 'pad') { PAD = +x.v || 0; document.documentElement.style.setProperty('--p10pad', PAD + 'px'); top(); } if (x.c === 'head') { up = !!x.v; top(); } });
+    document.addEventListener('DOMContentLoaded', function(){ var s = document.createElement('style'); s.textContent = '#appScroll{padding-top:var(--p10pad,0px)!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.ksec{top:var(--p10top,0px)!important;transition:top .2s ease}'; document.head.appendChild(s); });
+  })();
   window.google = { script: { run: run(null, null), host: { close: function(){}, setHeight: function(){}, setWidth: function(){} } } };
 })();
 </script>
@@ -10792,7 +10801,8 @@ if(window.BR_V10) window.__p10=(function(){
   function team(){ var T=["PELVIS","ARTHRO","MICRO","PEDS"]; return ort()?sites().filter(function(s){ return T.indexOf(s)>=0; }):[]; }
   function kSt(){ return "br10_hide_"+duty(); }
   function hidden(){ var o=null; try{ o=JSON.parse(localStorage.getItem(kSt())||"null"); }catch(e){}
-    if(!o){ o={}; if(team().length&&sites().every(function(s){ return team().indexOf(s)>=0; })){ o.HDU=1; o.ICU=1; } }   /* Pelvis …: his team first; HDU · ICU when he taps them */
+    if(!o){ o={}; if(team().length&&sites().every(function(s){ return team().indexOf(s)>=0; })){ o.HDU=1; o.ICU=1; }
+      if(!ort()){ if(/_ER$/.test(duty())){ ['ICU','HDU','3rd','4th','new'].forEach(function(k){ o[k]=1; }); } else if(/_FL$/.test(duty())) o.er=1; } }      /* v10.6: his place first; the other one when he taps it */   /* Pelvis …: his team first; HDU · ICU when he taps them */
     return o; }
   function save(o){ try{ localStorage.setItem(kSt(),JSON.stringify(o)); }catch(e){} }
   function place(p){
@@ -22856,6 +22866,7 @@ try{
 /* what a resident may change on the ward sheet from here (the server checks it again) */
 function brsWqBlock(op){
   if(!SESSION) return "";
+  if(SESSION.spec==="ER") return "ER residents can look at ICU and HDU patients, not change them.";      /* v10.6 */
   if(SESSION.canWrite===false) return "Beds, status and diagnosis can only be changed when the app is opened from the Inpatients sheet's own link.";
   var fn=String(op&&op.fn||"");
   if({bed:1,unbed:1,swap:1,leave:1,incomplete:1,incompleteMany:1}[fn]){
@@ -23488,7 +23499,7 @@ try{
    ═════════════════════════════════════════════════════════════════════ */
 if(window.__p10) window.__p10c=(function(){
   var ar=window.BR_LANG==="ar"; function L(e,a){ return ar?a:e; }
-  var DEF={ord:"bed",er:"auto",out:0,tiles:"off",every:2,card:"now"}, O=(function(){ var o=null; try{ o=JSON.parse(localStorage.getItem("br10_opt")||"null"); }catch(e){} o=Object.assign({},DEF,o||{}); if(!/^(bed|new|old|st|name)$/.test(o.ord)) o.ord="bed"; return o; })();
+  var DEF={ord:"bed",er:"first",grp:"no",out:0,tiles:"off",every:2,card:"now"}, O=(function(){ var o=null; try{ o=JSON.parse(localStorage.getItem("br10_opt")||"null"); }catch(e){} o=Object.assign({},DEF,o||{}); if(!/^(bed|new|old|st|name)$/.test(o.ord)) o.ord="bed"; if(o.er!=="last") o.er="first"; if(!/^(spec|triage|flow|ward)$/.test(o.grp)) o.grp="no"; return o; })();      /* v10.5: the ER first, always, unless he puts it last or hides it */
   function duty(){ return String(window.BR_DUTY||(SESSION&&SESSION.spec)||"x"); }
   function save(){ try{ localStorage.setItem("br10_opt",JSON.stringify(O)); }catch(e){} }
   function js(k,d){ try{ return JSON.parse(localStorage.getItem(k)||"null")||d; }catch(e){ return d; } }
@@ -23540,14 +23551,14 @@ if(window.__p10) window.__p10c=(function(){
       (statusKind(p.status)==="post"&&p.dop?"<div class='muted' style='margin-top:10px;'>"+(window.opLineHTML?window.opLineHTML(p):"Op "+esc(p.dop)+(p.surgeon?" · "+surgLineHTML(p.surgeon):""))+"</div>":"")+bg+(MINI_ON?aspBriefHTML(p)+miniHTML(p):"")+
       "<div class='row' style='margin-top:5px;'><span class='grow'></span>"+(todo?"<span style='font-size:11px;color:#854F0B;'>☑ "+todo+" to-do</span>":"<span class='muted'>no to-do</span>")+"</div>"+"</div>";
   }
-  function erNow(x,h){ return h.replace("<div class='card brer9","<div data-mv='e"+esc(x.id)+"' class='card brer9").replace(/<\/div>$/,(x.out?"<div style='margin-top:5px;'><span class='pill' style='background:#FDE7E7;color:#B71C1C;'>"+L("✗ we got out","✗ خرجنا منه")+"</span></div>":"")+"</div>"); }
+  function erNow(x,h){ if((x.ot||O.grp==='spec')&&x.sp&&x.sp.length) h=h.replace(/<\/div>$/,"<div class='kot'>"+x.sp.map(function(c){ return "<span class='pill' style='background:#EEF2F7;color:#334155;'>"+esc(spN(c))+"</span>"; }).join('')+"</div></div>"); return h.replace("<div class='card brer9","<div data-mv='e"+esc(x.id)+"' class='card brer9").replace(/<\/div>$/,(x.out?"<div style='margin-top:5px;'><span class='pill' style='background:#FDE7E7;color:#B71C1C;'>"+L("✗ we got out","✗ خرجنا منه")+"</span></div>":"")+"</div>"); }
   renderCards=function(){
     var v=visible(), h="", lastS=null, open=true, N={}, q=String(Q||"").trim();
     var sec=function(p){ var s=parseSite(p.site); return O.ord==="bed"&&!q?window.__p10.sec(p,s):window.__p10.name(window.__p10.key(p)); };
     v.forEach(function(p){ var s=sec(p); N[s]=(N[s]||0)+1; });
     if(!v.length&&!ROWS.length&&!q){                                                    /* v10.4: nobody at all → say it, big and clear (or: still asking) */
-      if(window.__brsErN) return flAt?"":"<div class='kem'>"+L("Asking for the floor patients…","بيسأل عن مرضى الأدوار…")+"</div>";
-      return "<div class='kno'><div>"+(flAt?"✅":"⏳")+"</div><b>"+(flAt?L("No patients for you now","مفيش مرضى ليك دلوقتي"):L("Looking for your patients…","بيدوّر على مرضاك…"))+"</b><small>"+(flAt?L("Nobody in the ER or on the floors. A new patient shows here by himself.","مفيش حد في الطوارئ ولا الأدوار. أي مريض جديد هيظهر هنا لوحده."):L("You can use the search above meanwhile.","ممكن تستخدم البحث اللي فوق لحد ما يخلص."))+"</small></div>"; }
+      if(window.__brsErN&&window.__p10.on("er")) return flAt?"":"<div class='kem'>"+L("Asking for the floor patients…","بيسأل عن مرضى الأدوار…")+"</div>";
+      return "<div class='kno'><div>"+(flAt?"✅":"⏳")+"</div><b>"+(flAt?L("No patients for you now","مفيش مرضى ليك دلوقتي"):L("Looking for your patients…","بيدوّر على مرضاك…"))+"</b><small>"+(flAt?(window.__brsErN&&!window.__p10.on("er")?L("Nobody on the floors. ER patients: tap the ER button above.","مفيش حد في الأدوار. مرضى الطوارئ: دوس على زرار الطوارئ فوق."):L("Nobody in the ER or on the floors. A new patient shows here by himself.","مفيش حد في الطوارئ ولا الأدوار. أي مريض جديد هيظهر هنا لوحده.")):L("You can use the search above meanwhile.","ممكن تستخدم البحث اللي فوق لحد ما يخلص."))+"</small></div>"; }
     if(!v.length) return window.__brsErN&&window.__p10.on("er")&&!q?"":"<div class='kem'>"+(q?L("Nobody in your list matches.","مفيش حد في لستتك بالاسم ده."):ROWS.length?L("Everything here is hidden — tap a place above to show it.","كله مخفي — دوس على مكان فوق عشان يظهر."):L("No patients on the floors for you now.","مفيش مرضى ليك في الأدوار دلوقتي."))+"</div>";
     v.forEach(function(p){ var s=sec(p); if(s!==lastS){ lastS=s; open=q||!FOLD[s]; h+=head(s,N[s],open); } if(open) h+=O.card==="short"?row(p):rowNow(p); });
     return h;
@@ -23569,13 +23580,29 @@ if(window.__p10) window.__p10c=(function(){
         ((H.team?"<button data-brnotmine='"+esc(x.id)+"'>"+L("✕ Not mine","✕ مش بتاعي")+"</button>":"")+(r!=="CPR"?"<button data-brhere='"+esc(x.id)+"' class='"+(fresh&&rc.k==="here"?"yes":"")+"' aria-label='"+L("he is here","موجود")+"'>✓ "+L("here","موجود")+"</button><button data-brnot='"+esc(x.id)+"' class='"+(fresh&&rc.k==="not"?"no":"")+"' aria-label='"+L("not here","مش موجود")+"'>✗</button>":"")+"<button data-brnote='"+esc(x.id)+"' aria-label='note'>✍️</button>")+"</div>"+"</div>";
   }
   function erBox(A,card,ER,H){
-    var E=erKeep(A), name=L("🚑 ER","🚑 الطوارئ"), open=!FOLD[name], left=E.filter(function(x){ return H.st(x)!=="done"; }).length;
+    var E=erKeep(A), name=L("🚑 ER","🚑 الطوارئ"), open=!FOLD[name], left=E.filter(function(x){ return !x.ot&&H.st(x)!=="done"; }).length;
     if(A===null) return head(name,"…",true)+"<div class='kem'>"+L("Loading…","بيحمّل…")+"</div>";
     if(!E.length&&!ROWS.length&&!String(Q||"").trim()&&!ER.notSite) return "";                    /* the one big message says it */
     if(!E.length) return head(name,0,true)+"<div class='kem'>"+(ER.notSite?L("Your duty today does not include the ER.","نبطشيتك النهارده مش في الطوارئ."):L("No patients for you in the ER now.","مفيش مرضى ليك في الطوارئ دلوقتي."))+"</div>";
-    return head(name+(left?" · "+L(left+" not finished","فاضل "+left):" · "+L("all seen ✓","كله اتشاف ✓")),E.length,open).replace("data-fold='"+esc(name+(left?" · "+L(left+" not finished","فاضل "+left):" · "+L("all seen ✓","كله اتشاف ✓")))+"'","data-fold='"+esc(name)+"'")+(open?erSort(E,H.st).map(card).join(""):"");
+    return head(name+(left?" · "+L(left+" not finished","فاضل "+left):" · "+L("all seen ✓","كله اتشاف ✓")),E.length,open).replace("data-fold='"+esc(name+(left?" · "+L(left+" not finished","فاضل "+left):" · "+L("all seen ✓","كله اتشاف ✓")))+"'","data-fold='"+esc(name)+"'")+(open?erGrp(erSort(E,H.st),card):"");
+  }
+  /* v10.5: the ER patients by specialty · triage · flow · floor */
+  function spN(c){ try{ return window.parent.specName(c)||c; }catch(e){ return c; } }
+  function erGrp(S,card){
+    if(O.grp==="no"||String(Q||"").trim()) return S.map(card).join("");
+    var G=[], put=function(k,t,l){ if(l.length) G.push([t,l]); };
+    if(O.grp==="spec"){ var N={}; S.forEach(function(x){ (x.sp&&x.sp.length?x.sp:["—"]).forEach(function(c){ (N[c]=N[c]||[]).push(x); }); }); var me=(SESSION&&SESSION.spec)||""; Object.keys(N).sort(function(a,b){ return (b===me)-(a===me)||N[b].length-N[a].length; }).forEach(function(c){ put(c,c==="—"?L("No specialty yet","لسه من غير تخصص"):spN(c),N[c]); }); }
+    else if(O.grp==="triage"){ [["PERI-ARREST",L("Peri-arrest","قبل التوقف")],["UNSTABLE",L("Unstable","غير مستقر")],["BORDERLINE",L("Borderline","بين البينين")],["STABLE",L("Stable","مستقر")],["",L("No triage yet","لسه من غير فرز")]].forEach(function(g){ put(g[0],g[1],S.filter(function(x){ var c=String(x.cat||"").trim().toUpperCase(); return g[0]?c===g[0]:!/^(PERI-ARREST|UNSTABLE|BORDERLINE|STABLE)$/.test(c); })); }); }
+    else if(O.grp==="flow"){ [["wait",L("Waiting for a specialty","مستني تخصص")],["seen",L("Seen — in the ER","اتشاف — في الطوارئ")],["adm",L("Waiting for a bed upstairs","مستني سرير فوق")]].forEach(function(g){ put(g[0],g[1],S.filter(function(x){ return (x.fl||"wait")===g[0]; })); }); }
+    else { var W={}; S.forEach(function(x){ var k=String(x.wf||""); (W[k]=W[k]||[]).push(x); }); Object.keys(W).filter(Boolean).sort().forEach(function(k){ put(k,L("Going up: ","طالع: ")+(/^\d/.test(k)?L(k+" floor","الدور "+k):k),W[k]); }); put("",L("Not sent up","لسه ما اتبعتش لدور"),W[""]||[]); }
+    return G.map(function(g){ return "<div class='kgp'><b>"+esc(g[0])+"</b><i>"+g[1].length+"</i></div>"+g[1].map(card).join(""); }).join("");
   }
 
+  /* a pushed list (live) has no groups and not the owner's other patients → they stay from the last full answer; somebody new → the full list is asked once */
+  if(window.__brsErSet){ var _es=window.__brsErSet; window.__brsErSet=function(list,spec){
+    var A=(window.__brsErAll&&window.__brsErAll())||[], old={}, miss=false, push=(list||[]).length?!list[0].sp:A.some(function(x){ return x.ot; });
+    if(push){ A.forEach(function(x){ old[x.id]=x; }); list=(list||[]).slice(); list.forEach(function(x){ var o=old[x.id]; if(o&&o.sp){ x.sp=o.sp; x.wf=o.wf; x.fl=o.fl; delete old[x.id]; } else miss=true; }); A.forEach(function(x){ if(x.ot&&old[x.id]) list.push(x); }); }
+    var r=_es.call(this,list,spec); if(miss&&window.BR_GH&&window.__brsErLoad){ clearTimeout(window.__p10miss); window.__p10miss=setTimeout(function(){ window.__brsErLoad(true); },2500); } return r; }; }
   /* ---------- refresh every … · no internet ---------- */
   var _gs=gsRun; gsRun=function(fn){ var p=_gs.apply(this,arguments); if(/^api_br(_load|5_load|_changes|5_erList)$/.test(fn)) p.then(function(){ okAt=Date.now(); bad=false; if(/_load$/.test(fn)){ flAt=okAt; put("br10_fl_"+duty(),flAt); } put("br10_ok_"+duty(),okAt); window.__p10.soon(); },function(e){ if(!/not on duty|SESSION/.test(String(e&&e.message||e))){ bad=true; window.__p10.soon(); } }); return p; };
   function now(){ last=Date.now(); if(navigator.onLine===false){ bad=true; window.__p10.soon(); return; } window.__wfForce=true; try{ pollChanges(); }catch(e){} try{ if(window.__brsErLoad) window.__brsErLoad(true); }catch(e){} }
@@ -23602,6 +23629,7 @@ if(window.__p10) window.__p10c=(function(){
     ".p10k .k2,#p10sum .k2{font-size:14.5px;line-height:1.45;margin-top:5px;color:#1f2937}.p10k .k4,#p10sum .k4{font-size:12.8px;color:#64748b;margin-top:3px;line-height:1.4}.kc{color:#B45309;font-weight:700}.p10k .k3{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}.kf{display:flex;align-items:flex-start;gap:8px}.kf>div{flex:1;min-width:0}.kf>button{flex:none;min-height:36px;min-width:42px;padding:3px 8px;border-radius:10px;background:#F8FAFC;border:1px solid var(--line);font-size:16px}.p10k .kn>*{display:inline!important}.p10k .kd{font-size:12px;color:#475569;background:#F1F5F9;border-radius:99px;padding:3px 9px}.p10k .kt{font-size:12px;font-weight:800;color:#854F0B;background:#FAEEDA;border-radius:99px;padding:3px 9px}.p10k .kx{font-size:12px;font-weight:700;color:#1E3A8A}.kg{flex:1}"+
     ".p10k .k3 button{min-height:34px;min-width:40px;padding:3px 10px;border-radius:10px;font-size:13px;font-weight:700;background:#F8FAFC;border:1px solid var(--line)}.p10k .k3 button.yes{background:#E8F5E9;border-color:#2E7D32;color:#1B5E20}.p10k .k3 button.no{background:#FDE7E7;border-color:#C62828;color:#B71C1C}.p10k.kdone{opacity:.72}.p10k.kdone .kn{font-weight:600}.p10k .kop{font-size:12.8px;margin-top:4px;padding:4px 8px;border-radius:8px;background:#FFF3E0;color:#7A3E00}.p10k .kop.hot{font-weight:800;color:#B71C1C}"+
     ""+
+    ".kgp{display:flex;align-items:center;gap:7px;margin:12px 2px 7px;font-size:14px;color:var(--acc,#0E7C86)}.kgp i{font-style:normal;font-weight:800;font-size:12px;background:#E0F2F1;color:#00695C;border-radius:99px;padding:1px 8px}.kot{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}"+
     ".kno{text-align:center;padding:44px 20px 30px}.kno div{font-size:44px;line-height:1}.kno b{display:block;font-size:20px;margin:12px 0 6px}.kno small{color:var(--muted,#64748b);font-size:14.5px;line-height:1.5;display:block}"+
     ".ksec{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:7px;margin:0 -4px!important;padding:9px 6px 7px!important;background:var(--bg)!important;font-size:13.5px!important;color:#334155!important;cursor:pointer;text-transform:none!important;letter-spacing:0!important}.ksec i{font-style:normal;font-weight:800;font-size:12px;background:#E2E8F0;color:#334155;border-radius:99px;padding:1px 8px}.ksec em{font-style:normal;color:#94a3b8;font-size:15px}.kem{text-align:center;color:#64748b;padding:18px 12px;font-size:14px}"+
     ".p10hd{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:6px}.p10hd>:first-child{flex:1 1 100%!important;max-width:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:19px!important;line-height:1.3}.p10hd>:first-child *{white-space:normal!important;overflow:visible!important;font-size:inherit!important}.p10hd #stSel{flex:1 1 140px;min-width:0}.p10hd .v6fuBtn{flex:0 0 auto!important;width:auto!important;white-space:nowrap;padding:7px 12px!important;height:auto!important;font-size:13px!important}.p10hd .v6fuBtn br{display:none}"+
@@ -23611,6 +23639,25 @@ if(window.__p10) window.__p10c=(function(){
     opt:function(k,v){ if(!(k in DEF)) return; O[k]=v; save(); if(k==="tiles") tiles(); if(k==="every") last=Date.now(); render(); },
 now:now,
     seen:function(){ away=false; if(O.every&&Date.now()-last>Math.min(O.every*60000,60000)) now(); }, away:function(){ away=true; } };
+})();
+/* v10.6 👁 ER residents: ICU · HDU to look at only — nothing is written from here (the server refuses it too) */
+if(window.__p10) (function(){
+  function ro(){ return !!(SESSION&&SESSION.spec==="ER"); }
+  var T=0; function say(){ if(Date.now()-T<2500) return; T=Date.now(); toast(window.BR_LANG==="ar"?"👁 للمشاهدة بس — نايب الطوارئ مش بيعدّل في العناية والمتوسطة.":"👁 Read only — ER residents do not change ICU / HDU patients."); }
+  window.__p10ro=ro;
+  if(typeof qPush==="function"){ var _q=qPush; qPush=function(){ if(ro()){ say(); return; } return _q.apply(this,arguments); }; }
+  var _fl=flush; flush=function(){ if(ro()) return; return _fl.apply(this,arguments); };
+  var _gs=gsRun, W=/^api_(br_(batch|setStatus|setSurgItems|blankRow|rename|setLinks|quickAdd|massAdd|applyMatch|pushRound|compactRows|tgSend|sendRoundLog|sendConference)|br5_(ward|addMissed|adopt|conference)|br6_(kobra|restore|listSet))/; gsRun=function(fn){ if(ro()&&W.test(String(fn))){ say(); return Promise.reject(new Error("Read only")); } return _gs.apply(this,arguments); };
+  /* the questions that stand before the page are for who writes; every button of his page that is not "look" says read only */
+  var _ph=patientHTML; patientHTML=function(p){ if(ro()&&p){ GATE_SKIP=p.row; p._fetchSkipped=true; } return _ph.apply(this,arguments); };
+  var LOOK={close:1,tog:1,v5tab:1,v5pd:1,v5back:1,gosec:1,v5tiles:1,hx:1,hxc:1,v5copy:1};
+  window.addEventListener("click",function(e){ if(!ro()||!e.target.closest) return; var s=e.target.closest("#sheetEl"); if(!s||e.target.closest("a,.v6fuBtn,[data-v6jump]")) return;
+    var b=e.target.closest("[data-act],button,.chip,.todochip,label"); if(!b||!s.contains(b)) return; var a=b.getAttribute("data-act"); if(a?LOOK[a]:(OPEN_ROW==null||/^\s*(✕|←|→|◀|▶|close)/i.test(b.textContent))) return;
+    e.stopImmediatePropagation(); e.preventDefault(); say(); },true);
+  function lock(){ if(!ro()) return; document.documentElement.classList.add("p10ro"); [].forEach.call(document.querySelectorAll("#sheetEl input,#sheetEl textarea,#sheetEl select,#views input:not([type=search]),#views textarea,#views select"),function(e){ if(e.closest("#brsErList")||e.__ro) return; e.__ro=1; if(e.tagName==="SELECT"||/^(checkbox|radio|date|time|file)$/.test(e.type)) e.disabled=true; else e.readOnly=true; });
+    var s=document.getElementById("sheetEl"); if(s&&OPEN_ROW!=null&&!document.getElementById("p10roB")){ var d=document.createElement("div"); d.id="p10roB"; d.textContent=window.BR_LANG==="ar"?"👁 للمشاهدة بس":"👁 Read only"; var h=document.getElementById("p10sum"); if(h) s.insertBefore(d,h); else s.insertBefore(d,s.children[1]||null); } }
+  try{ var tm=0; new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(lock,60); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  var st=document.createElement("style"); st.textContent=".p10ro #views [data-qn],.p10ro #sheetEl [data-qn],.p10ro #sheetEl [data-act*='save'],.p10ro #sheetEl [data-act*='add'],.p10ro #sheetEl button.primary,.p10ro #v6mot,.p10ro #v6aspAsk,.p10ro #qn,.p10ro #qnCat,.p10ro #sheetEl [data-act=qnmore],.p10ro #sheetEl [data-act=qndest],.p10ro #sheetEl [data-act=notthis],.p10ro #sheetEl .addchip,.p10ro #sheetEl [data-act=v5as],.p10ro #sheetEl [data-act=v5ccard],.p10ro #sheetEl [data-act=v5conone],.p10ro #sheetEl [data-act=v5coedit],.p10ro #sheetEl [data-act=v5dpre],.p10ro #sheetEl .sec:has(#tgLink){display:none!important}#p10roB{background:#FFF7ED;color:#9A3412;border:1px solid #FED7AA;border-radius:10px;padding:6px 12px;font-weight:800;font-size:13.5px;margin:6px 0}"; document.head.appendChild(st);
 })();
 if(window.__p10) window.__p10.boot();
 if(window.__p10c&&SESSION){ try{ render(); }catch(e){} }
