@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ══ TER-FILE BedsideRounding.html v10.3 · 22-Dec-2026 ══ before this: v10.2 · 22-Dec-2026 ══ -->
+<!-- ══ TER-FILE BedsideRounding.html v10.4 · 22-Dec-2026 ══ before this: v10.3 · 22-Dec-2026 ══ -->
 <html>
 <head>
 <meta name="robots" content="noindex">
@@ -15,7 +15,8 @@
     if (LS.getItem('br_owner') !== P.code) { Object.keys(LS).forEach(function(k){ if (/^br[_\d]/.test(k)) LS.removeItem(k); }); LS.setItem('br_owner', P.code); }      // another person on this phone: nothing of the first one stays
     LS.setItem('br5_group', ''); LS.setItem('br5_floor', 'all'); LS.removeItem('br6_fls'); LS.removeItem('br6_sec3');
     var old = null; try { old = JSON.parse(LS.getItem('br_session') || 'null'); } catch (e) {} LS.removeItem('br_session');
-    if (P.tk) { window.BR_SSO_TK = P.tk; P.tk = ''; }                                                                        // a ticket is used once
+    if (P.ses && P.ses.sig && P.ses.residentCode === P.code && +P.ses.expiresAt > Date.now() + 60000) { window.BR_SSO_TK = 'keep'; window.BR_KEEP = P.ses; P.tk = ''; }                      // v10.4 ⚡ Home brought the signed session: no sign-in call at all
+    else if (P.tk) { window.BR_SSO_TK = P.tk; P.tk = ''; }                                                                        // a ticket is used once
     else if (old && old.sso && old.residentCode === P.code && +old.expiresAt > Date.now() + 60000) { window.BR_SSO_TK = 'keep'; window.BR_KEEP = old; }   // the same duty, still signed in → at once, no ticket
     else window.BR_SSO_TK = 'none';
   } catch (e) {}
@@ -28,17 +29,24 @@
         if (j.__e != null) return oops(String(j.__e)); if (!('r' in j)) { tell('old'); return oops('The Inpatients project is an older version'); }
         if (ok) ok(j.r); }).catch(function(e){ if (fn === 'api_br5_sso') tell('net'); oops(e && e.name === 'AbortError' ? 'TIMEOUT' : e); });
   }
+  /* v10.4 ⚡ the list is asked for NOW, while this page is still being read (it is taken by the page's own first load) */
+  var PRE = null;
+  if (window.BR_KEEP && navigator.onLine !== false) (function(){ var q = PRE = { part: window.BR_FIRST, w: [] }; call('api_br5_load', [window.BR_KEEP, window.BR_FIRST, false, true], function(r){ q.r = { ok: r }; q.w.forEach(function(x){ x[0] && x[0](r); }); }, function(e){ q.r = { bad: e }; q.w.forEach(function(x){ x[1] && x[1](e); }); }); })();
+  /* the ER patients: straight from the ER server; the old way (through the Inpatients project) only if that is not there */
+  function erGet(a, S, F){ var g = null; try { g = window.parent.brErGet; } catch (e) {} if (typeof g !== 'function') return call('api_br5_erList', a, S, F); g().then(function(r){ if (r && r.ok) { S && S(r); } else call('api_br5_erList', a, S, F); }, function(){ call('api_br5_erList', a, S, F); }); }
   function run(S, F){ return new Proxy({}, { get: function(_, k){
     if (k === 'withSuccessHandler') return function(f){ return run(f, F); }; if (k === 'withFailureHandler') return function(f){ return run(S, f); }; if (k === 'withUserObject') return function(){ return run(S, F); };
     if (typeof k !== 'string') return undefined; return function(){ var a = [].slice.call(arguments);
       if (k === 'api_br5_sso' && window.BR_KEEP) { var s = window.BR_KEEP; window.BR_KEEP = null; return setTimeout(function(){ S && S(s); }, 0); }
-      if (k === 'api_br5_sso' && a[0] === 'none') return setTimeout(function(){ F && F(new Error('no ticket')); }, 0); call(k, a, S, F); }; } }); }
+      if (k === 'api_br5_sso' && a[0] === 'none') return setTimeout(function(){ F && F(new Error('no ticket')); }, 0); 
+      if (k === 'api_br5_load' && PRE && a[3] === true && a[1] === PRE.part) { var q = PRE; PRE = null; if (q.r) return setTimeout(function(){ if (q.r.bad) call(k, a, S, F); else S && S(q.r.ok); }, 0); q.w.push([S, F]); return; }
+      if (k === 'api_br5_erList') return erGet(a, S, F); call(k, a, S, F); }; } }); }
   window.google = { script: { run: run(null, null), host: { close: function(){}, setHeight: function(){}, setWidth: function(){} } } };
 })();
 </script>
 <style>#loginView{visibility:hidden!important}</style>
 
-<meta name="ter-file" content="BedsideRounding.html v10.3">
+<meta name="ter-file" content="BedsideRounding.html v10.4">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11318,11 +11326,12 @@ gsRun=function(fn){
     }
     if(fn==="api_br_load"){
       var t0=Date.now(), first=window.BR_V10?(window.BR_FIRST||"4"):GROUP;
-      return _gsRun("api_br5_load",90000,SESSION,first).then(function(res){
+      var qk=!!window.BR_GH&&!window.__brQk; window.__brQk=1;                /* v10.4 ⚡ the first load: at once, without waiting for the sync */
+      return _gsRun("api_br5_load",90000,SESSION,first,false,qk).then(function(res){
         res=res||{}; if(window.__p10&&res.sc10) window.__p10.scope(res.sc10); snapRows(res.rows);
         /* the other floors stay as the phone has them until their own load arrives */
         res.rows=(res.rows||[]).concat(ROWS.filter(function(p){ return grp(p)!==first; }));
-        setTimeout(function(){ bgLoad((first==="4"?["3","new"]:["new","4"]).filter(function(x){ return !(window.BR_V10&&x==="new"&&SESSION&&SESSION.spec&&SESSION.spec!=="ORT"); }),t0); wqFlush(); },60);
+        setTimeout(function(){ bgLoad((res.quick?[first]:[]).concat(first==="4"?["3","new"]:["new","4"]).filter(function(x){ return !(window.BR_V10&&x==="new"&&SESSION&&SESSION.spec&&SESSION.spec!=="ORT"); }),t0); wqFlush(); },60);
         return res;
       });
     }
@@ -22963,7 +22972,7 @@ logout=function(){
       SESSION=s; try{ localStorage.setItem("br_session",JSON.stringify(s)); }catch(e){}
       brsSplashOff();
       if(window.__p10){ window.__p10.back(); if(!window.BR_GH) window.__p10.ready(); }
-      ROWS=[]; enterApp(); if(window.BR_GH&&window.__p10){ try{ window.__p10.erBack(); }catch(e){} brGo=setInterval(function(){ if(ROWS.length||window.__brsErN||LAST_SYNC||++brN>60){ clearInterval(brGo); window.__p10.ready(); } },150); }
+      ROWS=[]; enterApp(); if(window.BR_GH&&window.__p10){ try{ window.__p10.erBack(); }catch(e){} brGo=setInterval(function(){ if(ROWS.length||window.__brsErN||LAST_SYNC||localStorage.getItem("br10_fl_"+String(window.BR_DUTY||(SESSION&&SESSION.spec)||"x"))){ clearInterval(brGo); try{ if(!ROWS.length) render(); }catch(e){} window.__p10.ready(); } else if(++brN>300){ clearInterval(brGo); try{ window.parent.postMessage({t:"br-bad",why:"slow"},location.origin); }catch(e){} } },150);      /* v10.4: never an empty page — the app shows its own list until there is something here */ }
       try{ $("hUnit").textContent=(s.spec&&s.spec!=="ORT"?s.spec+" · ":"")+s.unit; }catch(e){}
       if(window.__brsTiles) window.__brsTiles();
       brsErBar();
@@ -23486,7 +23495,7 @@ if(window.__p10) window.__p10c=(function(){
   function put(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   function tiles(){ MINI_MODE=O.tiles; MINI_ON=O.tiles!=="off"; try{ localStorage.setItem("br_mini_mode",O.tiles); }catch(e){} }
   tiles();
-  var okAt=js("br10_ok_"+duty(),0), bad=false, away=false, last=Date.now(), FOLD=js("br10_fold",{});
+  var okAt=js("br10_ok_"+duty(),0), flAt=js("br10_fl_"+duty(),0), bad=false, away=false, last=Date.now(), FOLD=js("br10_fold",{});
 
   /* ---------- order ---------- */
   function pid(p){ return p.id?"e"+p.id:String(p.code||p.key||p.row); }
@@ -23536,6 +23545,9 @@ if(window.__p10) window.__p10c=(function(){
     var v=visible(), h="", lastS=null, open=true, N={}, q=String(Q||"").trim();
     var sec=function(p){ var s=parseSite(p.site); return O.ord==="bed"&&!q?window.__p10.sec(p,s):window.__p10.name(window.__p10.key(p)); };
     v.forEach(function(p){ var s=sec(p); N[s]=(N[s]||0)+1; });
+    if(!v.length&&!ROWS.length&&!q){                                                    /* v10.4: nobody at all → say it, big and clear (or: still asking) */
+      if(window.__brsErN) return flAt?"":"<div class='kem'>"+L("Asking for the floor patients…","بيسأل عن مرضى الأدوار…")+"</div>";
+      return "<div class='kno'><div>"+(flAt?"✅":"⏳")+"</div><b>"+(flAt?L("No patients for you now","مفيش مرضى ليك دلوقتي"):L("Looking for your patients…","بيدوّر على مرضاك…"))+"</b><small>"+(flAt?L("Nobody in the ER or on the floors. A new patient shows here by himself.","مفيش حد في الطوارئ ولا الأدوار. أي مريض جديد هيظهر هنا لوحده."):L("You can use the search above meanwhile.","ممكن تستخدم البحث اللي فوق لحد ما يخلص."))+"</small></div>"; }
     if(!v.length) return window.__brsErN&&window.__p10.on("er")&&!q?"":"<div class='kem'>"+(q?L("Nobody in your list matches.","مفيش حد في لستتك بالاسم ده."):ROWS.length?L("Everything here is hidden — tap a place above to show it.","كله مخفي — دوس على مكان فوق عشان يظهر."):L("No patients on the floors for you now.","مفيش مرضى ليك في الأدوار دلوقتي."))+"</div>";
     v.forEach(function(p){ var s=sec(p); if(s!==lastS){ lastS=s; open=q||!FOLD[s]; h+=head(s,N[s],open); } if(open) h+=O.card==="short"?row(p):rowNow(p); });
     return h;
@@ -23559,12 +23571,13 @@ if(window.__p10) window.__p10c=(function(){
   function erBox(A,card,ER,H){
     var E=erKeep(A), name=L("🚑 ER","🚑 الطوارئ"), open=!FOLD[name], left=E.filter(function(x){ return H.st(x)!=="done"; }).length;
     if(A===null) return head(name,"…",true)+"<div class='kem'>"+L("Loading…","بيحمّل…")+"</div>";
+    if(!E.length&&!ROWS.length&&!String(Q||"").trim()&&!ER.notSite) return "";                    /* the one big message says it */
     if(!E.length) return head(name,0,true)+"<div class='kem'>"+(ER.notSite?L("Your duty today does not include the ER.","نبطشيتك النهارده مش في الطوارئ."):L("No patients for you in the ER now.","مفيش مرضى ليك في الطوارئ دلوقتي."))+"</div>";
     return head(name+(left?" · "+L(left+" not finished","فاضل "+left):" · "+L("all seen ✓","كله اتشاف ✓")),E.length,open).replace("data-fold='"+esc(name+(left?" · "+L(left+" not finished","فاضل "+left):" · "+L("all seen ✓","كله اتشاف ✓")))+"'","data-fold='"+esc(name)+"'")+(open?erSort(E,H.st).map(card).join(""):"");
   }
 
   /* ---------- refresh every … · no internet ---------- */
-  var _gs=gsRun; gsRun=function(fn){ var p=_gs.apply(this,arguments); if(/^api_br(_load|5_load|_changes|5_erList)$/.test(fn)) p.then(function(){ okAt=Date.now(); bad=false; put("br10_ok_"+duty(),okAt); window.__p10.soon(); },function(e){ if(!/not on duty|SESSION/.test(String(e&&e.message||e))){ bad=true; window.__p10.soon(); } }); return p; };
+  var _gs=gsRun; gsRun=function(fn){ var p=_gs.apply(this,arguments); if(/^api_br(_load|5_load|_changes|5_erList)$/.test(fn)) p.then(function(){ okAt=Date.now(); bad=false; if(/_load$/.test(fn)){ flAt=okAt; put("br10_fl_"+duty(),flAt); } put("br10_ok_"+duty(),okAt); window.__p10.soon(); },function(e){ if(!/not on duty|SESSION/.test(String(e&&e.message||e))){ bad=true; window.__p10.soon(); } }); return p; };
   function now(){ last=Date.now(); if(navigator.onLine===false){ bad=true; window.__p10.soon(); return; } window.__wfForce=true; try{ pollChanges(); }catch(e){} try{ if(window.__brsErLoad) window.__brsErLoad(true); }catch(e){} }
   setInterval(function(){ if(!SESSION||document.hidden||!O.every) return; var ev=O.every*60000; if(away) ev=Math.max(ev,600000); if(Date.now()-last>=ev) now(); },5000);
   window.addEventListener("online",function(){ setTimeout(now,800); }); window.addEventListener("offline",function(){ bad=true; window.__p10.soon(); });
@@ -23589,6 +23602,7 @@ if(window.__p10) window.__p10c=(function(){
     ".p10k .k2,#p10sum .k2{font-size:14.5px;line-height:1.45;margin-top:5px;color:#1f2937}.p10k .k4,#p10sum .k4{font-size:12.8px;color:#64748b;margin-top:3px;line-height:1.4}.kc{color:#B45309;font-weight:700}.p10k .k3{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}.kf{display:flex;align-items:flex-start;gap:8px}.kf>div{flex:1;min-width:0}.kf>button{flex:none;min-height:36px;min-width:42px;padding:3px 8px;border-radius:10px;background:#F8FAFC;border:1px solid var(--line);font-size:16px}.p10k .kn>*{display:inline!important}.p10k .kd{font-size:12px;color:#475569;background:#F1F5F9;border-radius:99px;padding:3px 9px}.p10k .kt{font-size:12px;font-weight:800;color:#854F0B;background:#FAEEDA;border-radius:99px;padding:3px 9px}.p10k .kx{font-size:12px;font-weight:700;color:#1E3A8A}.kg{flex:1}"+
     ".p10k .k3 button{min-height:34px;min-width:40px;padding:3px 10px;border-radius:10px;font-size:13px;font-weight:700;background:#F8FAFC;border:1px solid var(--line)}.p10k .k3 button.yes{background:#E8F5E9;border-color:#2E7D32;color:#1B5E20}.p10k .k3 button.no{background:#FDE7E7;border-color:#C62828;color:#B71C1C}.p10k.kdone{opacity:.72}.p10k.kdone .kn{font-weight:600}.p10k .kop{font-size:12.8px;margin-top:4px;padding:4px 8px;border-radius:8px;background:#FFF3E0;color:#7A3E00}.p10k .kop.hot{font-weight:800;color:#B71C1C}"+
     ""+
+    ".kno{text-align:center;padding:44px 20px 30px}.kno div{font-size:44px;line-height:1}.kno b{display:block;font-size:20px;margin:12px 0 6px}.kno small{color:var(--muted,#64748b);font-size:14.5px;line-height:1.5;display:block}"+
     ".ksec{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:7px;margin:0 -4px!important;padding:9px 6px 7px!important;background:var(--bg)!important;font-size:13.5px!important;color:#334155!important;cursor:pointer;text-transform:none!important;letter-spacing:0!important}.ksec i{font-style:normal;font-weight:800;font-size:12px;background:#E2E8F0;color:#334155;border-radius:99px;padding:1px 8px}.ksec em{font-style:normal;color:#94a3b8;font-size:15px}.kem{text-align:center;color:#64748b;padding:18px 12px;font-size:14px}"+
     ".p10hd{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:6px}.p10hd>:first-child{flex:1 1 100%!important;max-width:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:19px!important;line-height:1.3}.p10hd>:first-child *{white-space:normal!important;overflow:visible!important;font-size:inherit!important}.p10hd #stSel{flex:1 1 140px;min-width:0}.p10hd .v6fuBtn{flex:0 0 auto!important;width:auto!important;white-space:nowrap;padding:7px 12px!important;height:auto!important;font-size:13px!important}.p10hd .v6fuBtn br{display:none}"+
     "#p10sum{background:#F8FAFC;border:1px solid var(--line);border-inline-start:5px solid var(--acc);border-radius:12px;padding:8px 12px 9px;margin:8px 0}#p10sum .k2{margin-top:0;font-size:15.5px}"; document.head.appendChild(st);
