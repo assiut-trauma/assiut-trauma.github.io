@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ══ TER-FILE index.html (GitHub site) v11.2 · 23-Dec-2026 ══ before this: v10.9.2 ══ -->
+<!-- ══ TER-FILE index.html (GitHub site) v11.3 · 23-Dec-2026 ══ before this: v11.2.1 ══ -->
 <html lang="ar" dir="rtl" translate="no">
 <head>
 <script>/* v11.2: a short link  /?261222-2  = the patient T-2026-12-22-2 */
@@ -245,6 +245,11 @@ function openApp(){
   if (fast) f.removeAttribute('credentialless'); else f.setAttribute('credentialless', '');
   f.onload = function(){ repaint(); setTimeout(hideLoad, fast ? 2500 : 6000); };   // fallback
   var chb = ''; try { chb = TDY.BETA_URL && localStorage.getItem('tdy.chan') === 'beta' ? 'beta/' : ''; } catch(e){}   // v9.0 🚦 the beta screens (only when the owner says so)
+  /* v11.3 🚦 the version this phone uses (v/11.4/ …). ?stable in the address = the main app on this phone for 2 hours, whatever happened */
+  var vr = null; try { if (/[?&]stable\b/.test(location.search)) { localStorage.removeItem('tdy.ver'); localStorage.setItem('tdy.hold', String(Date.now() + 72e5)); } vr = JSON.parse(localStorage.getItem('tdy.ver') || 'null'); if (vr && /^v\/[\d.]+\/$/.test(vr.dir || '')) chb = vr.dir; else vr = null; } catch(e){ vr = null; }
+  window.verMain = function(ms){ clearTimeout(window.__verT); try { localStorage.removeItem('tdy.ver'); localStorage.setItem('tdy.hold', String(Date.now() + ms)); } catch(e){} appWin = null; var q = $('#f'); if (q) q.src = 'app.html?shell=1&r=' + Date.now(); };
+  window.verWait = function(){ clearTimeout(window.__verT); window.__verT = setTimeout(function(){ if (!appWin && navigator.onLine) verMain(6e5); }, 25000); };
+  if (vr && fast) verWait();   // it does not open → the main app by itself
   var src = fast ? chb + 'app.html?shell=1' + extra : TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' : '?') + 'shell=1' + extra;
   f.src = src;
   /* v4.9: still loading after 15 s → say so and offer "Try again" (it never stays frozen) */
@@ -274,7 +279,12 @@ window.addEventListener('message', function(e){
     var ff = $('#f'); if (ff && window.TDY && TDY.FAST !== false) ff.src = (d.ch === 'beta' && TDY.BETA_URL ? 'beta/' : '') + 'app.html?shell=1&r=' + Date.now();
     return;
   }
+  if (d.t === 'tdy-ver') {                    // v11.3 🚦 another version for this person → its screens
+    try { if (d.ver && /^v\/[\d.]+\/$/.test(d.ver.dir || '')) localStorage.setItem('tdy.ver', JSON.stringify(d.ver)); else localStorage.removeItem('tdy.ver'); } catch(x){}
+    var f1 = $('#f'); if (f1 && window.TDY && TDY.FAST !== false) { appWin = null; f1.src = ((d.ver && d.ver.dir) || '') + 'app.html?shell=1&r=' + Date.now(); if (d.ver && d.ver.dir && window.verWait) verWait(); } return;
+  }
   if (d.t === 'tdy-old') {                    // v5.1 the hospital server is not updated yet → the usual (Google) page, same screen
+    var vo = null; try { vo = localStorage.getItem('tdy.ver'); } catch(x){} if (vo && window.verMain) { verMain(36e5); return; }   // v11.3: the server link of this version is dead → the main app
     try { localStorage.setItem('tdy.old', String(Date.now())); } catch(x){}
     var f0 = $('#f'), cur = ''; try { cur = f0.contentWindow.location.search || ''; } catch(x){}
     if (cur.indexOf('shell=1') < 0) cur = '?shell=1' + (cur ? '&' + cur.slice(1) : '');

@@ -1,12 +1,17 @@
 /* Trauma ER — service worker: shows the alerts (even when the app is closed) and keeps the app shell offline-ready */
-const V = 'tdy-fast-11.2a';
+const V = 'tdy-fast-11.3a';
 /* v5.1 ⚡ the app's screens (app.html) are kept on the phone: it opens at once, even with weak internet.
    A new version on GitHub = a new V here → the phone takes all the files again (fresh) and uses them from the next opening;
    the app also checks version.json and offers "Update now". Data always comes from the hospital server (never kept here). */
+/* v11.3 📴 pictures of the AO book, fonts and the QR reader: kept for good (a new version does not download them again) */
+const K = 'tdy-keep-1', FAR = /^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/;
 const CORE = ['./', 'index.html', 'app.html', 'rounding.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'badge-72.png', 'hero.jpg', 'designer.jpg', 'alert.wav'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => fetch(/\.(html|js)$/.test(u) ? u + '?n=' + Date.now() : u, { cache: 'reload' }).then(r => r.ok ? c.put(u, r) : null).catch(() => null))))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k !== V) await caches.delete(k);
+  for (const k of await caches.keys()) if (k !== V && k !== K) {
+    try { const o = await caches.open(k), n = await caches.open(V); for (const q of await o.keys()) if (/\/v\/[\d.]+\/app\.html$/.test(new URL(q.url).pathname)) await n.put(q, await o.match(q)); } catch (_) {}   // the version in use stays on the phone
+    await caches.delete(k);
+  }
   await self.clients.claim();
 })()));
 const keyOf = u => { const p = u.pathname.replace(/^\//, ''); return p === '' ? './' : p; };
@@ -17,6 +22,9 @@ async function fresh(u, key) {                       // from GitHub now, and kep
 }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
+  if (e.request.method === 'GET' && (FAR.test(u.hostname) || (u.origin === location.origin && /^\/(ao\/|h2c\.js)/.test(u.pathname)))) {
+    e.respondWith((async () => { const c = await caches.open(K), h = await c.match(u.href); if (h) return h; const r = await fetch(u.href, { mode: 'cors', credentials: 'omit' }).catch(() => fetch(e.request)); if (r.ok) c.put(u.href, r.clone()); return r; })()); return;
+  }
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;           // the hospital server (data) is never kept
   if (u.pathname.indexOf('/ward/') === 0 || u.pathname.indexOf('/fu/') === 0) return; // the other apps keep their own rules
   const key = keyOf(u);
@@ -28,7 +36,7 @@ self.addEventListener('fetch', e => {
     const hit = await c.match(key) || (e.request.mode === 'navigate' && !/^(app|rounding)\.html$/.test(key) ? await c.match('index.html') : null);
     if (hit) return hit;
     try { const r = await fetch(e.request); if (r.ok) c.put(key, r.clone()); return r; }
-    catch (err) { return (key === 'rounding.html' ? null : await c.match('index.html')) || Response.error(); }
+    catch (err) { if (/^v\//.test(key)) return (await c.match('app.html')) || Response.error(); return (key === 'rounding.html' ? null : await c.match('index.html')) || Response.error(); }
   })());
 });
 
