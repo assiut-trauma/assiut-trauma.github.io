@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ══ TER-FILE BedsideRounding.html v10.9.1 · 22-Dec-2026 ══ before this: v10.7 · 22-Dec-2026 ══ -->
+<!-- ══ TER-FILE BedsideRounding.html v11.2 · 23-Dec-2026 ══ before this: v10.9.1 · 22-Dec-2026 ══ -->
 <html>
 <head>
 <meta name="robots" content="noindex">
@@ -55,7 +55,7 @@
 </script>
 <style>#loginView{visibility:hidden!important}</style>
 
-<meta name="ter-file" content="BedsideRounding.html v10.9.1">
+<meta name="ter-file" content="BedsideRounding.html v11.2">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -23282,13 +23282,17 @@ try{
     if(window.__p10c&&window.__p10c.O.card==="short"){ H10.team=ER.team; return window.__p10c.er(x,H10); }
     return window.__p10c?window.__p10c.erNow(x,cardNow(x)):cardNow(x);
   }
+  /* v11.2: \u2713 = his specialty answered \u00b7 ? = it did not yet (or it was asked again) \u00b7 grey = his specialty is out */
+  function mk12(x,s0){ if(x.out) return ""; var ok=s0==="done"; return "<span class='mk12 "+(ok?"ok":"no")+"' aria-label='"+(ok?L("answered","تم الرد"):L("not answered yet","لم يتم الرد"))+"'>"+(ok?"\u2713":"?")+"</span>"; }
+  window.__mk12=mk12;
+  (function(){ var s=document.createElement("style"); s.textContent=".mk12{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:24px;font-weight:900;color:#fff;line-height:1;flex:none}.mk12.ok{background:#2E7D32}.mk12.no{background:#C62828}.brer9>.mk12{position:absolute;inset-inline-end:10px;bottom:10px}.brer9 [data-brroom]{padding-inline-end:48px}.ker .k1>.mk12{width:26px;height:26px;font-size:17px}"; document.head.appendChild(s); })();
   function cardNow(x){
     var u=UG[x.urg], s0=st(x), op=(x.my&&x.my.open)||[], col=catCol(x.cat), rc=x.rc, rmL=x.rm==="CPR"?L("🫀 CPR","🫀 الإنعاش"):x.rm?L("Room ","غرفة ")+x.rm.split(".")[0]+(x.rm.split(".")[1]?L(" · bed "," · سرير ")+x.rm.split(".")[1]:""):L("no room","من غير غرفة");
     var com=String(x.comorb||"").split(/[,،]/).map(function(t){ return t.trim(); }).filter(function(t){ return t&&!/^(none|no|nil|لا|مفيش)$/i.test(t); });
     var dec=s0==="new"?"<span style='color:#B71C1C;font-weight:800;'>"+L("⏳ not seen yet","⏳ لسه ما اتشافش")+"</span>"
       :"<span style='font-weight:800;color:#1F4E79;'>✓ "+esc(x.dec||L("seen","اتشاف"))+"</span>";
     var UGL={E:L("Emergent","طارئ"),U:L("Urgent","عاجل"),R:L("Regular","عادي")};
-    return "<div class='card brer9"+(s0==="done"?" brer-done":"")+"' data-brer='"+esc(x.id)+"' style='margin-bottom:10px;cursor:pointer;border-inline-start:6px solid "+col+";"+(s0==="done"?"opacity:.55;filter:grayscale(1);":"")+"'>"+
+    return "<div class='card brer9"+(s0==="done"?" brer-done":"")+(x.out?" brout12":"")+"' data-brer='"+esc(x.id)+"' style='position:relative;margin-bottom:10px;cursor:pointer;border-inline-start:6px solid "+col+";"+(x.out?"opacity:.55;filter:grayscale(1);":"")+"'>"+mk12(x,s0)+
       "<div class='row' style='align-items:flex-start;'><div class='grow' style='min-width:0;'>"+
         "<div style='display:flex;flex-wrap:wrap;gap:4px;'>"+
           (x.cat&&(showStable()||!/^stable$/i.test(String(x.cat).trim()))?"<span class='pill' style='background:"+col+";color:#fff;font-weight:800;'>"+esc(catName(x.cat))+"</span>":"")+
@@ -23524,7 +23528,7 @@ if(window.__p10) window.__p10c=(function(){
   };
   var CW={"PERI-ARREST":0,UNSTABLE:1,BORDERLINE:2,STABLE:3};
   function erSort(A,st){ var R={"new":0,ask:1,done:2}, room=function(x){ var r=String(x.rm||""); return r==="CPR"?"0":r?r:"9"; }, cw=function(x){ var c=CW[String(x.cat||"").toUpperCase()]; return c==null?9:c; };
-    return A.slice().sort(function(a,b){ return (O.ord==="new"?(b.at||0)-(a.at||0):O.ord==="old"?(a.at||0)-(b.at||0):O.ord==="st"?(R[st(a)]-R[st(b)]||cw(a)-cw(b)):O.ord==="name"?nm(a,b):0)||room(a).localeCompare(room(b))||(a.at||0)-(b.at||0); }); }
+    return A.slice().sort(function(a,b){ return (!!a.out-!!b.out)||((R[st(a)]>1)-(R[st(b)]>1))||(O.ord==="new"?(b.at||0)-(a.at||0):O.ord==="old"?(a.at||0)-(b.at||0):O.ord==="st"?(R[st(a)]-R[st(b)]||cw(a)-cw(b)):O.ord==="name"?nm(a,b):0)||room(a).localeCompare(room(b))||(a.at||0)-(b.at||0); }); }
   /* ---------- the short card ---------- */
   function pills(p){                                                                    /* every mark the other parts add to the card, except the status itself */
     var h=document.createElement("div"); try{ h.innerHTML=cardHeadHTML(p); }catch(e){ return ""; }
@@ -23571,7 +23575,7 @@ if(window.__p10) window.__p10c=(function(){
   function er(x,H){
     var s0=H.st(x), op=(x.my&&x.my.open)||[], col=H.catCol(x.cat), rc=x.rc, r=String(x.rm||""), rm=r==="CPR"?"🫀 CPR":r?"🚑 "+r.split(".")[0]+(r.split(".")[1]?"·"+r.split(".")[1]:""):"🚑 ?", calm=/^stable$/i.test(String(x.cat||"").trim()), U={E:["#FDE7E7","#B71C1C",L("Emergent","طارئ")],U:["#FFF3E0","#9A4D00",L("Urgent","عاجل")]}[x.urg];
     var com=String(x.comorb||"").split(/[,،]/).map(function(y){ return y.trim(); }).filter(function(y){ return y&&!/^(none|no|nil|لا|مفيش)$/i.test(y); }), tt=H.traumaTxt(x), fresh=rc&&Date.now()-rc.at<3*3600000;
-    return "<div class='card p10k ker"+(s0==="done"?" kdone":"")+"' data-brer='"+esc(x.id)+"' data-mv='e"+esc(x.id)+"' style='--k:"+col+"'><div class='k1'><span class='kb'>"+esc(rm)+"</span><span class='kn'><bdi>"+esc(x.name)+"</bdi>"+(x.age?" <i>"+esc(ageDisp(x.age).replace(/ yrs$/,L(" y"," سنة")))+"</i>":"")+"</span>"+(x.cat&&!calm?"<span class='pill' style='background:"+col+";color:#fff;font-weight:800;'>"+esc(H.catName(x.cat))+"</span>":"")+"</div>"+
+    return "<div class='card p10k ker"+(x.out?" kdone":"")+"' data-brer='"+esc(x.id)+"' data-mv='e"+esc(x.id)+"' style='--k:"+col+"'><div class='k1'>"+(window.__mk12?window.__mk12(x,s0):"")+"<span class='kb'>"+esc(rm)+"</span><span class='kn'><bdi>"+esc(x.name)+"</bdi>"+(x.age?" <i>"+esc(ageDisp(x.age).replace(/ yrs$/,L(" y"," سنة")))+"</i>":"")+"</span>"+(x.cat&&!calm?"<span class='pill' style='background:"+col+";color:#fff;font-weight:800;'>"+esc(H.catName(x.cat))+"</span>":"")+"</div>"+
       "<div class='k2'><bdi>"+(x.dx?esc(x.dx):"<span class='muted'>"+L("no diagnosis yet","لسه مفيش تشخيص")+"</span>")+"</bdi>"+(s0==="new"?"":" → <b>"+esc(x.dec||L("seen","اتشاف"))+"</b>")+"</div>"+
       (tt||com.length?"<div class='k4'>"+(com.length?"<b class='kc'><bdi>"+esc(com.join(" · "))+"</bdi></b>"+(tt?" · ":""):"")+(tt?"<bdi>"+esc(tt)+"</bdi>":"")+"</div>":"")+
       op.map(function(o){ return "<div class='kop"+(o.k==="ask"?" hot":"")+"'>"+esc(H.KS[o.k]||o.k)+(o.t?" — <bdi>"+esc(o.t)+"</bdi>":"")+"</div>"; }).join("")+
