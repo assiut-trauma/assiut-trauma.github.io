@@ -12,6 +12,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
     try { const o = await caches.open(k), n = await caches.open(V); for (const q of await o.keys()) if (/\/v\/[\d.]+\/app\.html$/.test(new URL(q.url).pathname)) await n.put(q, await o.match(q)); } catch (_) {}   // the version in use stays on the phone
     await caches.delete(k);
   }
+  try { await (await caches.open(K)).put('/quiet-ok', new Response('1')); } catch (_) {}   // v11.7: this worker knows the quiet check
   await self.clients.claim();
 })()));
 const keyOf = u => { const p = u.pathname.replace(/^\//, ''); return p === '' ? './' : p; };
@@ -46,6 +47,13 @@ self.addEventListener('push', e => {
   try { j = e.data ? e.data.json() : {}; } catch (_) { j = { data: { body: e.data ? e.data.text() : '' } }; }
   const d = j.data || j.notification || j || {};
   let actions = []; try { actions = JSON.parse(d.actions || '[]'); } catch (_) {}
+  /* v11.7 the quiet check of a person on duty: no sound; the answer tells the hospital that this phone has internet */
+  if (d.quiet === '1') {
+    e.waitUntil((async () => {
+      if (d.ack) { try { await fetch(d.ack, { mode: 'no-cors' }); } catch (_) {} }
+      await self.registration.showNotification(d.title || 'On duty', { body: d.body || '', icon: 'icon-192.png', badge: 'badge-72.png', tag: 'duty-ok', renotify: false, silent: true, timestamp: Date.now(), data: { url: '' } });
+    })()); return;
+  }
   const urgent = d.urgent === '1';
   const opt = {
     body: d.body || '', icon: 'icon-192.png', badge: 'badge-72.png', lang: 'ar', dir: 'auto',
