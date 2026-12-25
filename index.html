@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ══ TER-FILE index.html (GitHub site) v11.3 · 23-Dec-2026 ══ before this: v11.2.1 ══ -->
+<!-- ══ TER-FILE index.html (GitHub site) v12.2 · 25-Dec-2026 ══ before this: v11.3 ══ -->
 <html lang="ar" dir="rtl" translate="no">
 <head>
 <script>/* v11.2: a short link  /?261222-2  = the patient T-2026-12-22-2 */
@@ -68,7 +68,7 @@ button.sm{padding:7px 12px;font-size:14px;border-radius:9px}
 #load.gone{opacity:0;pointer-events:none}
 #load img{width:min(92vw,560px);border-radius:16px}
 #load b{color:var(--ac);font-size:21px}
-#load .sp{width:28px;height:28px;border:3px solid var(--acl);border-top-color:var(--ac);border-radius:50%;animation:spin 0.9s linear infinite}
+#load .sp{width:28px;height:28px;border:3px solid var(--acl);border-top-color:var(--ac);border-radius:50%;animation:spin 0.9s linear infinite,ldshow .3s 3s both}#load>small{animation:ldshow .3s 3s both}@keyframes ldshow{from{opacity:0}to{opacity:1}}   /* v12.2: a calm first picture; "Loading" only when it really takes time */
 @keyframes spin{to{transform:rotate(360deg)}}
 .hero{display:block;width:100%;border-radius:14px;margin-bottom:14px}
 .top b{font-size:18px}
@@ -169,6 +169,8 @@ window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); 
 window.addEventListener('appinstalled', function(){ deferred = null; ls('installed', '1'); drawGuide(); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+/* v12.2: Android keeps one store for the browser and the installed app: the pictures come while he reads the install steps */
+if (isAndroid && !standalone && window.caches) setTimeout(function(){ try { fetch('keep.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : []; }).then(function(F){ return caches.open('tdy-keep-1').then(function(c){ var i = 0; (function one(){ if (i >= F.length || document.hidden) return; var u = new URL(F[i++], location.origin + '/').href; c.match(u).then(function(h){ return h ? 0 : c.add(u); }).catch(function(){}).then(one); })(); }); }).catch(function(){}); } catch(e){} }, 4000);
 
 /* ---------- the guide ---------- */
 function step(n, title, sub, extra){ return '<div class="st"><div class="n">'+n+'</div><div class="tx"><b>'+title+'</b><small>'+sub+'</small>'+(extra||'')+'</div></div>'; }
