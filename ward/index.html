@@ -20,6 +20,9 @@
   .inst button{border:1.5px solid #1f6f62;color:#1f6f62;background:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
   #gear{position:fixed;bottom:6px;inset-inline-start:6px;z-index:5;border:0;background:rgba(0,0,0,.06);border-radius:50%;width:26px;height:26px;cursor:pointer;opacity:.35;display:none}
   #gear:hover{opacity:1}
+  #lt{position:fixed;bottom:0;left:0;right:0;z-index:6;display:none;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fff4e5;color:#7a4700;padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-size:15px;font-weight:600;line-height:1.45;box-shadow:0 -4px 18px rgba(0,0,0,.12)}
+  #lt button{border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;background:#1f6f62;color:#fff;cursor:pointer}#lt .x{background:none;color:#7a4700;padding:10px}
+  .liteg{margin-top:16px;padding-top:14px;border-top:1px solid #e3e9e7;font-size:14px;color:#5b6763;line-height:1.5}.liteg label{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:700;color:#17201d;cursor:pointer}.liteg input{width:22px;height:22px;accent-color:#1f6f62}
   .warn{background:#fdecea;color:#8a1c12;border-radius:12px;padding:10px;margin-bottom:14px;font-weight:700}
 </style>
 </head>
@@ -35,28 +38,41 @@
     <button data-f="HDU" style="background:#b45309">HDU<small>العناية المتوسطة</small></button>
     <button data-f="ICU" style="background:#b42318">ICU<small>العناية المركزة</small></button>
   </div>
+  <div class="liteg" id="liteg" style="display:none"><label><input type="checkbox" id="liteC"> 🪶 Light page (weak internet) · الصفحة الخفيفة</label>It is kept on this device: opens at once, also without internet.<br>محفوظة على هذا الجهاز: تفتح فورًا، حتى بدون إنترنت.</div>
   <div class="inst" id="inst" style="display:none"><button id="instBtn">⬇ Install as an app on this PC</button><br>no browser bar, opens from the desktop / taskbar</div>
 </div>
 <iframe id="app" allow="clipboard-write; camera" title="Ward board"></iframe>
 <button id="gear" title="Change board">⚙</button>
+<div id="lt"><span id="ltx">Slow internet? · الإنترنت بطيء؟</span><button id="lty">🪶 Open the light page · افتح الصفحة الخفيفة</button><button class="x" id="ltn">✕</button></div>
 <script>
 (function(){
   var URL0 = (window.WARD && WARD.APP_URL) || '', key = 'ward.floor', q = new URLSearchParams(location.search);
   var COL = { '4th':'#1f6f62', '3rd':'#1d5fae', 'HDU':'#b45309', 'ICU':'#b42318' };
   var floor = q.get('floor') || (function(){ try { return localStorage.getItem(key) || ''; } catch(e){ return ''; } })();
   if (!/^https:\/\/script\.google\.com\//.test(URL0)) document.getElementById('noUrl').style.display = 'block';
-  function open(f){
-    if (!COL[f] || !/^https:\/\/script\.google\.com\//.test(URL0)) return;
-    try { localStorage.setItem(key, f); } catch(e){}
-    var src = URL0 + (URL0.indexOf('?') > -1 ? '&' : '?') + 'sheet=ward&shell=1' + (f === '4th' ? '' : '&floor=' + f);
-    var fr = document.getElementById('app'); fr.src = src; fr.style.display = 'block';
-    document.getElementById('pick').style.display = 'none'; document.getElementById('gear').style.display = 'block';
+  /* v12.8 🪶 the light page (board.html): kept on this device, talks to the same server. It is used when he chose it, or when he taps the offer that comes on a slow line; if the server is older, the usual page opens. */
+  var LS = function(k, v){ try { if (v === undefined) return localStorage.getItem(k) || ''; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} return ''; }, $ = function(i){ return document.getElementById(i); }, hq = new URLSearchParams(location.hash.slice(1)), er = hq.get('er') || q.get('er') || '', cur = '', T = 0;
+  var once = q.get('lite') === '1'; if (q.get('lite') === '0') LS('ward.lite', null);      /* the ER app opens it light only for this time, when the line is weak */
+  try { if (location.hash || q.get('er')) history.replaceState(null, '', location.pathname); } catch(e){}
+  var door = function(ms){ return new Promise(function(res){ var tm = setTimeout(function(){ res(null); }, ms || 20000); fetch(URL0, { method: 'POST', body: '{"wd":1,"fn":"ver"}', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ clearTimeout(tm); var ok = !!(j && j.r && j.r.v); LS('ward.door', ok ? '1' : null); res(ok); }, function(){ clearTimeout(tm); res(navigator.onLine === false ? null : false); }); }); };
+  function bar(on){ $('lt').style.display = on ? 'flex' : 'none'; }
+  function open(f, lite){
+    if (!COL[f] || !/^https:\/\/script\.google\.com\//.test(URL0)) return; cur = f; if (lite === undefined) { lite = once || LS('ward.lite') === '1'; once = false; } bar(false); clearTimeout(T);
+    LS(key, f); var fr = $('app'), tail = '&shell=1' + (f === '4th' ? '' : '&floor=' + f);
+    if (lite) { fr.src = 'board.html?sheet=ward' + tail + (er ? '#er=' + encodeURIComponent(er) : ''); if (LS('ward.door') !== '1') door().then(function(ok){ if (ok === false && cur === f) open(f, false); }); }
+    else { fr.src = URL0 + (URL0.indexOf('?') > -1 ? '&' : '?') + 'sheet=ward' + tail + (er ? '&er=' + encodeURIComponent(er) : ''); var t0 = Date.now(); fr.onload = function(){ clearTimeout(T); fr.onload = null; }; T = setTimeout(function(){ door(15000).then(function(ok){ if (ok && fr.onload && cur === f) bar(true); }); }, 9000); }
+    fr.style.display = 'block'; $('pick').style.display = 'none'; $('gear').style.display = 'block';
     document.title = (f === '4th' ? '4th floor' : f) + ' · Ward board';
     document.querySelector('meta[name=theme-color]').setAttribute('content', COL[f]);
   }
+  $('lty').onclick = function(){ LS('ward.lite', '1'); open(cur, true); }; $('ltn').onclick = function(){ bar(false); };
+  $('liteC').checked = LS('ward.lite') === '1'; $('liteC').onchange = function(){ LS('ward.lite', this.checked ? '1' : null); };
+  if (!floor) door().then(function(ok){ if (ok) $('liteg').style.display = 'block'; });
   document.querySelectorAll('[data-f]').forEach(function(b){ b.onclick = function(){ open(b.getAttribute('data-f')); }; });
   document.getElementById('gear').onclick = function(){ if (confirm('Change the board of this PC?')) { try { localStorage.removeItem(key); } catch(e){} location.href = './'; } };
-  window.addEventListener('message', function(e){ var d = e.data || {}; if (d && d.t === 'ward-floor' && COL[d.floor]) open(d.floor); });   // "open my board" from inside the ward
+  window.addEventListener('message', function(e){ var d = e.data || {}; if (d && d.t === 'ward-floor' && COL[d.floor]) open(d.floor);
+    if (d && d.t === 'ward-lite') { if (d.on) door().then(function(ok){ if (!ok) return alert('The light page needs the new version of the Inpatients project.\nتحتاج الصفحة الخفيفة إلى الإصدار الجديد من مشروع الأقسام.'); LS('ward.lite', '1'); open(cur, true); }); else { LS('ward.lite', null); open(cur, false); } }
+    if (d && d.t === 'ward-old' && e.origin === location.origin) { LS('ward.door', null); open(cur, false); } });   // "open my board" from inside the ward
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; document.getElementById('inst').style.display = 'block'; });
   document.getElementById('instBtn').onclick = function(){ if (deferred) { deferred.prompt(); deferred = null; document.getElementById('inst').style.display = 'none'; } };

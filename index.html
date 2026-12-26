@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ══ TER-FILE index.html (GitHub site) v12.2 · 25-Dec-2026 ══ before this: v11.3 ══ -->
+<!-- ══ TER-FILE index.html (GitHub site) v12.5 · 25-Dec-2026 ══ before this: v12.2 ══ -->
 <html lang="ar" dir="rtl" translate="no">
 <head>
 <script>/* v11.2: a short link  /?261222-2  = the patient T-2026-12-22-2 */
@@ -24,7 +24,7 @@
 <link rel="apple-touch-startup-image" href="splash-750x1334.jpg" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Assiut Trauma">
+<meta name="apple-mobile-web-app-title" content="Assiut Trauma Hospital app">
 <script src="config.js"></script>
 <style>
 :root{--ac:#0f6e74;--acl:#e3f3f3;--tx:#13202e;--mu:#5b6a80;--line:#dde5ef;--bg:#f2f5f9;--bad:#c0392b;--ok:#1f8a5b}
@@ -250,10 +250,12 @@ function openApp(){
   /* v11.3 🚦 the version this phone uses (v/11.4/ …). ?stable in the address = the main app on this phone for 2 hours, whatever happened */
   var vr = null; try { if (/[?&]stable\b/.test(location.search)) { localStorage.removeItem('tdy.ver'); localStorage.setItem('tdy.hold', String(Date.now() + 72e5)); } vr = JSON.parse(localStorage.getItem('tdy.ver') || 'null'); if (vr && /^v\/[\d.]+\/$/.test(vr.dir || '')) chb = vr.dir; else vr = null; } catch(e){ vr = null; }
   window.verMain = function(ms){ clearTimeout(window.__verT); try { localStorage.removeItem('tdy.ver'); localStorage.setItem('tdy.hold', String(Date.now() + ms)); } catch(e){} appWin = null; var q = $('#f'); if (q) q.src = 'app.html?shell=1&r=' + Date.now(); };
-  window.verWait = function(){ clearTimeout(window.__verT); window.__verT = setTimeout(function(){ if (!appWin && navigator.onLine) verMain(6e5); }, 25000); };
+  /* v12.7: a slow line is not a broken version: the main app opens only when the version's page did not even arrive in 60 seconds (25 before), or arrived and stayed silent for 60 more */
+  window.verWait = function(){ clearTimeout(window.__verT); var t0 = Date.now(); (function look(){ window.__verT = setTimeout(function(){ if (appWin) return; if (navigator.onLine === false) { t0 = Date.now(); return look(); } var up = false; try { up = $('#f').contentDocument.readyState !== 'loading' && !!$('#f').contentWindow.S; } catch(e){} if (Date.now() - t0 > (up ? 120000 : 60000)) return verMain(6e5); look(); }, 5000); })(); };
   if (vr && fast) verWait();   // it does not open → the main app by itself
   var src = fast ? chb + 'app.html?shell=1' + extra : TDY.APP_URL + (TDY.APP_URL.indexOf('?') > -1 ? '&' : '?') + 'shell=1' + extra;
   f.src = src;
+  if (fast) setTimeout(verAsk, 2000);
   /* v4.9: still loading after 15 s → say so and offer "Try again" (it never stays frozen) */
   var sl = $('#slow'); if (sl) sl.hidden = true;
   clearTimeout(window.__slowT); window.__slowT = setTimeout(function(){ var l = $('#load'); if (l && !l.classList.contains('gone') && sl) { sl.hidden = false; drawGuide(); } }, 15000);
@@ -261,6 +263,32 @@ function openApp(){
     clearTimeout(window.__slowT); window.__slowT = setTimeout(function(){ var l = $('#load'); if (l && !l.classList.contains('gone')) sl.hidden = false; }, 20000); };
   if (q.toString()) history.replaceState(null, '', location.pathname);
 }
+/* v12.5 🚦 the newest version directly: this first page itself asks which version this person uses (2 seconds after opening, when he comes back, every 3 minutes), takes its files and opens it at once.
+   Until now only the app inside did it, and only after 15 seconds without a touch → a phone opened for a short look stayed on the old version. Never in the middle of writing, a camera or a ringing call. */
+var vAt = 0, vGet = '', vWant = null;
+function verAt(){ try { var m = /\/(v\/[\d.]+\/)?app\.html$/.exec($('#f').contentWindow.location.pathname); return m ? (m[1] || '') : null; } catch(e){ return null; } }
+function verBusy(){ try { var w = $('#f').contentWindow, d = w.document, a = d.activeElement; if (w.S && /^(register|rs|cpr|join|pass|setup)$/.test(w.S.view || '')) return true; if (d.querySelector('#modal.on,#asCard,#camx,#xs18,#rg88,#alarm8.on,#cpAlarm,#up16,#pl25,#w18')) return true; return !!(a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'search')) && a.value); } catch(e){ return false; } }
+function verNow(){ var w = vWant, f = $('#f'), l = $('#load'); if (!w || !f || verAt() === null) return; if (verAt() === (w.dir || '')) { vWant = null; return; } if (document.hidden || verBusy()) return; vWant = null;
+  try { if (w.dir) localStorage.setItem('tdy.ver', JSON.stringify({ v: w.v, url: w.url, dir: w.dir })); else localStorage.removeItem('tdy.ver'); } catch(e){}
+  if (l) { $('#load small').textContent = (L === 'ar' ? 'يُفتح الإصدار ' : 'Opening version ') + (w.v || ''); l.hidden = false; l.classList.remove('gone'); }
+  appWin = null; f.src = (w.dir || '') + 'app.html?shell=1&r=' + Date.now(); if (w.dir && window.verWait) verWait(); }
+function verAsk(){
+  if (!window.TDY || TDY.FAST === false || document.hidden || navigator.onLine === false || Date.now() - vAt < 60000 || verAt() === null) return;
+  try { if (vAt && $('#f').contentWindow.VERSELF27 && Date.now() - vAt < 600000) return; } catch(e){}      // v12.7: the app inside learns the version with its own live check: this page asks at the opening, then once in 10 minutes (it was a request of every phone every 3 minutes)
+  vAt = Date.now();
+  var a = null, vr = null; try { a = JSON.parse(localStorage.getItem('ter.auth') || 'null'); vr = JSON.parse(localStorage.getItem('tdy.ver') || 'null'); } catch(e){}
+  var fn = !a || !a.t ? 'apiBoot' : a.lite ? 'apiLiteSee' : 'apiPulse', ask = function(u){ return fetch(u, { method: 'POST', body: JSON.stringify({ fn: fn, args: fn === 'apiBoot' ? [] : [{ r: a.r, t: a.t }] }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store' }).then(function(r){ return r.json(); }); };
+  ask((vr && vr.url) || TDY.APP_URL).catch(function(){ return vr && vr.url ? ask(TDY.APP_URL) : null; }).then(function(j){
+    var w = j && j.r && j.r.ver13; if (!w) return; var dir = String(w.dir || ''); if (dir && !/^v\/[\d.]+\/$/.test(dir)) return; if (dir === verAt()) { vWant = null; return; }
+    var hold = 0; try { hold = +localStorage.getItem('tdy.hold') || 0; } catch(e){} if (dir && hold > Date.now()) return; if (vGet === dir + '|') return;
+    /* v12.7: weak internet → the new version (about 1.1 MB) waits for a better line, 12 hours at most */
+    try { if (dir && (localStorage.getItem('ter.net27') === 'on' || Date.now() - (+localStorage.getItem('ter.weak27') || 0) < 18e5)) { var ws = JSON.parse(localStorage.getItem('ter.verWait') || '{}') || {}; if (ws.d !== dir) { ws = { d: dir, at: Date.now() }; localStorage.setItem('ter.verWait', JSON.stringify(ws)); } if (Date.now() - ws.at < 432e5) return; } } catch(e){}
+    vGet = dir + '|';
+    fetch(dir + 'app.html', { cache: 'no-cache' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(x){ var j = (/src="(v\/[\d.]+\/app-\w+\.js)"/.exec(x) || [])[1]; return j ? fetch(j, { cache: 'no-cache' }).then(function(r){ return r.ok ? r.blob().then(function(){ return x; }) : ''; }) : x; }).then(function(x){ vGet = ''; if (x.length < 5e4 || (dir && x.indexOf("GH_DIR = '" + dir + "'") < 0)) return; vWant = w; verNow(); }, function(){ vGet = ''; });      // the files are really there, and kept, before anything changes
+  }).catch(function(){});
+}
+window.verAskNow = function(){ vAt = 0; verAsk(); };
+setInterval(function(){ if (vWant) verNow(); }, 1500); setInterval(function(){ if (Date.now() - vAt > 175000) verAsk(); }, 15000); document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(verAsk, 600); });
 /* only messages from inside our own iframe count (the Apps Script page sits two frames deep) */
 function fromApp(src){
   var fw = $('#f').contentWindow, w = src;
@@ -286,6 +314,9 @@ window.addEventListener('message', function(e){
     var f1 = $('#f'); if (f1 && window.TDY && TDY.FAST !== false) { appWin = null; f1.src = ((d.ver && d.ver.dir) || '') + 'app.html?shell=1&r=' + Date.now(); if (d.ver && d.ver.dir && window.verWait) verWait(); } return;
   }
   if (d.t === 'tdy-old') {                    // v5.1 the hospital server is not updated yet → the usual (Google) page, same screen
+    /* v12.7: one bad answer of a crowded server is not a dead link: this page asks the link itself, 3 times, before it leaves the version (older versions of the app still send this at the first bad answer) */
+    if (!d.sure) { if (window.__oldChk) return; window.__oldChk = 1; var lk = ''; try { lk = (JSON.parse(localStorage.getItem('tdy.ver') || 'null') || {}).url || ''; } catch(x){} var nn = 0, src0 = e.source;
+      (function ask(){ fetch(lk || TDY.APP_URL, { method: 'POST', body: JSON.stringify({ fn: 'apiBoot', args: [] }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit' }).then(function(r){ nn += r.status === 404 ? 2 : 1; return r.text(); }).then(function(x){ var ok = false; try { ok = !!JSON.parse(x); } catch(z){} if (ok) { window.__oldChk = 0; return; } if (nn >= 3) { window.__oldChk = 0; window.dispatchEvent(new MessageEvent('message', { data: { t: 'tdy-old', sure: 1 }, source: src0, origin: location.origin })); return; } setTimeout(ask, 10000); }, function(){ window.__oldChk = 0; }); })(); return; }
     var vo = null; try { vo = localStorage.getItem('tdy.ver'); } catch(x){} if (vo && window.verMain) { verMain(36e5); return; }   // v11.3: the server link of this version is dead → the main app
     try { localStorage.setItem('tdy.old', String(Date.now())); } catch(x){}
     var f0 = $('#f'), cur = ''; try { cur = f0.contentWindow.location.search || ''; } catch(x){}
@@ -327,7 +358,7 @@ function updateBar(){
   toApp({ t:'tdy-perm', perm: p });
   try { firebaseNow().catch(function(){}); navigator.serviceWorker.register('sw.js').catch(function(){}); } catch(e){}   // v9.9 ⚡ ready before he taps
   bar('');
-  if (p === 'granted') { if ($('#pq9') && !$('#pq9').hidden && !PQ9.okShown) pq9Hide(); getToken(false); }           /* allowed → straight into the app */
+  if (p === 'granted') { if ($('#pq9') && !$('#pq9').hidden) pq9Hide(); getToken(false); }           /* allowed → straight into the app */
   else if (PQ9.skip && !mobile) bar(p === 'denied' ? t('bar_denied') : t('bar_on'), p === 'denied' ? t('bar_x') : t('bar_btn'), p === 'denied' ? function(){ bar(''); } : pq9Ask);
   else if (p === 'denied') pq9Denied();
   else pq9Ask();
@@ -337,7 +368,6 @@ function askPerm(repair){
   if (p === 'unsupported') { updateBar(); return; }
   if (p === 'granted') { getToken(true, !!repair); return; }
   if (p === 'denied') { if (pushCfg) pq9Denied(); toApp({ t:'tdy-perm', perm: p }); return; }
-  bar(t('bar_wait'));
   try {
     var pr = Notification.requestPermission(function(r){ done(r); });   // old Safari uses the callback
     if (pr && pr.then) pr.then(done);
@@ -357,7 +387,7 @@ function firebaseNow(){
    (before: with the permission given, a step that never answered left "Turn on" doing nothing at all) */
 var GT9 = null;
 function lim9(p, ms, name){ return new Promise(function(ok, no){ var w = setTimeout(function(){ no(new Error('timeout ' + name)); }, ms); p.then(function(x){ clearTimeout(w); ok(x); }, function(e){ clearTimeout(w); no(e); }); }); }
-function step9(k){ toApp({ t:'tdy-perm', perm: permNow(), step: k }); var st = $('#pq9st'); if (st && k === 'token' && !$('#pq9').hidden) st.textContent = t('pq_slow'); }
+function step9(k){ toApp({ t:'tdy-perm', perm: permNow(), step: k }); }
 function tok9(){
   step9('google');
   return Promise.all([lim9(firebaseNow(), 15000, 'google'), lim9(navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; }), 10000, 'app')])
@@ -375,56 +405,53 @@ function getToken(loud, repair){
   return GT9;
 }
 
-/* ---------- v9.9 🔔 alerts: a full-screen box until he allows them (the tap happens HERE, in the outer app, so the phone's "Allow" box opens at once) ---------- */
-Object.assign(T.en, { pq_t:'Turn on alerts — required', pq_s:'New patients, calls and requests ring this phone. The app opens after you allow them.', pq_btn:'🔔 Turn on alerts', pq_wait:'Choose “Allow” in the box that opens…',
-  pq_ok:'✅ Alerts are on', pq_test:'🔊 Send me a test alert', pq_testing:'Sending a test…', pq_tested:'Did it ring? If it came without sound: hold the alert → ⚙ → turn on “Sound” / “Alert”.', pq_testBad:'The test did not go out — tap again in a minute.',
-  pq_done:'Continue to the app', pq_den:'Alerts are blocked on this phone', pq_den1:'Open the phone Settings → Apps → Assiut Trauma (or Chrome) → Notifications → Allow, with sound.', pq_den2:'On iPhone: Settings → Notifications → Assiut Trauma → Allow.', pq_den3:'Come back here — it checks by itself.',
-  pq_again:'↻ I allowed them — check again', pq_cant:'This device cannot get alerts (continue without — the owner sees it)', pq_slow:'Still turning on… (weak internet) — you can continue; it finishes by itself.' });
-Object.assign(T.ar, { pq_t:'شغّل التنبيهات — لازم', pq_s:'المرضى الجداد والنداءات والطلبات بترن على الموبايل ده. التطبيق يفتح بعد ما تسمح بيها.', pq_btn:'🔔 شغّل التنبيهات', pq_wait:'اختار «سماح / Allow» في المربع اللي هيظهر…',
-  pq_ok:'✅ التنبيهات شغالة', pq_test:'🔊 ابعتلي تنبيه تجربة', pq_testing:'بنبعت تجربة…', pq_tested:'رنّ؟ لو جه من غير صوت: دوس مطوّل على التنبيه ← ⚙ ← شغّل «الصوت / Alert».', pq_testBad:'التجربة ما اتبعتتش — جرّب تاني كمان دقيقة.',
-  pq_done:'كمّل للتطبيق', pq_den:'التنبيهات ممنوعة على الموبايل ده', pq_den1:'افتح إعدادات الموبايل ← التطبيقات ← Assiut Trauma (أو Chrome) ← الإشعارات ← سماح، مع الصوت.', pq_den2:'على الآيفون: الإعدادات ← الإشعارات ← Assiut Trauma ← سماح.', pq_den3:'ارجع هنا — بيتأكد لوحده.',
-  pq_again:'↻ سمحت بيها — اتأكد تاني', pq_cant:'الجهاز ده ما بيستقبلش تنبيهات (كمّل من غيرها — المالك بيشوف ده)', pq_slow:'لسه بيشتغل… (النت ضعيف) — تقدر تكمل، هيخلص لوحده.' });
-var PQ9 = { skip: false, okShown: false };
+/* ---------- 🔔 alerts. v12.9: the phone's own "Allow" window comes by itself: Android and computers at once after the sign-in, iPhone at the first touch anywhere (Apple opens it only from a touch).
+   Behind it stays one page that says what it is for. No test, nothing to read. Only a phone where he once pressed "Block" does not let any app ask again: there, and only there, one line says where the switch is, and the page closes by itself the moment it is on. ---------- */
+Object.assign(T.en, { pq_t:'Calls ring this phone', pq_s:'Choose “Allow” in the window of your phone.', pq_btn:'Allow', pq_ios:'Touch anywhere, then choose “Allow”.',
+  pq_den:'Notifications are blocked on this phone', pq_den0:'You pressed “Block” before, so the phone does not let the app ask again. Turn it on once:', pq_den1:'Hold the icon of this app → ⓘ App info → Notifications → on.', pq_den2:'iPhone Settings → Notifications → Assiut Trauma → Allow.', pq_den4:'Click the sign beside the address at the top → Notifications → Allow.', pq_den3:'This page closes by itself.',
+  pq_again:'I turned it on', pq_cant:'Continue without notifications' });
+Object.assign(T.ar, { pq_t:'الاستدعاءات ترن على هذا الهاتف', pq_s:'اختر «السماح» في نافذة هاتفك.', pq_btn:'السماح', pq_ios:'المس أي مكان، ثم اختر «السماح».',
+  pq_den:'الإشعارات محظورة على هذا الهاتف', pq_den0:'سبق أن ضغطت «حظر»، لذلك لا يسمح الهاتف للتطبيق بالسؤال مرة أخرى. شغّلها مرة واحدة:', pq_den1:'اضغط مطولًا على أيقونة هذا التطبيق ← ⓘ معلومات التطبيق ← الإشعارات ← تشغيل.', pq_den2:'إعدادات iPhone ← الإشعارات ← Assiut Trauma ← السماح.', pq_den4:'اضغط العلامة بجانب العنوان في الأعلى ← الإشعارات ← السماح.', pq_den3:'تُغلق هذه الصفحة تلقائيًا.',
+  pq_again:'قمت بتشغيلها', pq_cant:'المتابعة دون إشعارات' });
+var PQ9 = { skip: false, auto: 0, busy: 0 };
 try { PQ9.skip = sessionStorage.getItem('tdy.pq9skip') === '1'; } catch(e){}
 function pq9El(){ var el = $('#pq9'); if (!el) { el = document.createElement('div'); el.id = 'pq9'; el.hidden = true; document.body.appendChild(el); } return el; }
 function pq9Hide(){ var el = $('#pq9'); if (el) el.hidden = true; }
 function pq9Ask(){
   var el = pq9El(); el.hidden = false;
-  el.innerHTML = '<div class="bx"><div class="ic">🔔</div><h2>' + t('pq_t') + '</h2><p>' + t('pq_s') + '</p><button class="big" id="pq9go">' + t('pq_btn') + '</button><div class="st" id="pq9st"></div></div>';
-  $('#pq9go').onclick = function(){ this.disabled = true; $('#pq9st').textContent = t('pq_wait'); pq9Request(); };
+  el.innerHTML = '<div class="bx"><div class="ic">🔔</div><h2>' + t('pq_t') + '</h2><p>' + t(isIOS ? 'pq_ios' : 'pq_s') + '</p><button class="big" id="pq9go">' + t('pq_btn') + '</button><div class="st" id="pq9st"></div></div>';
+  el.onclick = function(){ pq9Request(); };      // a touch anywhere on this page
+  if (!isIOS && !PQ9.auto) { PQ9.auto = 1; setTimeout(function(){ if (!document.hidden && permNow() === 'default') pq9Request(); }, 250); }      // by itself, once in each opening
 }
 function pq9Request(){
+  if (permNow() !== 'default') return updateBar(); if (PQ9.busy && Date.now() - PQ9.busy < 1500) return; PQ9.busy = Date.now();
   var fired = false;
-  function done(r){ if (fired) return; fired = true; toApp({ t:'tdy-perm', perm: r });
+  function done(r){ if (fired) return; fired = true; PQ9.busy = 0; toApp({ t:'tdy-perm', perm: r });
     if (r === 'granted') { pq9Hide(); getToken(true); } else updateBar(); }
   try { var pr = Notification.requestPermission(function(r){ done(r); }); if (pr && pr.then) pr.then(done, function(){ done(permNow()); }); } catch(e){ done(permNow()); }
   setTimeout(function(){ if (!fired && permNow() !== 'default') done(permNow()); }, 4000);   // some phones never answer the promise
 }
-function pq9Ok(){
-  if (PQ9.okShown) return; PQ9.okShown = true;
-  var el = pq9El(); el.hidden = false;
-  el.innerHTML = '<div class="bx"><div class="ic">✅</div><h2>' + t('pq_ok') + '</h2><button class="sec" id="pq9t">' + t('pq_test') + '</button><div class="st" id="pq9st"></div><button class="big" id="pq9c">' + t('pq_done') + '</button></div>';
-  $('#pq9c').onclick = pq9Hide;
-  $('#pq9t').onclick = function(){ this.disabled = true; $('#pq9st').textContent = t('pq_testing'); toApp({ t:'tdy-pushTest' }); };
-}
+/* iPhone: the touch on "Sign in" opens the window too, so this page is never seen (called by the app inside) */
+window.tdyAskNow = function(){ if (isIOS && pushCfg && standalone && permNow() === 'default') pq9Request(); };
+/* the switch was changed in the settings of the phone → this page closes by itself */
+try { navigator.permissions.query({ name: 'notifications' }).then(function(p){ p.onchange = function(){ if (signedIn && pushCfg) updateBar(); }; }, function(){}); } catch(e){}
 function pq9Denied(){
-  var el = pq9El(); el.hidden = false;
-  el.innerHTML = '<div class="bx"><div class="ic">🔕</div><h2>' + t('pq_den') + '</h2><ol><li>' + t('pq_den1') + '</li><li>' + t('pq_den2') + '</li><li>' + t('pq_den3') + '</li></ol><button class="big" id="pq9a">' + t('pq_again') + '</button>' + (mobile ? '' : '<button class="lk" id="pq9x">' + t('pq_cant') + '</button>') + '</div>';      /* v10.2: a phone must allow; only a computer may go on without */
+  var el = pq9El(); el.hidden = false; el.onclick = null;
+  el.innerHTML = '<div class="bx"><div class="ic">🔕</div><h2>' + t('pq_den') + '</h2><p>' + t('pq_den0') + '</p><p><b>' + t(isIOS ? 'pq_den2' : isAndroid ? 'pq_den1' : 'pq_den4') + '</b></p><p>' + t('pq_den3') + '</p><button class="big" id="pq9a">' + t('pq_again') + '</button>' + (mobile ? '' : '<button class="lk" id="pq9x">' + t('pq_cant') + '</button>') + '</div>';      /* v10.2: a phone must allow; only a computer may go on without */
   $('#pq9a').onclick = function(){ updateBar(); };
   if ($('#pq9x')) $('#pq9x').onclick = function(){ PQ9.skip = true; try { sessionStorage.setItem('tdy.pq9skip', '1'); } catch(e){} pq9Hide(); };
 }
 window.addEventListener('message', function(e){
   if (!e.data || typeof e.data !== 'object' || !fromApp(e.source)) return;
   var d = e.data;
-  if (d.t === 'tdy-showPerm') { appWin = e.source; appOrig = e.origin; var p = permNow(); if (p === 'granted') { PQ9.okShown = false; pq9Ok(); getToken(true); } else if (p === 'denied') pq9Denied(); else pq9Ask(); }
-  if (d.t === 'tdy-testDone') { var st = $('#pq9st'); if (st) st.textContent = d.ok ? t('pq_tested') : t('pq_testBad'); var b = $('#pq9t'); if (b) b.disabled = false; }
+  if (d.t === 'tdy-showPerm') { appWin = e.source; appOrig = e.origin; var p = permNow(); if (p === 'granted') { pq9Hide(); getToken(true); } else if (p === 'denied') pq9Denied(); else { PQ9.auto = 0; pq9Ask(); } }
 });
-document.addEventListener('visibilitychange', function(){ if (!document.hidden && signedIn && pushCfg && $('#pq9') && !$('#pq9').hidden && permNow() !== 'denied') updateBar(); });
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && signedIn && pushCfg && $('#pq9') && !$('#pq9').hidden && !PQ9.busy) updateBar(); });
 
 /* ---------- start ---------- */
 var q0 = new URLSearchParams(location.search);
 /* v6.4: a patient link (Telegram) opens straight away */
-if (mobile && !standalone && q0.get('page') !== 'qr' && q0.get('page') !== 'patient' && q0.get('page') !== 'join') {   /* v8.3: a join link opens the form at once — the acceptance email installs the app */ if (location.search) { try { localStorage.setItem('tdy.pending', JSON.stringify({ q: location.search, at: Date.now() })); } catch(e){} } $('#guide').hidden = false; drawGuide(); }
+if (mobile && !standalone && q0.get('page') !== 'qr' && q0.get('page') !== 'patient' && q0.get('page') !== 'join' && q0.get('page') !== 'pc') {   /* v8.3: a join link opens the form at once — the acceptance email installs the app */ if (location.search) { try { localStorage.setItem('tdy.pending', JSON.stringify({ q: location.search, at: Date.now() })); } catch(e){} } $('#guide').hidden = false; drawGuide(); }
 else openApp();
 window.TDY_DEBUG = { device: device, standalone: standalone, iosSafari: iosSafari, androidChrome: androidChrome };
 })();

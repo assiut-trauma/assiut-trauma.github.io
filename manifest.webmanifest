@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Assiut Trauma Hospital",
-  "short_name": "Assiut Trauma",
+  "name": "Assiut Trauma Hospital app",
+  "short_name": "Assiut Trauma Hospital app",
   "description": "Assiut Trauma and Orthopedic Surgery Hospital",
   "start_url": "./",
   "scope": "./",
@@ -29,6 +29,52 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New patient · مريض جديد",
+      "short_name": "New patient",
+      "url": "./?page=register",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Who is on duty · النوبتجية",
+      "short_name": "On duty",
+      "url": "./?page=duty",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "My patients · مرضاي",
+      "short_name": "Patients",
+      "url": "./?page=patients",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "OR lists · قوائم العمليات",
+      "short_name": "OR",
+      "url": "./?page=or",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

@@ -4,13 +4,14 @@ const V = 'tdy-fast-11.3a';
    A new version on GitHub = a new V here → the phone takes all the files again (fresh) and uses them from the next opening;
    the app also checks version.json and offers "Update now". Data always comes from the hospital server (never kept here). */
 /* v12.2: the first page (index.html) changed → this line makes the phones take it again */
+/* v12.5: changed again (it opens the newest version by itself; a version page that is not kept yet comes from GitHub, never the first page inside itself) */
 /* v11.3 📴 pictures of the AO book, fonts and the QR reader: kept for good (a new version does not download them again) */
 const K = 'tdy-keep-1', FAR = /^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/;
 const CORE = ['./', 'index.html', 'app.html', 'rounding.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'badge-72.png', 'hero.jpg', 'designer.jpg', 'alert.wav'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => fetch(/\.(html|js)$/.test(u) ? u + '?n=' + Date.now() : u, { cache: 'reload' }).then(r => r.ok ? c.put(u, r) : null).catch(() => null))))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== V && k !== K) {
-    try { const o = await caches.open(k), n = await caches.open(V); for (const q of await o.keys()) if (/\/v\/[\d.]+\/(app|rounding)\.html$/.test(new URL(q.url).pathname)) await n.put(q, await o.match(q)); } catch (_) {}   // the version in use stays on the phone
+    try { const o = await caches.open(k), n = await caches.open(V); for (const q of await o.keys()) if (/\/v\/[\d.]+\/((app|rounding)\.html|app-\w+\.js)$/.test(new URL(q.url).pathname)) await n.put(q, await o.match(q)); } catch (_) {}   // the version in use stays on the phone
     await caches.delete(k);
   }
   try { await (await caches.open(K)).put('/quiet-ok', new Response('1')); } catch (_) {}   // v11.7: this worker knows the quiet check
@@ -35,13 +36,15 @@ self.addEventListener('fetch', e => {
   /* everything else: from the phone at once; if it is not kept yet → from GitHub (and kept) */
   e.respondWith((async () => {
     const c = await caches.open(V);
-    const hit = await c.match(key) || (e.request.mode === 'navigate' && !/^(app|rounding)\.html$/.test(key) ? await c.match('index.html') : null);
+    const hit = await c.match(key) || (e.request.mode === 'navigate' && !/(^|\/)(app|rounding)\.html$/.test(key) ? await c.match('index.html') : null);
     if (hit) return hit;
     try { const r = await fetch(e.request); if (r.ok) c.put(key, r.clone()); return r; }
-    catch (err) { if (/^v\/.*rounding\.html$/.test(key)) return (await c.match('rounding.html')) || Response.error(); if (/^v\//.test(key)) return (await c.match('app.html')) || Response.error(); return (key === 'rounding.html' ? null : await c.match('index.html')) || Response.error(); }
+    catch (err) { if (/^v\/.*rounding\.html$/.test(key)) return (await c.match('rounding.html')) || Response.error(); if (/\.js$/.test(key)) return Response.error(); if (/^v\//.test(key)) return (await c.match('app.html')) || Response.error(); return (key === 'rounding.html' ? null : await c.match('index.html')) || Response.error(); }
   })());
 });
 
+/* v12.5: the two quick buttons that fit his work, written by the app */
+const quick = async () => { try { const h = await (await caches.open(K)).match('/quick-btn'); if (h) return await h.json(); } catch (_) {} return DUTY_BTN; };
 /* v12.3: "On duty" stays in the list of notifications while he is on duty (it can be swiped away: it comes back with the next check); Android shows the two buttons */
 const DUTY_BTN = [{ action: 'pg-home', title: 'Open · فتح' }, { action: 'pg-duty', title: 'Who is on duty · النوبتجية' }];
 /* an alert arrives (sent by Apps Script through Firebase) */
@@ -54,7 +57,7 @@ self.addEventListener('push', e => {
   if (d.quiet === '1') {
     e.waitUntil((async () => {
       /* v11.8: the notification first (an iPhone takes the permission away from an app that does not show one) */
-      await self.registration.showNotification(d.title || 'On duty', { body: d.body || '', icon: 'icon-192.png', badge: 'badge-72.png', tag: 'duty-ok', renotify: false, silent: true, requireInteraction: true, timestamp: Date.now(), data: { url: 'page=home' }, actions: DUTY_BTN });
+      await self.registration.showNotification('Assiut Trauma Hospital app', { body: [d.title, d.body].filter(Boolean).join(' · ') + '\n\u200FDesigned By AlMaNy', icon: 'icon-192.png', badge: 'badge-72.png', tag: 'duty-ok', renotify: false, silent: true, requireInteraction: true, timestamp: Date.now(), data: { url: 'page=home' }, actions: await quick() });
       if (d.ack) { try { await fetch(d.ack, { mode: 'no-cors' }); } catch (_) {} }
     })()); return;
   }
@@ -67,7 +70,7 @@ self.addEventListener('push', e => {
     data: { url: d.url || '', ack: d.ack || '' }, actions: actions.map(a => ({ action: String(a.action), title: String(a.title) }))
   };
   e.waitUntil((async () => {
-    await self.registration.showNotification(d.title || 'Assiut Trauma Hospital', opt);
+    await self.registration.showNotification(d.title || 'Assiut Trauma Hospital app', opt);
     const wins = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (d.ack) { try { await fetch(d.ack + (wins.length ? '' : '&closed=1'), { mode: 'no-cors' }); } catch (_) {} }   // ✓ the alert reached this phone (v11.8: and whether the app was closed)
     for (const c of wins) c.postMessage({ t: 'pushed', tag: d.tag || '', at: Date.now() });          // v10.2: with its time — a frozen app gets it only when it is opened (then: no late sound)
