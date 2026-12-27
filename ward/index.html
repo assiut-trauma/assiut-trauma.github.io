@@ -46,7 +46,8 @@
 <div id="lt"><span id="ltx">Slow internet? · الإنترنت بطيء؟</span><button id="lty">🪶 Open the light page · افتح الصفحة الخفيفة</button><button class="x" id="ltn">✕</button></div>
 <script>
 (function(){
-  var URL0 = (window.WARD && WARD.APP_URL) || '', key = 'ward.floor', q = new URLSearchParams(location.search);
+  /* v13.0: a floor may have a server (Google account) of its own on the same sheet: WARD.FLOORS = { 'ICU': 'https://script.google.com/…/exec' } in config.js; a floor without a line uses APP_URL */
+  var by = function(f){ var x = String(((window.WARD && WARD.FLOORS) || {})[f] || ''); return /^https:\/\/script\.google\.com\/.+\/exec$/.test(x) ? x : (window.WARD && WARD.APP_URL) || ''; }, URL0 = (window.WARD && WARD.APP_URL) || '', key = 'ward.floor', q = new URLSearchParams(location.search);
   var COL = { '4th':'#1f6f62', '3rd':'#1d5fae', 'HDU':'#b45309', 'ICU':'#b42318' };
   var floor = q.get('floor') || (function(){ try { return localStorage.getItem(key) || ''; } catch(e){ return ''; } })();
   if (!/^https:\/\/script\.google\.com\//.test(URL0)) document.getElementById('noUrl').style.display = 'block';
@@ -57,7 +58,7 @@
   var door = function(ms){ return new Promise(function(res){ var tm = setTimeout(function(){ res(null); }, ms || 20000); fetch(URL0, { method: 'POST', body: '{"wd":1,"fn":"ver"}', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ clearTimeout(tm); var ok = !!(j && j.r && j.r.v); LS('ward.door', ok ? '1' : null); res(ok); }, function(){ clearTimeout(tm); res(navigator.onLine === false ? null : false); }); }); };
   function bar(on){ $('lt').style.display = on ? 'flex' : 'none'; }
   function open(f, lite){
-    if (!COL[f] || !/^https:\/\/script\.google\.com\//.test(URL0)) return; cur = f; if (lite === undefined) { lite = once || LS('ward.lite') === '1'; once = false; } bar(false); clearTimeout(T);
+    URL0 = by(f); if (!COL[f] || !/^https:\/\/script\.google\.com\//.test(URL0)) return; cur = f; if (lite === undefined) { lite = once || LS('ward.lite') === '1'; once = false; } bar(false); clearTimeout(T);
     LS(key, f); var fr = $('app'), tail = '&shell=1' + (f === '4th' ? '' : '&floor=' + f);
     if (lite) { fr.src = 'board.html?sheet=ward' + tail + (er ? '#er=' + encodeURIComponent(er) : ''); if (LS('ward.door') !== '1') door().then(function(ok){ if (ok === false && cur === f) open(f, false); }); }
     else { fr.src = URL0 + (URL0.indexOf('?') > -1 ? '&' : '?') + 'sheet=ward' + tail + (er ? '&er=' + encodeURIComponent(er) : ''); var t0 = Date.now(); fr.onload = function(){ clearTimeout(T); fr.onload = null; }; T = setTimeout(function(){ door(15000).then(function(ok){ if (ok && fr.onload && cur === f) bar(true); }); }, 9000); }

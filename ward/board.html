@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ══ TER-FILE Ward.html v12.8 · 26-Dec-2026 ══ before this: v12.7 · 26-Dec-2026 ══ -->
+<!-- ══ TER-FILE Ward.html v13.0 · 27-Dec-2026 ══ before this: v12.8 · 26-Dec-2026 ══ -->
 <html lang="en" dir="ltr">
 <head>
 <meta name="robots" content="noindex">
@@ -7,7 +7,7 @@
 <script>
 /* v12.8 🪶 the floor board kept on this device (board.html): the page comes from the hospital's site and stays on the device; only the data comes from the Inpatients project (WardBoard.gs, the door { wd:1 }) */
 (function(){
-  window.WARD_LITE = 1; var U = (window.WARD && WARD.APP_URL) || '', Q = {}, rd = function(s){ new URLSearchParams(s).forEach(function(v, k){ Q[k] = v; }); }; rd(location.search); rd(location.hash.slice(1)); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  window.WARD_LITE = 1; var by = function(f){ var x = String(((window.WARD && WARD.FLOORS) || {})[f] || ''); return /^https:\/\/script\.google\.com\/.+\/exec$/.test(x) ? x : (window.WARD && WARD.APP_URL) || ''; }, U = '', Q = {}, rd = function(s){ new URLSearchParams(s).forEach(function(v, k){ Q[k] = v; }); }; rd(location.search); rd(location.hash.slice(1)); U = by(Q.floor || (function(){ try { return localStorage.getItem('ward.floor') || ''; } catch (e) { return ''; } })() || '4th');      /* v13.0: the server of this floor */ try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   var READ = /^ward_(get|board|calls18|or|out|old|conf|drugCat|fuWaiting|joinList|erJoinList|adminUsers|adminViewers|specPeople|census|trend|handCards|ping|search|lookup|login|syncQueue|lite128|assets)/, KA = 0, slow = function(ms){ return window.LITE && LITE.weak() ? ms * 1.8 : ms; };
   function post(fn, args, ok, bad, n){ n = n || 0; var q = fn === 'ward_lite128' ? args[0] : null, body = JSON.stringify(q ? { wd: 1, fn: q.fn, args: q.args, hp: q.hp } : { wd: 1, fn: fn, args: args }), ctl = typeof AbortController === 'function' ? new AbortController() : null, tm = setTimeout(function(){ try { ctl && ctl.abort(); } catch (e) {} }, slow(READ.test(fn) && fn !== 'ward_syncQueue' ? 60000 : 100000)),
       sz = body.length * 2, ka = fn !== 'ward_lite128' && !/^ward_(get|search|lookup|ping|login)/.test(fn) && KA + sz < 60000, o = { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined }, end = function(){ clearTimeout(tm); if (ka) { KA -= sz; ka = false; } };
@@ -29,7 +29,7 @@
 })();
 </script>
 
-<meta name="ter-file" content="Ward.html v12.8">
+<meta name="ter-file" content="Ward.html v13.0">
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -534,6 +534,9 @@ table.sn-t tr.sn-long td{background:#fff1f0;-webkit-print-color-adjust:exact;pri
 .out-kind{display:inline-block;padding:0 2.5mm;border:1.5px solid #111;border-radius:2mm;font-weight:900}.out-kind.priv{background:#fde68a}
 .ofx-w{color:#b91c1c;font-weight:800;white-space:nowrap}
 .sheet.blocked.out-blk::before{pointer-events:none}
+.sheet.dense table.lst{font-size:10.5px}.sheet.dense table.lst th,.sheet.dense table.lst td{padding:1.5px 3px;line-height:1.22}
+.sheet.dense table.lst td br{display:none}.sheet.dense .trnote,.sheet.dense .privnote,.sheet.dense .handnote{display:inline;margin-inline-start:4px}
+.sheet.dense .sheet-tip{display:none}.sheet.dense .out-rule{margin-bottom:1.5mm;padding:1mm 2mm;font-size:10.5px}.sheet.dense h2{font-size:15px}
 .ofx-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}.ofx-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .ofx-row b{flex:0 1 auto}.ofx-row small{flex:1;color:var(--danger);font-weight:700}
 .out-rules{margin-bottom:12px}.out-rules summary{cursor:pointer;font-weight:800}.out-rules ol{margin:6px 0 0;padding-inline-start:22px;line-height:1.7}
@@ -638,6 +641,7 @@ tr.bp-free td{background:repeating-linear-gradient(45deg,#fff 0 3px,#dcdcdc 3px 
 .fx-dop.op0{background:#000;color:#fff;border-radius:5px;padding:0 5px;font-weight:800}
 .fx-dop.op1{border:1.5px solid currentColor;border-radius:5px;padding:0 4px;font-weight:800}
 .foot-feed{font-weight:700}
+.foot-ver{font:700 11px/1.2 ui-monospace,Consolas,monospace;color:var(--muted);white-space:nowrap}.foot-ver.bad{color:#fff;background:var(--danger);padding:2px 6px;border-radius:6px}
 .login-wrap{display:flex;flex-direction:column;gap:14px;width:100%;max-width:410px}
 .login-wrap .login-card{max-width:none}
 .about-card{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
@@ -1197,6 +1201,7 @@ setTimeout(function(){
   <footer dir="ltr">
     <span class="foot-id"><img class="zoomable foot-img" data-img="hosp" data-cap="Assiut Ortho Trauma Hospital" alt=""><b>Assiut Ortho Trauma Hospital</b></span>
     <span class="foot-feed" dir="auto"><span data-i18n="feedback"></span> <a href="https://t.me/almanygamal" target="_blank" rel="noopener">t.me/almanygamal</a></span>
+    <span class="foot-ver" id="footVer" dir="ltr"></span>
     <span class="foot-id">Designed by <b>AlMaNy7</b> · <a href="https://fb.com/almanygamal" target="_blank" rel="noopener">fb.com/almanygamal</a><img class="zoomable foot-img round" data-img="dev" data-cap-i18n="devName" alt=""></span>
   </footer>
 </div>
@@ -1689,6 +1694,7 @@ if(modalOpen())closeModal();loadBoard(true);
 async function ticketConfirm(old,neu){
 if(!old||!neu||old===neu)return'';
 if(!(await askConfirm(esc(t('tkChangeQ',{a:old,b:neu})).replace(/\n/g,'<br>'))))return null;
+if(can('admin'))return'admin';
 return await askCode(esc(t('tkCodeQ',{a:old,b:neu})));
 }
 Object.assign(I18N.en,{
@@ -2013,7 +2019,7 @@ function errMsg(r){
 if(r&&r.err==='OFFLINE')return t('needNetAct');
 if(r&&r.net)return offText();
 const i=(r&&r.info)||{};const e=r&&r.err;
-const fieldNames={management:t('management'),surgeon:t('surgeon'),dod:t('dop'),reason:t('reason'),ticket:t('ticket')};
+const fieldNames={management:t('management'),surgeon:t('surgeon'),dod:t('dop'),reason:t('reason'),ticket:t('ticket'),fullName:t('dcFullName'),nid:t('f_nid')};
 const map={PROFILE:'prErr',CONFIRM_CODE:'eConfirmCode',LIST_LOCKED:'eListLocked',ONLY_3RD:'eOnly3',AUTH:'eAuth',PERM:'ePerm',SITE:'ePerm',ADMIT_WAIT:'eAdmitWait',ADMIT_REFUSED:'eAdmitRefused',LOCKED:'eLocked',BED_INVALID:'eBedInvalid',BED_TAKEN:'eBedTaken',LIMIT:'eLimit',ALREADY_IN_4TH:'eAlready',
 NOT_FOUND:'notInDb',NAME_MISMATCH:'eNameMismatch',NEED_FIELDS:'eNeedFields',ROOM_INVALID:'eRoom',NO_PATIENT:'eNoPatient',NEED_INPUT:'eNeedInput',
 DROPPED:'eDropped',NEED_CONFIRM:'eNeedConfirm',NID_INVALID:'eNid',NID_FAKE:'eNid',NEED_DOB:'needDob',NEED_NID:'eNeedNid',NEED_TICKET:'eNeedTicket',PHONE2_BAD:'ePh2Bad',PHONE2_SAME:'ePh2Same',PHONE2_JUNK:'ePh2Junk',TICKET_TAKEN:'eTicketTaken',NAME_SHORT:'eNameShort',XRAY_BAD:'eXrBad',XRAY_TAKEN:'eXrTaken',NO_PHONE_ON_FILE:'eNoPhoneFile',NO_DRUG:'eNoDrug',JOIN_NOUSER:'JOIN_NOUSER',JOIN_GONE:'JOIN_GONE',JOIN_DONE:'JOIN_DONE',JOIN_MANY:'JOIN_MANY',DUP_ON_4TH:'eTwin',NEED_TICKET_LIST:'eNeedTicketList',TICKET_INVALID:'eTicketBad',TICKET_CONFIRM:'eTicketConfirm',STATUS_INVALID:'eStatus',SHEET_MISSING:'eSheet',DEST_INVALID:'eDest',CODE_SHORT:'eCodeShort',CODE_TAKEN:'eCodeTaken',NOT_STAFF:'eNotStaff',NO_USER:'eNoUser',NO_EMAIL:'eNoEmail',MANY:'eMany',TOO_SOON:'eTooSoon',MAIL_FAIL:'eMail',RESET_EXPIRED:'eResetExp',RESET_BAD:'eResetBad',ADMIN_BAD:'eAdminBad',MASS_ERRORS:'eMassErr',CONFOUNDERS:'eConf',SURGEON_UNKNOWN:'eSurgeon',MGMT_JUNK:'eMgmtJunk',MGMT_UNKNOWN:'eMgmtUnknownN',SURGEON_JUNK:'eSurgeonJunk',DOD_FUTURE:'eDodFuture',DOD_BEFORE_DOA:'eDodBeforeDoa',ALIAS_BAD:'eAliasBad',ALIAS_TAKEN:'eAliasTaken',SHORT_FAIL:'eShortFail',AI_NO_KEY:'eAiNoKey',AI_KEY_BAD:'eAiKeyBad',AI_BUSY:'eAiBusy',AI_FAIL:'eAiFail',OCR_FAIL:'eOcrFail',NID_AGE:'eNidAge',NEED_PHONE:'eNeedPhone',PHONE_BAD:'ePhoneBad',AGE_BAD:'eAgeBad',SAVE_VERIFY:'eSaveVerify'};
@@ -2038,6 +2044,7 @@ if(!code){$('#loginErr').textContent=t('eAuth');return;}
 const btn=$('#loginBtn');btn.disabled=true;$('#loginErr').textContent='';
 try{
 const r=await api('ward_login',code,!silent);
+S.srvVer=r.version||'?';showVersion();
 S.code=code;S.user=r.user;S.offlineMode=!!r.offlineMode||!!window.WARD_LITE;store('offlineMode',S.offlineMode);sset('code',code);sset('user',JSON.stringify(r.user));
 $('#userName').textContent=meName();$('#userRole').textContent=t(S.user.role);
 $$('[data-perm]').forEach(el=>el.classList.toggle('hidden',!can(el.dataset.perm)));
@@ -2690,7 +2697,8 @@ loading=true;
 try{
 const b=await call('ward_getBoard');
 if(queue().length&&!force){flushSoon(0);boardSoon(1500);return;}
-S.board=b;S.boardAt=Date.now();S.tipK=0;indexBoard(b);saveBoardCache();renderAll();joinBadge();erIn(b.coming);
+if(S.board){b.calls=Object.assign({},S.board.calls||{},b.calls||{});if(S.board.lost18&&!b.lost18)b.lost18=S.board.lost18;}
+S.board=b;S.boardAt=Date.now();S.boardT=Date.now();S.tipK=0;if(b.version)S.srvVer=b.version;showVersion();indexBoard(b);saveBoardCache();renderAll();joinBadge();erIn(b.coming);fdIn();
 showNotSaved(b.notSaved);
 }catch(e){if(!e.net)toast(errMsg(e),'bad');}
 finally{loading=false;if(S.boardAgain){S.boardAgain=false;boardSoon(400);}}
@@ -2709,6 +2717,7 @@ renderStats();renderLate();renderNotif();renderSpecBar();renderCons18();renderTo
 $('#updatedAt').textContent=t('lastUpdate')+' '+S.board.at;
 if(S.tab==='print')renderPrintPreview();
 if(S.openRoom&&$('#roomGrid'))renderRoomModal(false);
+try{fdIn();}catch(e){}
 }
 function renderLate(){
 const el=$('#lateBar');if(!el||!S.board)return;
@@ -2878,7 +2887,7 @@ if(outs.length)h+=`<div class="nsec"><h5>↩ ${t(can('undoOut')?'recentOutT':'re
 if(longs.length)h+=`<div class="nsec"><h5>⏰ ${t('longStay')} (${longs.length})</h5><div class="row">${longs.slice(0,15).map(p=>`<span class="chip" data-open="${esc(p.uid)}"><b>${p.bed}</b> <span dir="auto">${esc(p.name)}</span> <span class="doa long">(${p.days})</span></span>`).join('')}</div></div>`;
 if((b.recent||[]).length)h+=`<div class="nsec"><h5>🕘 ${t('recent')}</h5>${b.recent.map(r=>`<div class="act"><b>${esc(r[3])}</b> · <span dir="auto">${esc(r[4])}</span>${r[9]?' → <b>'+esc(r[9])+'</b>':(r[8]&&r[8]!=='4th Inpatients'?' → '+esc(sheetName(r[8])):'')}<br><small>${esc(who(r[1],r[2]))} · ${esc(r[0])}</small></div>`).join('')}</div>`;
 box.innerHTML=h;
-const n=q.length+NET.errors.length+noId.length+b.unassigned.length+conf.length+unp.length+dups.length;
+const n=q.length+NET.errors.length+noId.length+b.unassigned.length+conf.length+unp.length+dups.length+(odue?1:0);
 ['#notifN','#notifN2'].forEach(s=>{const e=$(s);if(e){e.textContent=n;e.classList.toggle('hidden',!n);}});
 }
 function applyLayout(){
@@ -3405,7 +3414,10 @@ if(kind==='discharge')box.innerHTML=`<div class="info"><div class="grid3"><div><
       <div class="info mt hidden" id="dcConf" style="background:var(--panel)"><div class="grid2"><div><label class="lbl">🗣 ${t('confUnit')}</label><select id="cfUnit"><option value="">— ${t('chooseUnit')} —</option>${CONF_UNITS.map(u=>`<option value="${esc(u[0])}">${esc(u[0])}${S.lang==='ar'?'':' — '+esc(u[1])}</option>`).join('')}</select></div>
         <div><label class="lbl">${t('confRes')}</label><select id="cfRes" dir="auto">${confResOptions()}</select></div></div><div class="hint" style="margin-top:6px">${t('confHint')}</div></div>
       <div class="grid3 mt"><div><label class="lbl">${t('dod')} (AC)</label><input id="dcDc" type="date" value="${todayISO()}"></div>
-        <div><label class="lbl">🎫 ${t('ticket')} *</label><input id="dcTk" inputmode="numeric" maxlength="15" dir="ltr" autocomplete="off" placeholder="${esc(t('ticketPh'))}" value="${esc(p.ticket||'')}"></div>${p.nidOk?'':`<div><label class="lbl">🆔 ${t('nid')}</label><input id="dcNid" inputmode="numeric" maxlength="20" dir="ltr" autocomplete="off" placeholder="${esc(t('nidPh'))}"><small class="dhint">${esc(t('dcNidH'))}</small></div>`}</div>
+        <div><label class="lbl">🎫 ${t('ticket')} *</label><input id="dcTk" inputmode="numeric" maxlength="15" dir="ltr" autocomplete="off" placeholder="${esc(t('ticketPh'))}" value="${esc(p.ticket||'')}"></div></div>
+      <div class="grid2 mt"><div><label class="lbl">🪪 ${t('dcFullName')} *</label><input id="dcNm" dir="auto" autocomplete="off" value="${esc(p.name)}"><small class="dhint" id="dcNmH"></small></div>
+        <div><label class="lbl">🆔 ${t('f_nid')} *</label><input id="dcNid" inputmode="numeric" maxlength="14" dir="ltr" autocomplete="off" placeholder="${esc(t('nidPh'))}" value="${esc(p.nid||'')}"><small class="dhint" id="dcNidH"></small></div></div>
+      <div class="hidden mt" id="dcPhB"><label class="lbl">📞 ${t('ofPhone')}</label><input id="dcPh" inputmode="tel" dir="ltr" autocomplete="off"></div>
       <label class="checkline hand-line" id="dcHandL"><input type="checkbox" id="dcHand"> ✍ ${t('handCardQ')}</label>
       <label class="checkline hand-line" id="dcUnregL"><input type="checkbox" id="dcUnreg"> 🖨 ${t('unregCardQ')}</label><div class="hint" id="dcHandH">${t('handCardHint')}</div>
       <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn danger" data-do="discharge">${t('doDischarge')}</button></div></div>`;
@@ -3419,6 +3431,15 @@ $('#dcHand').addEventListener('change',()=>{if($('#dcHand').checked)$('#dcUnreg'
 $('#dcUnreg').addEventListener('change',()=>{if($('#dcUnreg').checked)$('#dcHand').checked=false;});
 box.addEventListener('input',hupd);box.addEventListener('change',hupd);hupd();box._hupd=hupd;}
 const mg=$('#dcMg');if(mg){const h=()=>{const c=norm(mg.value)===norm(p.decision||'')?'':mgmtCheck(mg.value),el=$('#dcMgHint');el.textContent=!mg.value.trim()?'':c==='unknown'?t('mgmtUnkHint'):c?t('mgmtBadHint'):t('mgmtOkHint');el.style.color=c==='unknown'?'#9a5b00':c?'var(--danger)':'var(--ok)';};mg.addEventListener('input',h);h();}
+const nmI=$('#dcNm');if(nmI){const h=()=>{const v=nmI.value,n=nameParts(v),el=$('#dcNmH');
+el.textContent=n>=4?'✓ '+t('ofParts',{n:n}):'⚠ '+t('ofPartsShort',{n:n});el.style.color=n>=4?'var(--ok)':'var(--danger)';
+const a=norm(p.name).split(' '),b=norm(v).split(' '),grows=a.length<b.length&&a.every((w,i)=>w===b[i]);
+$('#dcPhB').classList.toggle('hidden',norm(v)===norm(p.name)||grows||can('admin'));};
+nmI.addEventListener('input',h);h();}
+const niI=$('#dcNid');if(niI){const h=()=>{const v=digits(niI.value).replace(/\D/g,''),c=nidCheck(v),far=c.ok&&nidFar(c,p.age),el=$('#dcNidH');
+el.textContent=!v?'⚠ '+t('dcNidNeed'):!c.ok?'⚠ '+nidWhy(c):far?'⚠ '+t('dcNidFar',{a:c.age,b:p.age}):'✓ '+t('dcNidOk',{a:c.age});
+el.style.color=c.ok&&!far?'var(--ok)':'var(--danger)';};
+niI.addEventListener('input',h);h();}
 const sgq=$('#dcSgQ'),sgEl=$('#dcSg');
 if(sgq&&sgEl){sgq.addEventListener('input',()=>{const keep=sgEl.value,q=sgq.value.trim();sgEl.innerHTML=surgeonOptions(keep,q);
 const opts=[...sgEl.options].filter(o=>o.value&&o.value!=='__new');
@@ -3485,8 +3506,22 @@ if(kind==='discharge'){dest='Discharged Patients';extra={management:$('#dcMg').v
 const tkv=ticketCheck($('#dcTk').value);
 if(!tkv){$('#dcTk').focus();return toast(t($('#dcTk').value.trim()?'eTicketBad':'eNeedTicket'),'bad',8000);}
 if(tkv!==String(p.ticket||'')){if(p.ticket){const cc=await ticketConfirm(String(p.ticket),tkv);if(!cc)return;extra.ticketConfirm=cc;}extra.ticket=tkv;}
-const dn=$('#dcNid')?digits($('#dcNid').value).replace(/\D/g,''):'';
-if(dn){const c=nidCheck(dn);if(!c.ok){$('#dcNid').focus();return toast('✖ '+nidWhy(c),'bad',8000);}if(nidFar(c,p.age))return toast(t('nidAgeNo',{a:c.age,b:digits(p.age)}),'bad',12000);extra.nid=dn;}
+const nmv=$('#dcNm').value.replace(/\s+/g,' ').trim(),nidv=digits($('#dcNid').value).replace(/\D/g,''),nc=nidCheck(nidv);
+if(nc.ok&&nidFar(nc,p.age)){$('#dcNid').focus();return toast('⛔ '+errMsg({err:'NID_AGE',info:{age:p.age,nidAge:nc.age}}),'bad',9000);}
+if(nidv&&!nc.ok&&!can('admin')){$('#dcNid').focus();return toast('⛔ '+nidWhy(nc),'bad',8000);}
+const idMiss=[];if(nameParts(nmv)<4)idMiss.push(t('dcFullName'));if(!nc.ok)idMiss.push(t('f_nid'));
+if(idMiss.length){
+if(!can('admin')){(nameParts(nmv)<4?$('#dcNm'):$('#dcNid')).focus();return toast('⛔ '+t('eIdMiss',{fields:idMiss.join('، ')}),'bad',9000);}
+if(!(await askConfirm(esc(t('adminIdW1',{fields:idMiss.join('، ')})).replace(/\n/g,'<br>')))||!(await askConfirm(esc(t('adminIdW2',{fields:idMiss.join('، ')})))))return;
+extra.idForce=true;}
+if(nmv&&nmv!==p.name){
+const a=norm(p.name).split(' '),b=norm(nmv).split(' '),grows=a.length<b.length&&a.every((w,i)=>w===b[i]);
+if(!grows&&!can('admin')){const ph=$('#dcPh').value.trim();
+if(!ph){$('#dcPhB').classList.remove('hidden');$('#dcPh').focus();return toast(t(p.phone===''?'phoneNone':'needPhone'),'warn',8000);}
+if(p.phone&&!phoneMatch(p.phone,ph)){$('#dcPh').focus();return toast(t('ePhoneBad'),'bad',8000);}
+extra.phone=ph;}
+extra.fullName=nmv;}
+if(nc.ok&&nidv!==String(p.nid||''))extra.nid=nidv;
 if(extra.surgeon==='__conf'){
 const unit=$('#cfUnit').value,res=$('#cfRes').value;
 if(!unit||!res||!extra.dop){(!unit?$('#cfUnit'):!res?$('#cfRes'):$('#dcDt')).focus();return toast(t('eConfNeed'),'bad',8000);}
@@ -3515,11 +3550,12 @@ if(!can('admin'))return toast(t('eNeedFields',{fields:t('reason')}),'bad');
 if(!(await askConfirm(esc(t('adminAbsW1'))))||!(await askConfirm(esc(t('adminAbsW2')))))return;
 extra.adminForce=true;}}
 const where=site?t('site'+site.id):sheetName(dest);
-if(!(await askConfirm(`<b dir="auto">${esc(p.name)}</b> → ${esc(where)}${kind==='discharge'?`<br>🎫 ${esc(t('ticket'))}: <b dir="ltr">${esc(extra.ticket||p.ticket||'')}</b>`:''}${extra.handCard?'<br>'+esc(t('handTag')):extra.cardUnreg?'<br>'+esc(t('unregTag')):''}`)))return;
+if(!(await askConfirm(`<b dir="auto">${esc(extra.fullName||p.name)}</b> → ${esc(where)}${kind==='discharge'?`<br>🎫 ${esc(t('ticket'))}: <b dir="ltr">${esc(extra.ticket||p.ticket||'')}</b>`:''}${extra.handCard?'<br>'+esc(t('handTag')):extra.cardUnreg?'<br>'+esc(t('unregTag')):''}`)))return;
 closeModal();
 let jid=null;
 if(kind==='discharge'){
-const draft=Object.assign({},p,{decision:extra.management,surgeon:extra.surgeon,dod:fmtDay(extra.dop,'dmony'),opISO:extra.dop,outDate:extra.dodc,by:meName(),ticket:extra.ticket||p.ticket||''});
+const draft=Object.assign({},p,{decision:extra.management,surgeon:extra.surgeon,dod:fmtDay(extra.dop,'dmony'),opISO:extra.dop,outDate:extra.dodc,by:meName(),ticket:extra.ticket||p.ticket||'',
+name:extra.fullName||p.name,nid:extra.nid||p.nid});
 jid=openSheetPrint('discharge',draft,true,{saving:true});
 }else toast('✓ '+t('transferredBg',{name:p.name,dest:where}),'ok',3000);
 mutate('ward_transferOut',[ref,dest,extra],()=>site&&(site.id==='F6'||site.id==='F5P')?localUp(p,site.room):localRemove(p),'⇆ '+bdi(p.name)+' ('+(bedLbl(p)||'-')+') → '+where)
@@ -4028,7 +4064,29 @@ if(j.saved)markPrinted(j);
 function setPage(size,margin){$('#pageStyle').textContent='@page{size:A4 '+size+';margin:'+(margin!=null?margin:(size==='landscape'?'7mm':'10mm'))+'}';}
 function printFileName(name){const d=new Date(),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],h=d.getHours();
 return pad2(d.getDate())+'-'+M[d.getMonth()]+'-'+String(d.getFullYear()).slice(-2)+' '+pad2(h%12||12)+' '+(h<12?'AM':'PM')+' - '+(name?name+' - ':'')+'4th Inpatients Assiut Trauma Hospital';}
+function footDown(html,orient,margin){
+if(margin!=null&&margin!=='')return html;
+const MM=96/25.4,land=orient==='landscape',PW=land?283:190,PH=land?186:FIT_PH,m=document.createElement('div');
+try{
+m.style.cssText='position:absolute;left:-99999px;top:0;visibility:hidden;width:'+PW+'mm';m.innerHTML=html;document.body.appendChild(m);
+[...m.children].forEach(el=>{
+if(!el.classList||!(el.classList.contains('sheet')||el.classList.contains('bp')))return;
+if(el.classList.contains('bp')){
+const b0=document.createElement('div');el.before(b0);b0.appendChild(el);const h=b0.offsetHeight/MM,k=[...el.querySelectorAll('.sheet-foot')].pop(),zb=parseFloat(el.style.zoom)||1;b0.replaceWith(el);
+if(k&&PH-h>3)k.style.marginTop='calc('+(getComputedStyle(k).marginTop||'0px')+' + '+((PH-h)/zb).toFixed(1)+'mm)';return;}
+let f=[...el.querySelectorAll('.sheet-foot')].filter(x=>!x.closest('.fix-foot')).pop();
+const was=el.style.cssText,box=el.querySelector(':scope>.fitin')||el.querySelector(':scope>.bp'),z=box?(parseFloat(box.style.zoom)||1):1;
+if(!f&&el.textContent.indexOf('Designed by')<0){(box||el).insertAdjacentHTML('beforeend',sheetFoot('margin-top:3mm'));f=(box||el).querySelector(':scope>.sheet-foot:last-child');}
+if(!f)return;
+el.style.cssText=was+';width:'+PW+'mm;min-height:0;padding:0;box-shadow:none;margin:0';
+const gap=PH-el.offsetHeight/MM;el.style.cssText=was;
+if(gap>3)f.style.marginTop='calc('+(getComputedStyle(f).marginTop||'0px')+' + '+(gap/z).toFixed(1)+'mm)';
+});
+return m.innerHTML;
+}catch(e){return html;}finally{m.remove();}
+}
 function printHTML(html,orient,margin,done,name){
+html=footDown(html,orient,margin);
 const title=printFileName(name),page='@page{size:A4 '+orient+';margin:'+(margin!=null?margin:(orient==='landscape'?'7mm':'10mm'))+'}';
 let w=null;
 if(!load('printInPage',false)){try{w=window.open('','_blank');}catch(e){w=null;}}
@@ -4119,6 +4177,37 @@ function dayRel(d){return d==='today'?0:1;}
 function relDate(rel){const x=new Date();x.setDate(x.getDate()+rel+opDayShift());return fmtDay(isoOf(x),S.dfmt==='ar'?'ar':'dmony');}
 function byStay(a,b){return((b.days==null?-1:b.days)-(a.days==null?-1:a.days))||(a.bed<b.bed?-1:1);}
 function listPts(sec,rel){return allPatients().filter(p=>p.bed&&p.bed.charAt(1)===sec&&isListSt(p.status)&&p.opRel===rel).sort((a,b)=>a.bed<b.bed?-1:1);}
+function orOnList(){
+const or=S.or||load('orCache',null),v=or&&or.v;if(!v||!v.length)return null;
+const cells=[].concat(...v).map(x=>String(x==null?'':x)).filter(x=>x.trim());
+const txt=cells.map(c=>' '+norm(c)+' '),nums=' '+cells.map(c=>digits(c).replace(/[^0-9]+/g,' ')).join(' ')+' ';
+return allPatients().filter(p=>{
+const c=String(p.code||'').replace(/\D/g,'');
+if(c.length>=4&&nums.indexOf(' '+c+' ')>-1)return true;
+const w=norm(p.name).split(' ').filter(Boolean);if(w.length<3)return false;
+const k=' '+w.slice(0,3).join(' ')+' ';
+return k.replace(/ /g,'').length>=9&&txt.some(x=>x.indexOf(k)>-1);
+});
+}
+function orListBox(secs){
+if(!S.or&&!load('orCache',null)){
+if(!S.orBusy){S.orBusy=true;call('ward_orList',false).then(r=>{S.or=r;store('orCache',r);if($('#pType').value==='list')renderPrintPreview();}).catch(()=>{}).then(()=>{S.orBusy=false;});}
+return'';
+}
+const rel=dayRel(curDay()),on=orOnList()||[],onDay=p=>!!p.bed&&isListSt(p.status);
+const miss=on.filter(p=>!(onDay(p)&&(p.opRel===0||p.opRel===1)));
+const other=on.filter(p=>onDay(p)&&p.opRel===rel&&secs.indexOf(p.bed.charAt(1))<0);
+const otherDay=on.filter(p=>onDay(p)&&(p.opRel===0||p.opRel===1)&&p.opRel!==rel);
+if(!on.length)return'';
+const why=p=>[!p.bed?t('orWhySix'):'',!isListSt(p.status)?t('orWhySt',{s:p.status||'—'}):'',!p.opISO?t('orWhyNoDate'):(p.opRel!==0&&p.opRel!==1)?t('orWhyDate',{d:fmtD(p.opISO)}):''].filter(Boolean).join(' · ');
+const nm=p=>(p.bed||p.six||'—')+' '+p.name;
+let h='';
+if(miss.length)h+=`<div class="deputy" style="margin-bottom:10px">📋 ${esc(t('orNotIn',{n:miss.length}))}<div class="ofx-list">${miss.map(p=>`<div class="ofx-row"><b>${esc(p.bed||p.six||'—')}</b><b dir="auto">${esc(p.name)}</b><small dir="auto">${esc(why(p))}</small><button class="btn" data-open="${esc(p.uid)}">${esc(t('orOpen'))}</button></div>`).join('')}</div><div class="hint" style="margin-top:6px">${esc(t('orHow'))}</div></div>`;
+if(other.length)h+=`<div class="info" style="margin-bottom:10px">ℹ ${esc(t('orOtherSec',{list:other.map(nm).join('، ')}))}</div>`;
+if(otherDay.length)h+=`<div class="info" style="margin-bottom:10px">ℹ ${esc(t('orOtherDay',{day:t(rel===1?'dayToday':'dayTomorrow'),list:otherDay.map(nm).join('، ')}))}</div>`;
+if(!h)h=`<div class="hint" style="margin-bottom:10px">✓ ${esc(t('orAllIn',{n:on.length}))}</div>`;
+return h;
+}
 function missingFor(sec){if($('#pType').value!=='list')return missingIn(sec);return listPts(sec,dayRel(curDay())).filter(p=>!p.nidOk||!p.ticket||!ph2Ok(p)||noSpec(p));}
 function buildListSheet(sec){
 const d=curDay(),rel=dayRel(d),pts=listPts(sec,rel);
@@ -4127,7 +4216,7 @@ const rows=pts.map((p,i)=>`<tr><td style="text-align:center">${i+1}</td><td styl
     <td class="${p.ticket?'':'miss'}" dir="ltr" style="text-align:center">${p.ticket?esc(p.ticket):'⚠'}</td>
     <td dir="auto">${diagHtml(p.diagnosis)}</td><td dir="auto">${diagHtml(p.decision)}</td><td style="text-align:center">${esc(p.status)}</td></tr>`).join('');
 return`<div class="sheet" data-sec="${sec}" dir="${S.lang==='ar'?'rtl':'ltr'}">
-    <div class="sheet-head"><div><h2>${t('listTitle')} — ${t(d==='today'?'dayToday':'dayTomorrow')} — ${t('dop')} ${relDate(rel)}</h2><small>${t('sec'+sec)}</small></div><small>${t('dateShort')}: <b dir="ltr">${fmtNow()}</b> &nbsp; ${t('printedBy')}: ${esc(meName())}</small></div>
+    <div class="sheet-head"><div><h2>${t('listTitle')} — ${t(d==='today'?'dayToday':'dayTomorrow')} — ${t('dop')} <bdi dir="ltr" style="white-space:nowrap">${relDate(rel)}</bdi></h2><small>${t('sec'+sec)}</small></div><small>${t('dateShort')}: <b dir="ltr">${fmtNow()}</b> &nbsp; ${t('printedBy')}: ${esc(meName())}</small></div>
     ${pts.length?`<table class="lst"><thead><tr><th style="width:7mm">#</th><th style="width:14mm">${t('bed')}</th><th>${t('patientName')}</th><th style="width:12mm">${t('age')}</th><th style="width:36mm">${t('f_nid')}</th><th style="width:18mm">${t('ticket')}</th><th>${t('diagnosis')}</th><th>${t('decision')}</th><th style="width:15mm">${t('status')}</th></tr></thead><tbody>${rows}</tbody></table>`
 :`<p>${t('noListPts')}</p>`}
     ${tipHtml()}${sheetFoot('margin-top:6mm')}</div>`;
@@ -4155,15 +4244,24 @@ return best<=1.01?html:fitWrap(html,PW/best,best);
 }
 function growOrKeep(html){const r=fitGrow(html);return r==null?html:r;}
 const FIT_PH=256;
-function fitCalc(html){
-const MM=96/25.4,PW=190,PH=FIT_PH;
+function fitCalc(html,minZ){
+const MM=96/25.4,PW=190,PH=FIT_PH,MZ=minZ||0.62;
 const m=document.createElement('div');m.style.cssText='position:absolute;left:-99999px;top:0;visibility:hidden';document.body.appendChild(m);
 const tall=w=>{m.innerHTML=html;const el=m.firstElementChild;el.style.cssText=el.style.cssText+';width:'+w+'mm;min-height:0;padding:0;box-shadow:none;margin:0';return el.offsetHeight/MM*(PW/w);};
 let w=PW,prev=PW,ok=tall(PW)<=PH;
-for(let i=0;i<12&&!ok;i++){prev=w;w=Math.min(PW/0.62,Math.max(w*1.08,PW*Math.sqrt(tall(w)/PH)));ok=tall(w)<=PH||w>=PW/0.62-0.01;}
+for(let i=0;i<12&&!ok;i++){prev=w;w=Math.min(PW/MZ,Math.max(w*1.08,PW*Math.sqrt(tall(w)/PH)));ok=tall(w)<=PH||w>=PW/MZ-0.01;}
 if(ok&&w>PW){let lo=prev,hi=w;for(let i=0;i<7;i++){const mid=(lo+hi)/2;if(tall(mid)<=PH)hi=mid;else lo=mid;}w=hi;}
+const fits=tall(w)<=PH+0.5;
 m.remove();
-return{w:w,z:PW/w};
+return{w:w,z:PW/w,ok:fits};
+}
+function outFit(html){
+if(fontF()>1){const r=fitGrow(html);if(r!=null)return r;}
+let f=fitCalc(html);
+if(f.ok)return fitWrap(html,f.w,f.z);
+const d=html.replace(/^<div class="sheet"/,'<div class="sheet dense"');
+f=fitCalc(d,0.5);
+return fitWrap(d,f.w,f.z);
 }
 function fitSheet(html){
 if(fontF()>1){const r=fitGrow(html);if(r!=null)return r;}
@@ -4183,7 +4281,7 @@ const d=curDay();
 $$('#pDay button').forEach(b=>{b.disabled=false;b.classList.toggle('on',b.dataset.day===d);});
 $('#pDayHint').textContent=t('dayHint',{date:relDate(dayRel(d))});
 }
-const POPT_KEYS={senior:['age','status','special','diag','op','code'],rooms:['date','age','spec','diag','code'],board:['age','motdot','diag','op','surg','doa','status','special','nid','code','notes'],out:['time','bed','ticket','code','age','diag','op','surg','type','by']};
+const POPT_KEYS={senior:['age','status','special','diag','op','code'],rooms:['date','age','spec','diag','code'],board:['age','motdot','diag','op','surg','doa','status','special','nid','code','notes'],out:['time','bed','code','age','diag','op','surg','type','by']};
 (function(){const D={out:{ticket:1}};Object.keys(D).forEach(ty=>{const o=S.popts[ty]=S.popts[ty]||{};Object.keys(D[ty]).forEach(k=>{if(o[k]==null)o[k]=D[ty][k];});});})();
 function renderPopts(){
 const ty=$('#pType').value,box=$('#pOpts');if(!box)return;
@@ -4215,7 +4313,8 @@ const bad=secs.filter(s=>missingFor(s).length);
 const miss=bad.map(missingFor).flat(),noNid=miss.some(p=>p.needNid||($('#pType').value==='list'&&!p.nidOk)),noTk=miss.some(p=>p.needTicket||($('#pType').value==='list'&&!p.ticket)),noSp=miss.some(noSpec),noPh2=$('#pType').value==='list'&&miss.some(p=>!ph2Ok(p));
 const warn=bad.length?`<div class="deputy" style="margin-bottom:14px">${noNid?`🆔 ${t('deputyMsg')}`:''}${noNid&&noTk?'<br>':''}${noTk?`🎫 ${t('tkPrintMsg')}`:''}${noSp?`${noNid||noTk?'<br>':''}🩺 ${t('spPrintMsg')}`:''}${noPh2?`${noNid||noTk||noSp?'<br>':''}📞 ${t('ph2PrintMsg')}`:''}<div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${miss.map(p=>`<span class="chip" data-open="${esc(p.uid)}"><b>${p.bed}</b> <span dir="auto">${esc(p.name)}</span>${p.nidOk?'':' 🆔'}${p.ticket?'':' 🎫'}</span>`).join('')}</div>${can('admin')?`<div class="hint" style="margin-top:6px">🛡 ${t('adminCanPrint')}</div>`:''}</div>`:'';
 if($('#pType').value==='board'){$('#pPreview').innerHTML=ready+warn+(bad.length?boardPreview(secs).split('<div class="sheet land"').join(`<div class="sheet land blocked" data-block="${esc(t('notPrintable'))}"`):boardPreview(secs));showLastPrint();return;}
-$('#pPreview').innerHTML=ready+warn+secs.map(s=>{const h=sheetFor(s);return missingFor(s).length?h.replace(/^<div class="sheet( fit)?"/,(m,f)=>`<div class="sheet blocked${f||''}" data-block="${esc(t('notPrintable'))}"`):h;}).join('');showLastPrint();
+const orBox=$('#pType').value==='list'?orListBox(secs):'';
+$('#pPreview').innerHTML=ready+warn+orBox+secs.map(s=>{const h=sheetFor(s);return missingFor(s).length?h.replace(/^<div class="sheet( fit)?"/,(m,f)=>`<div class="sheet blocked${f||''}" data-block="${esc(t('notPrintable'))}"`):h;}).join('');showLastPrint();
 }
 function blockMsg(bad,fn){fn=fn||missingIn;return t('notPrintable')+'\n'+bad.map(s=>'• '+t('sec'+s)+': '+t('missingN',{n:fn(s).length})).join('\n');}
 const SH_KEY={morning:'shMorning',evening:'shEvening',night:'shNight',day:'shDay'};
@@ -4228,7 +4327,7 @@ const tn=t({rooms:'ptRooms',senior:'ptSenior',doors:'ptDoors',list:'ptList',boar
 if(ty==='morning')return{keys:['morning'],label:tn};
 if(ty==='drugs'){const sl=($('#pSlot')&&$('#pSlot').value)||'ALL';return{keys:secs.map(x=>'drugs:'+sl+':'+x),label:tn+' — '+drugSlotName(sl)+' — '+secs.map(x=>t('sec'+x)).join(' + ')};}
 if(ty==='out'){const m=$('#pOutSec').value||'ALL1',d=$('#pOutDate').value,sh=$('#pShift').value;
-return{keys:['out:'+d+'|'+sh+'|'+m],label:tn+' — '+fmtDay(d,'dmony')+' · '+t(SH_KEY[sh]||'shDay')+' · '+(m==='ALL1'?t('outSecAll1'):m==='EACH'?t('outSecEach'):t('sec'+m))};}
+return{keys:['out:'+d+'|'+sh+'|'+m],label:tn+' — '+fmtDay(d,'dmony')+' · '+t(SH_KEY[sh]||'shDay')+' · '+outModeLbl(m)};}
 if(ty==='hand'){const f=$('#pHandFrom').value,to=$('#pHandTo').value;return{keys:['hand:'+f+'|'+to],label:tn+' — '+fmtDay(f,'dmony')+' → '+fmtDay(to,'dmony')};}
 if(ty==='doors'){const r=$('#pRoom').value||'all';return{keys:secs.map(x=>'doors:'+x+':'+r),label:tn+' — '+secs.map(x=>t('sec'+x)).join(' + ')+(r!=='all'?' · '+t('room')+' '+r:'')};}
 const pre=ty==='list'?'list:'+curDay()+':':ty==='senior'&&seniorLate()?'late'+seniorDays()+':':ty+':',one=(ty==='senior'||ty==='board')&&v==='ALL1'&&!secsOverride;
@@ -4472,6 +4571,12 @@ rows.map(r=>`<tr><td style="white-space:nowrap">${esc(r[0])}</td><td>${esc(who(r
 }
 function fuBadge(n){const b=$('#fuN');if(!b)return;b.textContent=n||'';b.classList.toggle('hidden',!n);}
 function fuPoll(){if(!S.user||!navigator.onLine)return;call('ward_fuWaiting').then(r=>{fuBadge(r.waiting);microIn(r.micro);}).catch(()=>{});}
+function fdIn(){
+let b=$('#fdIn');const a=$('#erIn');if(!a)return;if(!b){b=document.createElement('div');b.id='fdIn';b.className='microin erin no-print hidden';a.after(b);}
+const ar=S.lang==='ar',L=S.board?allPatients().filter(p=>p.fd):[];b.classList.toggle('hidden',!L.length);if(!L.length){b.innerHTML='';return;}
+b.innerHTML=`<h4>🏠 ${esc(ar?'للخروج بأمر الطبيب':'For discharge, ordered by the doctor')} (${L.length})</h4>`+L.map(p=>`<div class="mi-row"><div style="min-width:0"><b dir="auto">${esc(p.name)}</b>${p.bed?' · '+esc(p.bed):''}<div class="mi-sub" dir="auto">${esc(String(p.fd).replace(/^🏠\s*/,''))}</div>${can('discharge')&&can('admin')?'':`<div class="mi-sub">${esc(ar?'مسؤول التمريض هو من يُخرجه':'The nurse in charge discharges him')}</div>`}</div>
+    ${can('discharge')&&can('admin')?`<button class="btn primary" data-act="fdGo" data-u="${esc(p.uid)}">${esc(t('discharge'))}</button>`:`<button class="btn" data-open="${esc(p.uid)}">${esc(ar?'فتح':'Open')}</button>`}</div>`).join('');
+}
 function erIn(list){
 const b=$('#erIn');if(!b)return;list=list||[];b.classList.toggle('hidden',!list.length);
 const ar=S.lang==='ar',old=S.erInK||null,now={};list.forEach(m=>{now[m.id]=1;});
@@ -5151,6 +5256,7 @@ else if(a==='about'){const c=$('#aboutCard');c.classList.toggle('hidden');$('#ab
 else if(a==='filters'||a==='toggleR'){S.rOpen=!S.rOpen;store('rOpen2',S.rOpen);applyLayout();}
 else if(a==='toggleL'){S.lOpen=!S.lOpen;store('lOpen2',S.lOpen);applyLayout();}
 else if(a==='flush')flushQueue();
+else if(a==='fdGo'){const p=S.index[act.dataset.u];if(p){if(listLocked(p)&&!can('admin'))return toast(t('listLockHint'),'warn',8000);openPatient(p.uid);setTimeout(()=>{pactForm('discharge');const f=$('#dcMg')||$('#dcNm');if(f)f.scrollIntoView({block:'center',behavior:'smooth'});},350);}}
 else if(a==='erInBed'){const m=(S.erIn||[])[+act.dataset.i];if(m){openAdmit('',{code:m.code,name:m.name});setTimeout(()=>{const l=$('#adLookup');if(l)l.click();},120);}}
 else if(a==='microArrived'){act.disabled=true;call('ward_microArrived',act.dataset.id).then(r=>{microIn(r.micro);toast('✓','ok');}).catch(e=>{act.disabled=false;toast(errMsg(e),'err');});}
 else if(a==='fuCards'){const w=window.open('','_blank');call('ward_fuOpen').then(r=>{if(w)w.location.href=r.url;else location.href=r.url;fuBadge(r.waiting);}).catch(e=>{if(w)w.close();toast(errMsg(e),'err');});}
@@ -5279,7 +5385,7 @@ $('#pFont').addEventListener('change',()=>{store('pFont',$('#pFont').value);rend
 $('#pDfmt').addEventListener('change',()=>{S.dfmt=$('#pDfmt').value;store('dfmt',S.dfmt);renderPrintPreview();if(S.board)renderFloor();});
 $('#loginBtn').addEventListener('click',()=>doLogin());
 $('#loginCode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
-setInterval(()=>{if(S.user&&S.auto&&NET.online&&!NET.syncing&&!S.pick&&!S.drag&&!TR.on&&S.tab!=='log'&&S.tab!=='admin'&&(!modalOpen()||S.openRoom&&$('#roomGrid'))&&document.visibilityState==='visible'&&!(LITE.weak()&&Date.now()-(S.boardAt||0)<170000))loadBoard();},60000);
+setInterval(()=>{if(S.user&&S.auto&&NET.online&&!NET.syncing&&!S.pick&&!S.drag&&!TR.on&&S.tab!=='log'&&S.tab!=='admin'&&(!modalOpen()||S.openRoom&&$('#roomGrid'))&&document.visibilityState==='visible'&&Date.now()-(S.boardAt||0)>=boardGap31())loadBoard();},20000);
 let IMG={};
 function loadAssets(){
 const c=load('assets',null);if(c&&c.dev){IMG=c;setImages();if(LITE.weak()||(window.WARD_LITE&&Date.now()-load('assetsAt',0)<7*DAY))return;}
@@ -5803,42 +5909,61 @@ for(let i=0;i<L.length;i+=2)pages.push(`<div class="door-page">${doorHalf(L[i])}
 return(forPrint?'':`<div class="hint" style="margin-bottom:10px">${t('doorsHint',{n:L.length})}</div>`)+pages.join('');
 }
 function outDefaults(){
-const d=$('#pOutDate');if(!d.value){const x=new Date();if(x.getHours()*60+x.getMinutes()<OUT_DUE_MIN)x.setDate(x.getDate()-1);d.value=isoOf(x);dateHint(d);}
+const d=$('#pOutDate');if(!d.value){const w=srvWall();d.value=srvDayISO(w,w.mins<OUT_DUE_MIN?-1:0);dateHint(d);}
 const sh=$('#pShift');if(!sh._set){sh._set=1;sh.value='day';}
 }
 function outSecFill(){
-const el=$('#pOutSec'),v=el.value||load('outSec','ALL1');
-el.innerHTML=`<option value="ALL1">${t('outSecAll1')}</option><option value="EACH">${t('outSecEach')}</option>`+SECS().map(x=>`<option value="${x}">${t('sec'+x)}</option>`).join('');
-el.value=['ALL1','EACH','A','B','C'].indexOf(v)>-1?v:'ALL1';
+const el=$('#pOutSec'),v=el.value||load('outSec','ALL1'),mf=outHasSexes();
+const opts=[['ALL1',t('outSecAll1')]].concat(mf?[['MF',t('outSecMF')],['M',outSexLbl('M')+' — '+t('outOnePage')],['F',outSexLbl('F')+' — '+t('outOnePage')]]:[])
+.concat([['EACH',t('outSecEach')]]).concat(SECS().map(x=>[x,t('sec'+x)+' — '+t('outOnePage')]));
+el.innerHTML=opts.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('');
+el.value=opts.some(o=>o[0]===v)?v:'ALL1';
 }
-function outSecOf(x){const b=String(x.bed||'').toUpperCase();return/^4[ABC]\d\d$/.test(b)?b.charAt(1):/^6/.test(b)?'SIX':/^5/.test(b)?'FIVE':'X';}
+function outHasSexes(){const L=(S.board&&S.board.layout)||[];return L.some(z=>z.sector==='female')&&L.some(z=>z.sector!=='female');}
+function outSexLbl(sx){const ids=((S.board&&S.board.layout)||[]).filter(z=>(z.sector==='female')===(sx==='F')).map(z=>z.id).join(' + ');return t(sx==='M'?'outMen':'outWomen')+(ids?' ('+ids+')':'');}
+function outSexOf(x){
+const L=(S.board&&S.board.layout)||[],z=L.find(q=>q.id===outSecOf(x));
+if(z)return z.sector==='female'?'F':'M';
+const m=String(x.bed||'').toUpperCase().match(/^[56]([A-Z])\d\d$/),u=m&&L.find(q=>q.id===m[1]);
+if(u)return u.sector==='female'?'F':'M';
+const n=String(x.nid||'');if(/^[23]\d{13}$/.test(n))return Number(n.charAt(12))%2?'M':'F';
+return'M';
+}
+function outModeLbl(m){return m==='ALL1'?t('outSecAll1'):m==='EACH'?t('outSecEach'):m==='MF'?t('outSecMF'):m==='M'||m==='F'?outSexLbl(m):t('sec'+m);}
+function outSecOf(x){
+const b=String(x.bed||'').toUpperCase(),L=(S.board&&S.board.layout)||[];
+const z=L.find(q=>(q.rooms||[]).some(r=>(r.beds||[]).indexOf(b)>-1));if(z)return z.id;
+return/^4[ABC]\d\d$/.test(b)?b.charAt(1):/^6/.test(b)?'SIX':/^5/.test(b)?'FIVE':'X';
+}
 function outSecName(k){return k==='SIX'?t('outSix'):k==='FIVE'?t('outFive'):k==='X'?t('outNoBed'):t('sec'+k);}
 function outPages(r,forPrint){
 const mode=$('#pOutSec').value||'ALL1',items=(r.items||[]).filter(x=>!x.undone||(!forPrint&&canAgain(x)));
 const hasPriv=items.some(x=>outKind(x)==='priv'),blk=!forPrint&&outProbs(r).length;
-const mark=h=>blk?h.replace(/^<div class="sheet( fit)?"/,(m,f)=>`<div class="sheet blocked out-blk${f||''}" data-block="${esc(t('outBlockStamp'))}"`):h;
-if(mode==='ALL1')return['free'].concat(hasPriv?['priv']:[]).map(k=>mark(growOrKeep(outSheet(r,forPrint,null,k)))).join('');
-const keys=mode==='EACH'?SECS().concat(['SIX','FIVE','X'].filter(k=>items.some(x=>outSecOf(x)===k))):[mode];
-const pk=keys.filter(k=>items.some(x=>outKind(x)==='priv'&&outSecOf(x)===k));
-return keys.map(k=>mark(growOrKeep(outSheet(r,forPrint,k,'free')))).concat(pk.map(k=>mark(growOrKeep(outSheet(r,forPrint,k,'priv'))))).join('');
+const mark=h=>blk?h.replace(/^<div class="sheet((?: dense)?(?: fit)?)"/,(m,f)=>`<div class="sheet blocked out-blk${f||''}" data-block="${esc(t('outBlockStamp'))}"`):h;
+const scopes=mode==='ALL1'?[{}]:mode==='MF'?[{sex:'M'},{sex:'F'}]:mode==='M'||mode==='F'?[{sex:mode}]
+:(mode==='EACH'?SECS().concat(['SIX','FIVE','X'].filter(k=>items.some(x=>outSecOf(x)===k))):[mode]).map(k=>({sec:k}));
+const pk=scopes.filter(sc=>items.some(x=>outKind(x)==='priv'&&outInSc(x,sc)));
+return scopes.map(sc=>mark(outFit(outSheet(r,forPrint,sc,'free')))).concat(pk.map(sc=>mark(outFit(outSheet(r,forPrint,sc,'priv'))))).join('');
 }
+function outInSc(x,sc){return sc.sex?outSexOf(x)===sc.sex:sc.sec?outSecOf(x)===sc.sec:true;}
 async function renderOutPreview(){
 outDefaults();outSecFill();
 const key=$('#pOutDate').value+'|'+$('#pShift').value,box=$('#pPreview');
 if(!S.outList||S.outList.key!==key){
 box.innerHTML=`<div class="muted" style="padding:30px;text-align:center"><span class="spin"></span></div>`;
-try{const r=await call('ward_outList',$('#pOutDate').value,$('#pShift').value);S.outList={key:key,r:r};}
+try{const r=await call('ward_outList',$('#pOutDate').value,$('#pShift').value);r._t=Date.now();S.outList={key:key,r:r};}
 catch(e){box.innerHTML=`<div class="info bad">${esc(errMsg(e))}</div>`;return;}
 if($('#pType').value!=='out')return;
 }
 box.innerHTML=outHead(S.outList.r)+outPages(S.outList.r,false);showLastPrint();
 }
-function outSheet(r,forPrint,sec,kind){
+function outSheet(r,forPrint,scope,kind){
 const sh=$('#pShift').value,all=r.items||[],o=S.popts.out,P=outProbMap(r),due=outDue(r);
-const items=(sec?all.filter(x=>outSecOf(x)===sec):all).filter(x=>!x.undone||(!forPrint&&canAgain(x))).filter(x=>!kind||outKind(x)===kind);
+const sc=scope&&typeof scope==='object'?scope:{sec:scope||''},sec=sc.sec,scName=sc.sex?outSexLbl(sc.sex):sec?outSecName(sec):'';
+const items=all.filter(x=>outInSc(x,sc)).filter(x=>!x.undone||(!forPrint&&canAgain(x))).filter(x=>!kind||outKind(x)===kind);
 let num=0;
 const canU=x=>!x.priv&&!x.toFree&&!x.undone&&(r.canUndo||x.by===S.user.name)&&Date.now()-x.t<(r.canUndo?72:24)*3600e3;
-const pr=x=>x.undone?null:P[x.code];
+const pr=x=>x.undone?null:P[outKey(x)];
 const cols=[
 o.time&&{h:t('time'),w:'13mm',td:x=>`<td dir="ltr" style="white-space:nowrap">${esc(x.at.split(' ')[1]||x.at)}</td>`},
 {h:t('patientName'),td:x=>`<td dir="auto"${pr(x)&&pr(x).short?' class="miss"':''}><b>${esc(x.name)}</b>${pr(x)&&pr(x).short?` <small class="ofx-w">⚠ ${esc(t('outShortName',{n:nameParts(x.name)}))}</small>`:''}${(o.code&&x.code)||(o.age&&x.age)?`<br><small>${o.code&&x.code?'# '+esc(x.code):''}${o.code&&x.code&&o.age&&x.age?' · ':''}${o.age&&x.age?esc(x.age)+' '+t('y'):''}</small>`:''}${x.transfer?`<div class="trnote">↪ ${esc(t('trNote',{to:trWhere(x)}))}</div>`:''}${x.priv?`<div class="privnote">⭐ ${esc(t('privNote'))}</div>`:''}${x.toFree?`<div class="privnote">↩ ${esc(t('toFreeNote'))}</div>`:''}${x.undone?`<div class="trnote">↺ ${esc(t('outRestored'))}</div>`:''}${x.hand||x.unreg||x.force?`<div class="handnote">${esc(t(x.hand?'handTag':x.unreg?'unregTag':'forceTag'))}</div>`:''}</td>`},
@@ -5853,13 +5978,28 @@ o.by&&{h:t('by'),td:x=>`<td dir="auto" style="font-size:11px">${esc(who(x.by))}<
 const rows=items.map(x=>`<tr class="${x.undone?'undone':''}"><td style="text-align:center">${x.undone?'↺':++num}</td>${cols.map(c=>c.td(x)).join('')}
     ${forPrint?'':`<td>${pr(x)&&can('edit')?`<button class="btn" data-outfix="${all.indexOf(x)}">✏ ${t('outFixBtn')}</button>`:''}${canU(x)?`<button class="btn" data-outundo="${all.indexOf(x)}">↺ ${t('restore')}</button>`:''}${canAgain(x)?`<button class="btn danger" data-outagain="${all.indexOf(x)}">${x.dest==='Absconded Patients'?'🏃 '+t('absAgain'):'🏠 '+t('outAgain')}</button>`:''}</td>`}</tr>`).join('');
 const kindTag=kind?` — <span class="out-kind ${kind}">${kind==='priv'?'⭐ '+esc(t('outPrivT')):esc(t('outFreeT'))}</span>`:'';
-return`<div class="sheet" dir="${S.lang==='ar'?'rtl':'ltr'}"><div class="sheet-head"><div><h2>${t('outTitle')}${kindTag} — ${t({morning:'shMorning',evening:'shEvening',night:'shNight',day:'shDay'}[sh]||'shDay')}${sec?` — <span class="out-sec">${esc(outSecName(sec))}</span>`:''}</h2><small dir="ltr">${esc(r.from)} → ${esc(r.to)}</small></div><small>${t('dateShort')}: <b dir="ltr">${fmtNow()}</b> &nbsp; ${t('printedBy')}: ${esc(meName())}</small></div>
-    ${due?`<div class="out-rule">📥 ${t('outBoxRule',{d:fmtDue(due)})}</div>`:''}
+return`<div class="sheet" dir="${S.lang==='ar'?'rtl':'ltr'}"><div class="sheet-head"><div><h2>${t('outTitle')}${kindTag} — ${t({morning:'shMorning',evening:'shEvening',night:'shNight',day:'shDay'}[sh]||'shDay')}${scName?` — <span class="out-sec">${esc(scName)}</span>`:''}</h2><small dir="ltr">${esc(r.from)} → ${esc(r.to)}</small></div><small>${t('dateShort')}: <b dir="ltr">${fmtNow()}</b> &nbsp; ${t('printedBy')}: ${esc(meName())}</small></div>
+    ${due?`<div class="out-rule">📥 ${t('outBoxRule',{d:outDueTxt(r,due)})}</div>`:''}
     ${items.length?`<table class="lst out-t"><thead><tr><th style="width:7mm">#</th>${cols.map(c=>`<th${c.w?` style="width:${c.w}"`:''}>${c.h}</th>`).join('')}${forPrint?'':'<th style="width:24mm"></th>'}</tr></thead><tbody>${rows}</tbody></table>
-      <p style="margin-top:8px"><b>${outTotalTxt(items)}</b></p>`:`<p>${kind==='priv'?esc(t('outNonePriv')):sec?t('outNoneSec',{sec:outSecName(sec)}):t('outNone')}</p>`}
+      <p style="margin-top:8px"><b>${outTotalTxt(items)}</b></p>`:`<p>${kind==='priv'?esc(t('outNonePriv')):scName?esc(t('outNoneSec',{sec:scName})):t('outNone')}</p>`}
     ${tipHtml()}${sheetFoot('margin-top:6mm')}</div>`;
 }
+const PAGE_VERSION='13.0';
+function showVersion(){
+const el=$('#footVer');if(!el)return;
+const sv=S.srvVer||'',bad=!!sv&&sv!==PAGE_VERSION;
+el.textContent='v'+PAGE_VERSION+(bad?' ⚠ server '+(sv==='?'?t('verOld'):'v'+sv):'');
+el.classList.toggle('bad',bad);el.title=bad?t('verDiff',{p:PAGE_VERSION,s:sv}):'';
+}
+document.addEventListener('DOMContentLoaded',showVersion);setTimeout(showVersion,0);
 const OUT_DUE_MIN=7*60+30;
+function srvWall(){
+const m=String((S.board&&S.board.clock)||'').match(/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/);
+const x=m&&S.boardT?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])+(Date.now()-S.boardT)):null;
+if(!x){const n=new Date();return{y:n.getFullYear(),mo:n.getMonth(),d:n.getDate(),mins:n.getHours()*60+n.getMinutes(),iso:isoOf(n)};}
+return{y:x.getUTCFullYear(),mo:x.getUTCMonth(),d:x.getUTCDate(),mins:x.getUTCHours()*60+x.getUTCMinutes(),iso:x.toISOString().slice(0,10)};
+}
+function srvDayISO(w,add){return new Date(Date.UTC(w.y,w.mo,w.d+(add||0))).toISOString().slice(0,10);}
 const NM_NEXT=['عبد','ابو','أبو','ابن','بن','بنت','ام','أم'].map(norm),NM_PREV=['الدين','الله','الرب','الحق','النبي','الرحمن','الرحيم'].map(norm);
 function nameParts(n){
 const w=norm(n).split(' ').filter(x=>x&&!/^\d+$/.test(x)),out=[];
@@ -5878,23 +6018,32 @@ const L=(r&&r.items||[]).filter(x=>!x.undone),byTk={},seen={},out=[];
 L.forEach(x=>{if(x.ticket)(byTk[x.ticket]=byTk[x.ticket]||[]).push(x);});
 const pts=S.board?allPatients():[];
 L.forEach(x=>{
-if(seen[x.code])return;seen[x.code]=1;
+if(seen[outKey(x)])return;seen[outKey(x)]=1;
 const q={x:x,noTk:!x.ticket,short:nameParts(x.name)<4,dup:[],noNid:!nidCheck(x.nid||'').ok};
 if(x.ticket){
-byTk[x.ticket].forEach(y=>{if(y.code!==x.code&&!sameNm(y.name,x.name)&&q.dup.indexOf(y.name)<0)q.dup.push(y.name);});
-pts.forEach(p=>{const nm=p.name+(p.bed?' ('+p.bed+')':'');if(p.ticket===x.ticket&&p.code!==x.code&&!sameNm(p.name,x.name)&&q.dup.indexOf(nm)<0)q.dup.push(nm);});
+byTk[x.ticket].forEach(y=>{if(!samePt(y,x)&&q.dup.indexOf(y.name)<0)q.dup.push(y.name);});
+pts.forEach(p=>{const nm=p.name+(p.bed?' ('+p.bed+')':'');if(p.ticket===x.ticket&&!samePt(p,x)&&q.dup.indexOf(nm)<0)q.dup.push(nm);});
 }
 if(q.noTk||q.short||q.dup.length||q.noNid)out.push(q);
 });
 return out;
 }
-function outProbMap(r){const m={};outProbs(r).forEach(q=>{m[q.x.code]=q;});return m;}
+function outProbMap(r){const m={};outProbs(r).forEach(q=>{m[outKey(q.x)]=q;});return m;}
+function outKey(x){return x.code?'C:'+x.code:'N:'+norm(x.name).replace(/ /g,'');}
+function samePt(a,b){return(a.code&&b.code&&String(a.code)===String(b.code))||sameNm(a.name,b.name);}
 function probTxt(q){return[q.noTk?t('outPNoTk'):'',q.noNid?t('outPNoNid'):'',q.short?t('outPShort',{n:nameParts(q.x.name)}):'',q.dup.length?t('outPDup',{list:q.dup.join('، ')}):''].filter(Boolean).join(' · ');}
 function outDue(r){
 if($('#pShift').value!=='day')return 0;
 if(r&&r.due)return r.due;
 const v=$('#pOutDate').value;if(!v)return 0;const a=v.split('-').map(Number);
 return new Date(a[0],a[1]-1,a[2]+1,7,30).getTime();
+}
+function outLeft(r,due){return due-(r&&r.now&&r._t?r.now+(Date.now()-r._t):Date.now());}
+function outDueTxt(r,due){
+const p=String(r&&r.dueTxt||'').split('|');
+if(p.length!==4)return fmtDue(due);
+const ar=S.lang==='ar',DAY={Sun:'الأحد',Mon:'الاثنين',Tue:'الثلاثاء',Wed:'الأربعاء',Thu:'الخميس',Fri:'الجمعة',Sat:'السبت'};
+return esc(ar?(DAY[p[0]]||p[0]):p[0])+' <bdi dir="ltr">'+esc(p[1])+'</bdi> <bdi dir="ltr">'+esc(p[2])+'</bdi> '+(ar?(p[3]==='AM'?'ص':'م'):esc(p[3]));
 }
 function fmtDue(ms){
 const d=new Date(ms),ar=S.lang==='ar',h=d.getHours();
@@ -5905,17 +6054,18 @@ function outHead(r){
 const due=outDue(r),now=Date.now(),probs=outProbs(r);
 let h=`<details class="info out-rules no-print"><summary>📋 ${esc(t('outRulesT'))}</summary><ol>${t('outRules').split('\n').map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`;
 if(due){
-const left=due-now;
-h+=left<0?`<div class="info bad no-print" style="margin-bottom:10px">⏰ ${t('outLate',{d:fmtDue(due)})}</div>`
-:left<=2*3600e3?`<div class="info warn no-print" style="margin-bottom:10px">⏰ ${t('outDueSoon',{d:fmtDue(due),m:Math.ceil(left/60000)})}</div>`
-:`<div class="info no-print" style="margin-bottom:10px">🕖 ${t('outDueOpen',{d:fmtDue(due)})}</div>`;
+const left=outLeft(r,due),dt=outDueTxt(r,due);
+h+=left<0?`<div class="info bad no-print" style="margin-bottom:10px">⏰ ${t('outLate',{d:dt})}</div>`
+:left<=2*3600e3?`<div class="info warn no-print" style="margin-bottom:10px">⏰ ${t('outDueSoon',{d:dt,m:Math.ceil(left/60000)})}</div>`
+:`<div class="info no-print" style="margin-bottom:10px">🕖 ${t('outDueOpen',{d:dt})}</div>`;
 }else h+=`<div class="info no-print" style="margin-bottom:10px">🕖 ${esc(t('outDayHint'))}</div>`;
 if(probs.length)h+=`<div class="deputy no-print" style="margin-bottom:14px">⛔ ${esc(t('outBlocked'))}<div class="ofx-list">${probs.map(q=>`<div class="ofx-row"><b dir="auto">${esc(q.x.name)}</b><small dir="auto">${esc(probTxt(q))}</small>${can('edit')?`<button class="btn" data-outfix="${r.items.indexOf(q.x)}">✏ ${t('outFixBtn')}</button>`:''}</div>`).join('')}</div>${can('admin')?`<div class="hint" style="margin-top:6px">🛡 ${esc(t('adminCanPrint'))}</div>`:''}</div>`;
 return h;
 }
 function outFixDlg(x){
-const q=outProbs(S.outList.r).find(z=>z.x.code===x.code)||{dup:[]};
-openModal('✏ '+esc(t('outFixT')),`<p dir="auto" style="margin-top:0"><b>${esc(x.name)}</b> <small class="muted">${x.bed?esc(x.bed)+' · ':''}#${esc(x.code)}</small></p>
+const q=outProbs(S.outList.r).find(z=>outKey(z.x)===outKey(x))||{dup:[]};
+openModal('✏ '+esc(t('outFixT')),`<p dir="auto" style="margin-top:0"><b>${esc(x.name)}</b> <small class="muted">${x.bed?esc(x.bed)+' · ':''}${x.code?'#'+esc(x.code):esc(t('ofNoCode'))}</small>
+    <br><small class="muted">${x.tab?'📍 '+esc(t('ofWhere',{tab:sheetName(x.tab),row:x.row})):'⚠ '+esc(t('ofNowhere'))}</small></p>
     ${q.dup.length?`<div class="info bad" style="margin-bottom:10px">⚠ ${esc(t('outDupWith',{list:q.dup.join('، ')}))}</div>`:''}
     <label class="lbl">${esc(t('ofName'))}</label><input id="ofName" dir="auto" value="${esc(x.name)}"><small id="ofNameH" style="font-weight:700"></small>
     <label class="lbl" style="margin-top:10px">🎫 ${esc(t('ticket'))}</label><input id="ofTk" inputmode="numeric" dir="ltr" maxlength="15" value="${esc(x.ticket||'')}" placeholder="${esc(t('ticketPh'))}">
@@ -5939,15 +6089,29 @@ if(nid&&!nc.ok)return toast('✖ '+nidWhy(nc),'bad',8000);
 if(!nid)return toast('⚠ '+t('ofNidNeed'),'bad',7000);
 if(!NET.online){ping();return toast(t('needNetAct'),'bad',6000);}
 let cc='';
-if(x.ticket&&tk!==x.ticket){cc=await askCode(esc(t('tkCodeQ',{a:x.ticket,b:tk})));if(!cc)return;}
+if(x.ticket&&tk!==x.ticket){cc=await ticketConfirm(x.ticket,tk);if(!cc)return;}
 busy(btn,true);
-try{const res=await call('ward_outFix',x.code,x.dest,{old:x.name,name:nm,ticket:tk,nid:nid,phone:($('#ofPh')||{}).value||'',confirm:cc});
-closeModal();toast('✓ '+bdi(res.name||nm)+(res.ticket?' · 🎫 '+res.ticket:''),'ok',6000);S.outList=null;renderPrintPreview();if(x.priv||x.toFree)loadBoard(true);}
+const send=c=>call('ward_outFix',x.code||'',x.dest,{old:x.name,name:nm,ticket:tk,nid:nid,phone:($('#ofPh')||{}).value||'',confirm:c,tab:x.tab||'',row:x.row||0,bed:x.bed||''});
+try{
+let res;
+try{res=await send(cc);}
+catch(err){
+if(!err||err.err!=='TICKET_CONFIRM')throw err;
+const i=err.info||{};busy(btn,false);cc=await ticketConfirm(String(i.old||''),String(i.neu||tk));if(!cc)return;busy(btn,true);res=await send(cc);
+}
+closeModal();toast((res.changed===0?'ℹ '+t('ofSame')+'\n':'✓ ')+bdi(res.name||nm)+(res.ticket?' · 🎫 '+res.ticket:'')+(res.sheet?' · 📍 '+t('ofWhere',{tab:sheetName(res.sheet),row:res.row}):''),res.changed===0?'warn':'ok',8000);
+S.outList=null;renderPrintPreview();if(x.priv||x.toFree)loadBoard(true);}
 catch(err){busy(btn,false);toast('⛔ '+errMsg(err),'bad',9000);}
 });
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-outfix]');if(!b||!S.outList)return;const x=S.outList.r.items[+b.dataset.outfix];if(x)outFixDlg(x);});
-Object.assign(I18N.en,{outFreeT:'Free',outPrivT:'Private (خاص)',outNonePriv:'No private patient on this statement.',
+Object.assign(I18N.en,{orNotIn:'{n} patient(s) on the doctors’ OR List (tab “Operation List”) are NOT on the تفريدة — why:',orWhySt:'status is “{s}” — must be List / LIST NOW',
+orWhyNoDate:'no operation date in column O',orWhyDate:'operation date in column O is {d}',orWhySix:'on the 6th / 5th private (not on the 4th’s تفريدة)',orOpen:'Open',
+orHow:'The تفريدة shows the patients whose status is List / LIST NOW and whose operation date (column O) is that day — the doctor sets the status (patient window) and the date in column O of the sheet.',
+orOtherSec:'On this تفريدة but in another section — choose it above: {list}',orOtherDay:'On the {day} تفريدة: {list}',orAllIn:'All {n} patients of this floor on the OR List are on the تفريدة.',verOld:'old (before versions)',ofNoCode:'no X-ray code (found by the name)',verDiff:'The page is v{p} but the server (WardBoard.gs) is v{s} — one of the files was not pasted / deployed',ofWhere:'{tab} · row {row}',ofNowhere:'Not found in any sheet by this X-ray code',ofSame:'Already written like this in the sheet — nothing changed.',dcFullName:'Full name — 4 names, as on the ticket',dcNidNeed:'required for discharge',dcNidOk:'valid — age {a}',dcNidFar:'age from the ID {a} — sheet says {b}',
+eIdMiss:'Cannot discharge: {fields} — a discharge needs 4 names + the National ID + the ticket No.',
+adminIdW1:'Missing: {fields}.\nA discharge needs the full name (4 names), the National ID and the ticket No. Discharge anyway?',
+adminIdW2:'⚠ Second warning: the notes and the log will say you discharged without {fields}. Continue?',outSecMF:'Men on one page + women on one page',outMen:'Men',outWomen:'Women & children',outOnePage:'one page',outFreeT:'Free',outPrivT:'Private (خاص)',outNonePriv:'No private patient on this statement.',
 outBoxRule:'Hand in to the تفريدة box by {d} — never under the door · each name = 4 names + ticket No. · private on its own sheet.',
 outDueOpen:'This statement is still open — it closes at {d}. Print it just before then, so everybody who left is on it.',
 outDueSoon:'Hand in the statement now — the nutrition dept takes it until {d} ({m} min left).',
@@ -5967,7 +6131,13 @@ toFreeNote:'Changed from private back to free (same bed)',toFreeType:'→ free',
 outRemind:'Exit statement of {d} is not printed yet — it must be in the nutrition dept by 7:30 AM.',outGo:'Print it',
 eTicketTaken:'This ticket No. is written for another patient: {name} ({bed}). One ticket No. can never be for two patients.',eNameShort:'The name must be 4 names (now {n}).',
 la_OUT_FIX:'Exit statement fixed'});
-Object.assign(I18N.ar,{outFreeT:'مجاني',outPrivT:'خاص',outNonePriv:'مفيش مرضى خاص في البيان ده.',
+Object.assign(I18N.ar,{orNotIn:'{n} مريض في قائمة عمليات الأطباء (ورقة OR List) ولا يظهرون في التفريدة، والسبب:',orWhySt:'الحالة «{s}»، والمطلوب List أو LIST NOW',
+orWhyNoDate:'تاريخ العملية (عمود O) فارغ',orWhyDate:'تاريخ العملية في عمود O هو {d}',orWhySix:'في السادس أو الخامس خاص (لا يظهر في تفريدة الرابع)',orOpen:'فتح',
+orHow:'تعرض التفريدة المرضى الذين حالتهم List أو LIST NOW وتاريخ عمليتهم (عمود O) هو هذا اليوم. يغيّر الطبيب الحالة من نافذة المريض، ويكتب تاريخ العملية في عمود O في الورقة.',
+orOtherSec:'موجودون في هذه التفريدة ولكن في قسم آخر، اختره من الأعلى: {list}',orOtherDay:'في تفريدة {day}: {list}',orAllIn:'كل مرضى الدور الموجودين في قائمة العمليات ({n}) موجودون في التفريدة.',verOld:'قديم',ofNoCode:'بدون كود أشعة (يُبحث عنه بالاسم)',verDiff:'الصفحة v{p} والخادم (WardBoard.gs) v{s}: أحد الملفين لم يُلصق أو لم يُنشر',ofWhere:'{tab} · صف {row}',ofNowhere:'لم يُعثر عليه في أي ورقة بكود الأشعة هذا',ofSame:'مكتوب هكذا بالفعل في الورقة، ولم يتغيّر شيء.',dcFullName:'الاسم رباعي كما في التذكرة',dcNidNeed:'مطلوب للخروج',dcNidOk:'صحيح، السن {a}',dcNidFar:'السن من الرقم القومي {a}، وفي الورقة {b}',
+eIdMiss:'لا يمكن الخروج: {fields}. يحتاج الخروج إلى الاسم رباعي والرقم القومي ورقم التذكرة.',
+adminIdW1:'ناقص: {fields}.\nيحتاج الخروج إلى الاسم رباعي والرقم القومي ورقم التذكرة. هل تخرّجه رغم ذلك؟',
+adminIdW2:'⚠ تحذير ثانٍ: سيُكتب في الملاحظات والسجل أنك خرّجته بدون {fields}. هل تتابع؟',outSecMF:'الرجال في صفحة والسيدات في صفحة',outMen:'رجال',outWomen:'سيدات وأطفال',outOnePage:'صفحة واحدة',outFreeT:'مجاني',outPrivT:'خاص',outNonePriv:'لا يوجد مرضى خاص في هذا البيان.',
 outBoxRule:'يُسلَّم في صندوق التفريدة قبل {d} — ممنوع تحت الباب · كل اسم رباعي + رقم التذكرة · الخاص في كشف لوحده.',
 outDueOpen:'البيان ده لسه مفتوح — بيتقفل {d}. اطبعه قبل الميعاد على طول عشان يبقى فيه كل اللي خرجوا.',
 outDueSoon:'سلّم البيان دلوقتي — التغذية بتستلم لحد {d} (فاضل {m} دقيقة).',
@@ -5988,8 +6158,8 @@ outRemind:'بيان الخروج بتاع {d} لسه ما اتطبعش — لا�
 eTicketTaken:'رقم التذكرة ده مكتوب لمريض تاني: {name} ({bed}). مينفعش رقم تذكرة واحد لمريضين.',eNameShort:'الاسم لازم يبقى رباعي (دلوقتي {n}).',
 la_OUT_FIX:'تصليح بيان الخروج'});
 function outRemindDay(){
-const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m<5*60+30||m>=OUT_DUE_MIN)return'';
-const y=new Date(n);y.setDate(y.getDate()-1);const iso=isoOf(y),LP=(S.board&&S.board.lastPrints)||{};
+const w=srvWall();if(w.mins<5*60+30||w.mins>=OUT_DUE_MIN)return'';
+const iso=srvDayISO(w,-1),LP=(S.board&&S.board.lastPrints)||{};
 return Object.keys(LP).some(k=>k.indexOf('out:'+iso+'|day|')===0)?'':iso;
 }
 function canAgain(x){return!!x.undone&&!x.transfer&&!x.priv&&(x.dest==='Discharged Patients'||x.dest==='Absconded Patients')&&!!findByKey('C:'+x.code)&&(can(x.dest==='Absconded Patients'?'abscond':'discharge'));}
@@ -6006,8 +6176,8 @@ catch(err){busy(b,false);toast('⛔ '+errMsg(err),'bad',9000);}
 function outTotalTxt(items){
 const L=items.filter(x=>!x.undone),fr=L.filter(x=>x.toFree).length,tr=L.filter(x=>x.transfer).length,pv=L.filter(x=>x.priv).length,h=L.filter(x=>x.hand).length,un=L.filter(x=>x.unreg).length,fo=L.filter(x=>x.force).length;
 const a=L.filter(x=>!x.transfer&&!x.priv&&x.dest==='Absconded Patients').length,d=L.length-tr-pv-a-fr;
-const parts=[[t('la_DISCHARGE'),d],[t('la_ABSCONDED'),a],[t('la_TRANSFER_OUT'),tr],[t('toPrivShort'),pv],[t('toFreeShort'),fr]].filter((x,i)=>i===0||x[1]).map(x=>x[0]+' '+x[1]);
-return t('outTotal',{n:L.length})+(parts.length>1?' ('+parts.join(' · ')+')':'')+(h?' — '+t('handTag')+': '+h:'')+(un?' — '+t('unregTag')+': '+un:'')+(fo?' — '+t('forceTag')+': '+fo:'');
+const parts=[[t('la_DISCHARGE'),d],[t('la_ABSCONDED'),a],[t('la_TRANSFER_OUT'),tr],[t('toPrivShort'),pv],[t('toFreeShort'),fr]].filter(x=>x[1]);
+return t('outTotal',{n:L.length})+(parts.length>1||(parts.length===1&&d===0)?' ('+parts.map(x=>x[0]+' '+x[1]).join(' · ')+')':'')+(h?' — '+t('handTag')+': '+h:'')+(un?' — '+t('unregTag')+': '+un:'')+(fo?' — '+t('forceTag')+': '+fo:'');
 }
 function trWhere(x){
 const b=String(x.toBed||'').toUpperCase(),real=/^[1-7][A-Z]\d{2}$/.test(b);
@@ -6103,9 +6273,9 @@ if(probs.length){
 if(!can('admin')){toast('⛔ '+t('outBlocked')+'\n'+probs.slice(0,8).map(q=>'• '+q.x.name+' — '+probTxt(q)).join('\n'),'bad',12000);return;}
 if(!(await askConfirm(esc(t('outAdminQ',{n:probs.length}))))||!(await askConfirm(esc(t('outAdminW2')))))return;
 }
-const due=outDue(r);if(due&&Date.now()>due&&!(await askConfirm(t('outLateQ',{d:fmtDue(due)}))))return;
+const due=outDue(r);if(due&&outLeft(r,due)<0&&!(await askConfirm(t('outLateQ',{d:outDueTxt(r,due)}))))return;
 logPrint(printScope());
-printHTML(outPages(S.outList.r,true),'portrait',null,null,'Discharges '+(['A','B','C'].indexOf(m)>-1?m+' ':m==='EACH'?'by section ':'')+({morning:'morning',evening:'evening',night:'night',day:'whole day'}[$('#pShift').value]||'')+' '+($('#pOutDate').value||''));}
+printHTML(outPages(S.outList.r,true),'portrait',null,null,'Discharges '+(['A','B','C'].indexOf(m)>-1?m+' ':m==='EACH'?'by section ':m==='MF'?'men + women ':m==='M'?'men ':m==='F'?'women ':'')+({morning:'morning',evening:'evening',night:'night',day:'whole day'}[$('#pShift').value]||'')+' '+($('#pOutDate').value||''));}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-outundo]');if(!b||!S.outList)return;
 const x=S.outList.r.items[+b.dataset.outundo];if(!x)return;
 if(!(await askConfirm(esc(t('restoreQ',{name:x.name,bed:x.bed||'—'})))))return;
@@ -6199,17 +6369,21 @@ d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)done(b.
 d.addEventListener('keydown',e=>{if(e.key==='Enter')done(true);if(e.key==='Escape')done(false);});
 });
 }
+function vague30(s){const G=/^(pains?|painful|aches?|tender(ness)?|trauma(tic)?|injur(y|ies|ed)|consult(ation|ed)?|opinion|assess(ment|ed)?|evaluat(e|ion|ed)|check(ed|up)?|see|seen|review(ed)?|need(s|ed)?|urgent(ly)?|emergent|regular|please|pls|pts?|patients?|reasons?|why|for|and|the|with|his|her|she|follow|up|manage(ment)?|asap|general|exam(ination|ined)?|tests?|yes|none|nil|other|another|special(ty|ist)?|doctors?|drs?|closed|open|fractures?|fx|wounds?|swelling|bleeding|deformity|cuts?|lacerations?|burns?|right|left|accident|rta|mca|mba|fall|fell|complain(t|s|ing)?|case|ألم|الم|آلام|وجع|إصابة|اصابة|حادث|حادثة|رأي|رأى|راي|استشارة|تقييم|تقيم|فحص|كشف|مطلوب|عرض|للعرض|حالة|الحالة|مريض|المريض|عاجل|سبب|كسر|جرح|تورم|نزيف|حرق|من|في|على|إلى|الى|مع|يمين|شمال|يسار|أيمن|أيسر|ايمن|ايسر|نظر|مناظرة)$/i;return!String(s||'').replace(/[^A-Za-z\u0600-\u06FF]+/g,' ').trim().split(' ').some(function(w){return w.length>2&&!G.test(w)&&!G.test(w.replace(/^(?:وال|بال|لل|ال|و|ب|ل)(?=.{3})/,''));});}
 function specPick(title,exclude,withNote){
 return new Promise(res=>{
 const L=((S.board&&S.board.specList)||[]).filter(x=>exclude.indexOf(x.code)<0);
 const d=document.createElement('div');d.className='overlay';d.style.zIndex=85;
 d.innerHTML=`<div class="modal" style="max-width:460px"><div class="m-body" style="padding:22px"><h3 style="margin:0 0 10px">${esc(title)}</h3>
       <div class="sp-pick">${L.map(x=>`<button data-pk="${esc(x.code)}"><b>${esc(x.code)}</b> <span dir="auto">${esc(S.lang==='ar'?x.ar:x.en)}</span></button>`).join('')}</div>
-      ${withNote?`<label class="lbl" style="margin-top:10px">${esc(t('spNoteL'))}</label><input id="spN" dir="auto" maxlength="120" placeholder="${esc(t('spNotePh'))}">`:''}</div>
-      <div class="m-foot"><button class="btn" data-x="0">${t('cancel')}</button></div></div>`;
+      ${withNote?`<label class="lbl" style="margin-top:10px">${esc(t('spNoteL'))}</label><input id="spN" dir="auto" maxlength="120" placeholder="${esc(t('spNotePh'))}"><div class="nid-info bad" id="spNe" style="display:none;margin-top:6px">${esc(t('spWhyX'))}</div>`:''}</div>
+      <div class="m-foot"><button class="btn" data-x="0">${t('cancel')}</button>${withNote?`<button class="btn primary" data-go="1" disabled>${esc(t('spAskGo'))}</button>`:''}</div></div>`;
 document.body.appendChild(d);
 d.addEventListener('click',e=>{const k=e.target.closest('[data-pk]'),x=e.target.closest('[data-x]');
-if(k){const n=$('#spN',d)?$('#spN',d).value.trim():'';d.remove();res({spec:k.dataset.pk,note:n});}else if(x){d.remove();res(null);}});
+const g=e.target.closest('[data-go]');
+if(k&&withNote){d._pk=k.dataset.pk;[...d.querySelectorAll('[data-pk]')].forEach(b=>{b.style.outline=b===k?'3px solid var(--brand)':'';});$('[data-go]',d).disabled=false;$('#spN',d).focus();return;}
+if(g){const n=$('#spN',d).value.trim();if(vague30(n)){$('#spNe',d).style.display='';$('#spN',d).focus();return;}d.remove();return res({spec:d._pk,note:n});}
+if(k){d.remove();res({spec:k.dataset.pk,note:''});}else if(x){d.remove();res(null);}});
 });
 }
 async function specAct(p,op,spec,btn){
@@ -6230,7 +6404,7 @@ else toast('✓ '+t('spDone_'+op,{spec:spec}),'ok');
 }catch(e){busy(btn,false);toast(specErr(e),'bad',9000);}
 }
 function specErr(e){
-const k={SPEC_CRED:'spNeedBoth',SPEC_BAD:'spBad',SPEC_LOCKED:'spLocked',SPEC_NOT_HIS:'spNotHis',SPEC_STATE:'spState',BRIDGE_OFF:'spBridgeOff',BRIDGE_DOWN:'spBridgeDown',BRIDGE_KEY:'spBridgeKey',SPEC_NOT_IN_ER:'spNotInEr',SPEC_LAST:'spLast',SPEC_NO_CODE:'spNoCode'}[e&&e.err];
+const k={SPEC_CRED:'spNeedBoth',SPEC_BAD:'spBad',SPEC_LOCKED:'spLocked',SPEC_NOT_HIS:'spNotHis',SPEC_STATE:'spState',BRIDGE_OFF:'spBridgeOff',BRIDGE_DOWN:'spBridgeDown',BRIDGE_KEY:'spBridgeKey',SPEC_NOT_IN_ER:'spNotInEr',SPEC_LAST:'spLast',SPEC_NO_CODE:'spNoCode',SPEC_WHY:'spWhyX'}[e&&e.err];
 return k?t(k,{spec:(e.info&&e.info.spec)||'',his:(e.info&&e.info.his)||'—'}):errMsg(e);
 }
 async function specFirst(p,then){
@@ -6311,6 +6485,8 @@ if(!S.todoShown&&L.length){S.todoShown=true;setTimeout(()=>{if(modalOpen&&modalO
 }
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tdone]');if(!b)return;busy(b,true);
 try{const r=await call('ward_taskDone',b.dataset.tdone);S.board.tasks=r.tasks||[];renderTodoBar();toast('✓','ok');}catch(err){busy(b,false);toast(errMsg(err),'bad');}});
+Object.assign(I18N.en,{spNoteL:'The exact reason *',spNotePh:'What he has, where, and what you suspect. Example: weak pulse Lt foot after nailing',spWhyX:'Write the exact reason: what he has, and where. "Pain" or "for assessment" alone is not enough.',spAskGo:'Ask the specialty'});
+Object.assign(I18N.ar,{spNoteL:'السبب الدقيق *',spNotePh:'ما الذي يشكو منه، وأين، وما الذي تشتبه فيه. مثال: ضعف النبض بالقدم اليسرى بعد العملية',spWhyX:'اكتب السبب الدقيق: ما الذي يشكو منه وأين. كلمة «ألم» أو «للعرض» وحدها لا تكفي.',spAskGo:'طلب التخصص'});
 Object.assign(I18N.en,{tdTitle:'To do on this floor',tdDone:'Done',tdSub:'Doctors asked for these — do them, then tick ✓ Done.',tdOk:'OK'});
 Object.assign(I18N.ar,{tdTitle:'مطلوب في الدور ده',tdDone:'اتعمل',tdSub:'الدكاترة طلبوا الحاجات دي — اعملوها وبعدين اضغطوا ✓ اتعمل.',tdOk:'تمام'});
 const C18={at:0,busy:false,open:load('cons18',true)!==false};
@@ -6327,11 +6503,14 @@ return`<div class="c8 ${st[0]}"><div class="c8a" data-open="${esc(q.p.uid)}" rol
       ${st[0]==='co'?'':W.length?`<div class="c8w">${W.map(r=>`<span class="c8p"><bdi>${esc(r.name)}</bdi>${r.phone?` <a href="tel:${esc(r.phone)}">📞 <span dir="ltr">${esc(r.phone)}</span></a>`:''}</span>`).join('')}</div>`:q.c?`<div class="c8t bad">⚠ ${esc(t('c8_nob'))}</div>`:''}</div>`;}).join('')+`</div>`:'');
 el.classList.remove('hidden');
 }
+function idle31(){return Date.now()-((typeof IDLE!=='undefined'&&IDLE.last)||Date.now());}
+function c18Gap(){const L=cons18List(),wait=L.some(q=>{try{return cons18State(q)[0]!=='co';}catch(e){return true;}}),id=idle31();return LITE.weak()?145000:wait?(id>600000?85000:40000):170000;}
+function boardGap31(){const id=idle31();return LITE.weak()?170000:id>900000?175000:id>240000?115000:50000;}
 async function cons18Load(force){
-if(C18.busy||!S.board||!S.code||(typeof NET!=='undefined'&&!NET.online)||!S.board.bridge)return;if(!force&&Date.now()-C18.at<(LITE.weak()?145000:25000))return;C18.busy=true;C18.at=Date.now();
+if(C18.busy||!S.board||!S.code||(typeof NET!=='undefined'&&!NET.online)||!S.board.bridge)return;if(!force&&Date.now()-C18.at<c18Gap())return;C18.busy=true;C18.at=Date.now();
 try{const ids=cons18List().map(q=>q.x.id).filter(Boolean),r=await call('ward_calls18',ids);if(S.board){S.board.calls=Object.assign(S.board.calls||{},r.calls||{});S.board.lost18=r.lost||[];if(WFLOOR==='4th')S.board.tasks=r.tasks||[];renderCons18();renderTodoBar();}}catch(e){}finally{C18.busy=false;}
 }
-setInterval(()=>{if(!document.hidden&&S.board&&S.tab==='floor'){renderCons18();cons18Load();}},30000);
+setInterval(()=>{if(!document.hidden&&S.board&&S.tab==='floor'){renderCons18();cons18Load();}},20000);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-c18]');if(!b)return;C18.open=!C18.open;store('cons18',C18.open);renderCons18();});
 Object.assign(I18N.en,{c8_t:'Consultations',c8_wait:'checking…',c8_noapp:'written here only: phone him',c8_late:'has not come yet: phone him',c8_nosee:'not opened yet: phone him',c8_nodel:'has not reached his phone',c8_nob:'Nobody of this specialty is on duty in the app.',c8_lost:'{n} ({s}) is on duty and his phone has no internet since {h}. Phone him:'});
 Object.assign(I18N.ar,{c8_t:'استشارات القسم',c8_wait:'جارٍ التحقق…',c8_noapp:'مكتوبة هنا فقط: اتصل به',c8_late:'لم يحضر بعد: اتصل به',c8_nosee:'لم يفتحها بعد: اتصل به',c8_nodel:'لم تصل إلى هاتفه',c8_nob:'لا يوجد أحد من هذا التخصص في النوبتجية على التطبيق.',c8_lost:'{n} ({s}) في النوبتجية وهاتفه دون إنترنت منذ {h}. اتصل به:'});
