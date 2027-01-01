@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ══ TER-FILE Ward.html v13.0 · 27-Dec-2026 ══ before this: v12.8 · 26-Dec-2026 ══ -->
+<!-- ══ TER-FILE Ward.html v13.1 · 30-Dec-2026 ══ before this: v13.0 · 27-Dec-2026 ══ -->
 <html lang="en" dir="ltr">
 <head>
 <meta name="robots" content="noindex">
@@ -29,7 +29,7 @@
 })();
 </script>
 
-<meta name="ter-file" content="Ward.html v13.0">
+<meta name="ter-file" content="Ward.html v13.1">
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -5984,7 +5984,7 @@ return`<div class="sheet" dir="${S.lang==='ar'?'rtl':'ltr'}"><div class="sheet-h
       <p style="margin-top:8px"><b>${outTotalTxt(items)}</b></p>`:`<p>${kind==='priv'?esc(t('outNonePriv')):scName?esc(t('outNoneSec',{sec:scName})):t('outNone')}</p>`}
     ${tipHtml()}${sheetFoot('margin-top:6mm')}</div>`;
 }
-const PAGE_VERSION='13.0';
+const PAGE_VERSION='13.1';
 function showVersion(){
 const el=$('#footVer');if(!el)return;
 const sv=S.srvVer||'',bad=!!sv&&sv!==PAGE_VERSION;
@@ -6524,6 +6524,19 @@ function old18Draw(){const d=$('#old18');if(!d)return;const r=O8.r;d.innerHTML=`
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-o18]');if(!b)return;const go=b.dataset.o18==='go';O8.link=($('#old18l').value||'').trim();if(!O8.link)return $('#old18l').focus();busy(b,true);
 try{const r=await call('ward_oldPatients',O8.link,go);O8.r=r;old18Draw();if(r.done){toast(t('o8_done',{n:r.done}),'ok',8000);O8.link='';loadBoard(true);}}catch(x){busy(b,false);const k={OLD_LINK:'o8_link',OLD_SAME:'o8_same',OLD_OPEN:'o8_open',OLD_TAB:'o8_tab'}[x&&x.err];toast(k?t(k):errMsg(x),'bad',9000);}});
 {const _ra18=renderAdmin;renderAdmin=function(){const r=_ra18.apply(this,arguments);try{old18Card();}catch(e){}return r;};}
+Object.assign(I18N.en,{m31_us:'usual place: {p}',m31_go:'Open {p}',m31_main:'Sign in with the user name of the app',m31_mainS:'For nurses who registered through the hospital link.'});
+Object.assign(I18N.ar,{m31_us:'المكان المعتاد: {p}',m31_go:'فتح {p}',m31_main:'الدخول باسم المستخدم في التطبيق',m31_mainS:'لمن سجّل من رابط المستشفى.'});
+const P31={ICUA:'ICU A',ICUB:'ICU B',DESK:['Ahwal desk','مكتب الأحوال'],ER1:['ER 1','الطوارئ 1'],ER2:['ER 2','الطوارئ 2'],CPRPC:['CPR','الإنعاش'],REST3:['3rd floor doctors room','استراحة أطباء الثالث'],REST4:['4th floor doctors room','استراحة أطباء الرابع']},pl31=p=>{const x=P31[p];return Array.isArray(x)?x[S.lang==='ar'?1:0]:x||p||'';},Q31={pc:'',shell:false};
+const er31=()=>/^ER\./.test(String(S.code||'')),top31=m=>{try{window.parent.postMessage(m,'*');}catch(e){}try{if(window.top!==window.parent)window.top.postMessage(m,'*');}catch(e){}};
+function chip31(){const n=$('#userName');if(!n||!S.user)return;let c=$('#pc31');if(!c){c=document.createElement('span');c.id='pc31';n.parentNode.insertBefore(c,n.nextSibling);}const x=S.er31||{},p=x.p||Q31.pc,more=er31()&&S.inShell&&!S.user.admin?(S.user.sites||[]).filter(f=>f!==WFLOOR&&f!=='All'):[];
+const h=(p?`<b>🖥 ${esc(pl31(p))}</b>`:'')+(x.u&&p&&x.u!==p?`<small>${esc(t('m31_us',{p:pl31(x.u)}))}</small>`:'')+more.map(f=>`<button type="button" class="btn sm" data-go31="${esc(f)}">${esc(t('m31_go',{p:siteLbl(f)}))}</button>`).join('');if(c._h!==h){c._h=h;c.innerHTML=h;}}
+{const _api31=api;api=function(fn){const p=_api31.apply(this,arguments);if(fn==='ward_login'&&p&&p.then)p.then(r=>{S.er31=r&&r.er31||null;setTimeout(()=>{chip31();if(Q31.pc&&!er31()&&S.user&&S.user.role==='nurse')_api31('ward_pc31',S.code,Q31.pc).catch(()=>{});},400);},()=>{});return p;};
+const _al31=applyLang;applyLang=function(){const r=_al31.apply(this,arguments);try{chip31();main31();}catch(e){}return r;};
+const _lo31=logout;logout=function(){const was=er31(),r=_lo31.apply(this,arguments);S.er31=null;if(was&&S.inShell)setTimeout(()=>top31({t:'ward-out'}),350);else main31();return r;};}
+function main31(){if(!Q31.shell)return;const l=$('#loginView .login-links');if(!l)return;let b=$('#main31');if(!b){b=document.createElement('div');b.id='main31';l.parentNode.appendChild(b);}b.innerHTML=`<button type="button" class="btn" data-main31="1">${esc(t('m31_main'))}</button><small>${esc(t('m31_mainS'))}</small>`;}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-go31]');if(a)return top31({t:'ward-floor',floor:a.dataset.go31});if(e.target.closest&&e.target.closest('[data-main31]'))top31({t:'ward-main'});});
+try{google.script.url.getLocation(l=>{const q=(l&&l.parameter)||{};Q31.pc=P31[q.pc]||/^([34][ABC]|HDU)$/.test(q.pc||'')?q.pc:'';Q31.shell=q.shell==='1';main31();chip31();});}catch(e){}
+{const st=document.createElement('style');st.textContent='#pc31{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}#pc31 b{background:#e6f3f0;color:#0f4a40;border-radius:8px;padding:3px 9px;font-size:13px;white-space:nowrap}#pc31 small{color:var(--muted,#5b6763);font-size:12.5px}[data-theme=dark] #pc31 b{background:#17332d;color:#bfe6dc}#main31{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#e3e9e7);text-align:center}#main31 .btn{width:100%;padding:12px}#main31 small{display:block;margin-top:6px;color:var(--muted,#5b6763);font-size:13px}@media print{#pc31{display:none}}';document.head.appendChild(st);}
 
 </script>
 </body>

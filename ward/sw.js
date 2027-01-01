@@ -1,5 +1,5 @@
 /* Ward board: the small shell and (v12.8) the light board stay on this device; a page opens at once from the device and is renewed quietly behind it. What was saved without internet is sent in the background. */
-const V = 'ward-shell-2', B = 'ward-board';
+const V = 'ward-shell-3', B = 'ward-board';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', '../icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== V && k.indexOf('ward-shell') === 0) await caches.delete(k); await self.clients.claim(); })()));

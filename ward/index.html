@@ -53,13 +53,16 @@
   if (!/^https:\/\/script\.google\.com\//.test(URL0)) document.getElementById('noUrl').style.display = 'block';
   /* v12.8 🪶 the light page (board.html): kept on this device, talks to the same server. It is used when he chose it, or when he taps the offer that comes on a slow line; if the server is older, the usual page opens. */
   var LS = function(k, v){ try { if (v === undefined) return localStorage.getItem(k) || ''; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} return ''; }, $ = function(i){ return document.getElementById(i); }, hq = new URLSearchParams(location.hash.slice(1)), er = hq.get('er') || q.get('er') || '', cur = '', T = 0;
-  var once = q.get('lite') === '1'; if (q.get('lite') === '0') LS('ward.lite', null);      /* the ER app opens it light only for this time, when the line is weak */
+  var once = q.get('lite') === '1', back = false, pc = q.get('pc') || ''; if (q.get('lite') === '0') LS('ward.lite', null);      /* the ER app opens it light only for this time, when the line is weak */
+  /* v13.1: opened by the sign-in on the first page of the app (back=1): signing out goes back there. pc = where this computer stands (written by the first page) */
+  try { if (q.get('back') === '1') sessionStorage.setItem('ward.back', '1'); else if (er) sessionStorage.removeItem('ward.back'); back = sessionStorage.getItem('ward.back') === '1'; } catch(e){}
+  try { var p31 = JSON.parse(localStorage.getItem('ter.pc31') || 'null'); if (!pc && p31 && p31.ok) pc = p31.s; } catch(e){} if (!/^(ICUA|ICUB|[34][ABC]|HDU|DESK|ER1|ER2|CPRPC|REST3|REST4)$/.test(pc)) pc = '';
   try { if (location.hash || q.get('er')) history.replaceState(null, '', location.pathname); } catch(e){}
   var door = function(ms){ return new Promise(function(res){ var tm = setTimeout(function(){ res(null); }, ms || 20000); fetch(URL0, { method: 'POST', body: '{"wd":1,"fn":"ver"}', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ clearTimeout(tm); var ok = !!(j && j.r && j.r.v); LS('ward.door', ok ? '1' : null); res(ok); }, function(){ clearTimeout(tm); res(navigator.onLine === false ? null : false); }); }); };
   function bar(on){ $('lt').style.display = on ? 'flex' : 'none'; }
   function open(f, lite){
     URL0 = by(f); if (!COL[f] || !/^https:\/\/script\.google\.com\//.test(URL0)) return; cur = f; if (lite === undefined) { lite = once || LS('ward.lite') === '1'; once = false; } bar(false); clearTimeout(T);
-    LS(key, f); var fr = $('app'), tail = '&shell=1' + (f === '4th' ? '' : '&floor=' + f);
+    LS(key, f); var fr = $('app'), tail = '&shell=1' + (f === '4th' ? '' : '&floor=' + f) + (pc ? '&pc=' + pc : '');
     if (lite) { fr.src = 'board.html?sheet=ward' + tail + (er ? '#er=' + encodeURIComponent(er) : ''); if (LS('ward.door') !== '1') door().then(function(ok){ if (ok === false && cur === f) open(f, false); }); }
     else { fr.src = URL0 + (URL0.indexOf('?') > -1 ? '&' : '?') + 'sheet=ward' + tail + (er ? '&er=' + encodeURIComponent(er) : ''); var t0 = Date.now(); fr.onload = function(){ clearTimeout(T); fr.onload = null; }; T = setTimeout(function(){ door(15000).then(function(ok){ if (ok && fr.onload && cur === f) bar(true); }); }, 9000); }
     fr.style.display = 'block'; $('pick').style.display = 'none'; $('gear').style.display = 'block';
@@ -71,7 +74,9 @@
   if (!floor) door().then(function(ok){ if (ok) $('liteg').style.display = 'block'; });
   document.querySelectorAll('[data-f]').forEach(function(b){ b.onclick = function(){ open(b.getAttribute('data-f')); }; });
   document.getElementById('gear').onclick = function(){ if (confirm('Change the board of this PC?')) { try { localStorage.removeItem(key); } catch(e){} location.href = './'; } };
-  window.addEventListener('message', function(e){ var d = e.data || {}; if (d && d.t === 'ward-floor' && COL[d.floor]) open(d.floor);
+  window.addEventListener('message', function(e){ var d = e.data || {};
+    if (d && (d.t === 'ward-out' || d.t === 'ward-main')) { er = ''; if (d.t === 'ward-main' || back) { try { sessionStorage.removeItem('ward.back'); } catch(x){} $('app').src = 'about:blank'; location.replace('../'); } else { try { window.close(); } catch(x){} } return; }
+    if (d && d.t === 'ward-floor' && COL[d.floor]) open(d.floor);
     if (d && d.t === 'ward-lite') { if (d.on) door().then(function(ok){ if (!ok) return alert('The light page needs the new version of the Inpatients project.\nتحتاج الصفحة الخفيفة إلى الإصدار الجديد من مشروع الأقسام.'); LS('ward.lite', '1'); open(cur, true); }); else { LS('ward.lite', null); open(cur, false); } }
     if (d && d.t === 'ward-old' && e.origin === location.origin) { LS('ward.door', null); open(cur, false); } });   // "open my board" from inside the ward
   var deferred = null;

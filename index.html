@@ -225,11 +225,13 @@ function openApp(){
   var q = new URLSearchParams(location.search), extra = '';
   // a link opened before installing: the installed app opens it now (Android shares this storage; iPhone: open the link again)
   if (!q.toString()) { try { var pd = JSON.parse(localStorage.getItem('tdy.pending') || 'null'); if (pd && Date.now() - pd.at < 48 * 3600e3) q = new URLSearchParams(pd.q); localStorage.removeItem('tdy.pending'); } catch(e){} }
+  if (q.get('page') === 'join' && q.get('n') === '1' && !window.__nj31 && TDY.FAST !== false) { window.__nj31 = 1; return njVer(q, openApp); }
   if (q.get('pass')) extra += '&page=pass&p=' + encodeURIComponent(q.get('pass'));
   else if (q.has('join')) extra += '&page=pass&p=JOIN';                       // the wall poster: always works
   if (q.get('p')) extra += '&p=' + encodeURIComponent(q.get('p'));
   if (q.get('page')) extra += '&page=' + encodeURIComponent(q.get('page'));
   if (q.get('j')) extra += '&page=join&j=' + encodeURIComponent(q.get('j'));
+  if (/^SIM-[A-Z0-9]{2,8}$/.test(q.get('as') || '')) extra += '&as=' + q.get('as');                     // v13.2: a message of the simulation in Telegram opens the account it was for
   if (standalone) extra += '&sa=1';                                          // v4.0: the QR page knows if it was opened inside the installed app
   var f = $('#f');
   /* v5.1 ⚡ FAST: the screens come from this site (kept on the phone) and only the data from the hospital server.
@@ -249,6 +251,7 @@ function openApp(){
   var chb = ''; try { chb = TDY.BETA_URL && localStorage.getItem('tdy.chan') === 'beta' ? 'beta/' : ''; } catch(e){}   // v9.0 🚦 the beta screens (only when the owner says so)
   /* v11.3 🚦 the version this phone uses (v/11.4/ …). ?stable in the address = the main app on this phone for 2 hours, whatever happened */
   var vr = null; try { if (/[?&]stable\b/.test(location.search)) { localStorage.removeItem('tdy.ver'); localStorage.setItem('tdy.hold', String(Date.now() + 72e5)); } vr = JSON.parse(localStorage.getItem('tdy.ver') || 'null'); if (vr && /^v\/[\d.]+\/$/.test(vr.dir || '')) chb = vr.dir; else vr = null; } catch(e){ vr = null; }
+  if (!vr && fast) { vr = pcv31(); if (vr) { chb = vr.dir; try { localStorage.setItem('tdy.ver', JSON.stringify(vr)); } catch(e){} } }
   window.verMain = function(ms){ clearTimeout(window.__verT); try { localStorage.removeItem('tdy.ver'); localStorage.setItem('tdy.hold', String(Date.now() + ms)); } catch(e){} appWin = null; var q = $('#f'); if (q) q.src = 'app.html?shell=1&r=' + Date.now(); };
   /* v12.7: a slow line is not a broken version: the main app opens only when the version's page did not even arrive in 60 seconds (25 before), or arrived and stayed silent for 60 more */
   window.verWait = function(){ clearTimeout(window.__verT); var t0 = Date.now(); (function look(){ window.__verT = setTimeout(function(){ if (appWin) return; if (navigator.onLine === false) { t0 = Date.now(); return look(); } var up = false; try { up = $('#f').contentDocument.readyState !== 'loading' && !!$('#f').contentWindow.S; } catch(e){} if (Date.now() - t0 > (up ? 120000 : 60000)) return verMain(6e5); look(); }, 5000); })(); };
@@ -261,11 +264,22 @@ function openApp(){
   clearTimeout(window.__slowT); window.__slowT = setTimeout(function(){ var l = $('#load'); if (l && !l.classList.contains('gone') && sl) { sl.hidden = false; drawGuide(); } }, 15000);
   var sb = $('#slowBtn'); if (sb) sb.onclick = function(){ sl.hidden = true; f.src = 'about:blank'; setTimeout(function(){ f.src = src + '&r=' + Date.now(); }, 80);
     clearTimeout(window.__slowT); window.__slowT = setTimeout(function(){ var l = $('#load'); if (l && !l.classList.contains('gone')) sl.hidden = false; }, 20000); };
-  if (q.toString()) history.replaceState(null, '', location.pathname);
+  if (q.toString() && q.get('n') !== '1') history.replaceState(null, '', location.pathname);      // v13.1: the nurses' link stays in the address: the camera of a weak phone may close the page, and it opens on the form again
 }
 /* v12.5 🚦 the newest version directly: this first page itself asks which version this person uses (2 seconds after opening, when he comes back, every 3 minutes), takes its files and opens it at once.
    Until now only the app inside did it, and only after 15 seconds without a touch → a phone opened for a short look stayed on the old version. Never in the middle of writing, a camera or a ringing call. */
 var vAt = 0, vGet = '', vWant = null;
+/* v13.1: a computer of the hospital says which one it is: when its place was given in the beta, its sign-in page stays the beta's */
+function pcv31(){ try { if (mobile || +localStorage.getItem('tdy.hold') > Date.now()) return null; var a = JSON.parse(localStorage.getItem('ter.auth') || 'null'), v = JSON.parse(localStorage.getItem('tdy.pcv') || 'null'); return !(a && a.t) && v && /^v\/[\d.]+\/$/.test(v.dir || '') && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v.url || '') ? v : null; } catch(e){ return null; } }
+function pk31(){ try { var k = mobile ? '' : JSON.parse(localStorage.getItem('ter.devKey') || '""'); return k ? [{ pk: k }] : []; } catch(e){ return []; } }
+/* v13.1: the nurses' link on a phone that never opened the app: the main server knows which version the link belongs to; the form of that version opens at once, nothing is installed */
+function njVer(q, go){
+  var done = 0, end = function(){ if (done) return; done = 1; go(); }; setTimeout(end, 15000);
+  fetch(TDY.APP_URL, { method: 'POST', body: JSON.stringify({ fn: 'apiJoinOpen', args: [String(q.get('p') || '')] }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
+    var m = /^N31\|(\d+\.\d+)\|(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)$/.exec(String((j && j.r && j.r.site) || '')); if (!m) return end();
+    return fetch('v/' + m[1] + '/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ if (r.ok) { localStorage.setItem('tdy.ver', JSON.stringify({ v: m[1], url: m[2], dir: 'v/' + m[1] + '/' })); localStorage.removeItem('tdy.old'); } end(); });
+  }).catch(end);
+}
 function verAt(){ try { var m = /\/(v\/[\d.]+\/)?app\.html$/.exec($('#f').contentWindow.location.pathname); return m ? (m[1] || '') : null; } catch(e){ return null; } }
 function verBusy(){ try { var w = $('#f').contentWindow, d = w.document, a = d.activeElement; if (w.S && /^(register|rs|cpr|join|pass|setup)$/.test(w.S.view || '')) return true; if (d.querySelector('#modal.on,#asCard,#camx,#xs18,#rg88,#alarm8.on,#cpAlarm,#up16,#pl25,#w18')) return true; return !!(a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'search')) && a.value); } catch(e){ return false; } }
 function verNow(){ var w = vWant, f = $('#f'), l = $('#load'); if (!w || !f || verAt() === null) return; if (verAt() === (w.dir || '')) { vWant = null; return; } if (document.hidden || verBusy()) return; vWant = null;
@@ -277,9 +291,9 @@ function verAsk(){
   try { if (vAt && $('#f').contentWindow.VERSELF27 && Date.now() - vAt < 600000) return; } catch(e){}      // v12.7: the app inside learns the version with its own live check: this page asks at the opening, then once in 10 minutes (it was a request of every phone every 3 minutes)
   vAt = Date.now();
   var a = null, vr = null; try { a = JSON.parse(localStorage.getItem('ter.auth') || 'null'); vr = JSON.parse(localStorage.getItem('tdy.ver') || 'null'); } catch(e){}
-  var fn = !a || !a.t ? 'apiBoot' : a.lite ? 'apiLiteSee' : 'apiPulse', ask = function(u){ return fetch(u, { method: 'POST', body: JSON.stringify({ fn: fn, args: fn === 'apiBoot' ? [] : [{ r: a.r, t: a.t }] }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store' }).then(function(r){ return r.json(); }); };
-  ask((vr && vr.url) || TDY.APP_URL).catch(function(){ return vr && vr.url ? ask(TDY.APP_URL) : null; }).then(function(j){
-    var w = j && j.r && j.r.ver13; if (!w) return; var dir = String(w.dir || ''); if (dir && !/^v\/[\d.]+\/$/.test(dir)) return; if (dir === verAt()) { vWant = null; return; }
+  var fn = !a || !a.t ? 'apiBoot' : a.lite ? 'apiLiteSee' : 'apiPulse', ask = function(u){ return fetch(u, { method: 'POST', body: JSON.stringify({ fn: fn, args: fn === 'apiBoot' ? pk31() : [{ r: a.r, t: a.t }] }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', cache: 'no-store' }).then(function(r){ return r.json(); }); };
+  var pv = fn === 'apiBoot' ? pcv31() : null; ask((vr && vr.url) || (pv && pv.url) || TDY.APP_URL).catch(function(){ return vr && vr.url ? ask(TDY.APP_URL) : null; }).then(function(j){
+    var w = j && j.r && j.r.ver13; if (!w) return; var dir = String(w.dir || ''); if (dir && !/^v\/[\d.]+\/$/.test(dir)) return; if (pv && !dir) { try { localStorage.removeItem('tdy.pcv'); } catch(e){} } if (dir === verAt()) { vWant = null; return; }
     var hold = 0; try { hold = +localStorage.getItem('tdy.hold') || 0; } catch(e){} if (dir && hold > Date.now()) return; if (vGet === dir + '|') return;
     /* v12.7: weak internet → the new version (about 1.1 MB) waits for a better line, 12 hours at most */
     try { if (dir && (localStorage.getItem('ter.net27') === 'on' || Date.now() - (+localStorage.getItem('ter.weak27') || 0) < 18e5)) { var ws = JSON.parse(localStorage.getItem('ter.verWait') || '{}') || {}; if (ws.d !== dir) { ws = { d: dir, at: Date.now() }; localStorage.setItem('ter.verWait', JSON.stringify(ws)); } if (Date.now() - ws.at < 432e5) return; } } catch(e){}
@@ -300,7 +314,7 @@ window.addEventListener('message', function(e){
   if (!e.data || typeof e.data !== 'object' || !fromApp(e.source)) return;
   var d = e.data;
   if (d.t === 'tdy-store') {                 // the app saved something (sign-in, language…) → keep a copy here
-    if (/^[\w.-]{1,40}$/.test(String(d.k))) { var m = appStore(); if (d.v === null) delete m[d.k]; else m[d.k] = d.v; appStore(m); }
+    if (/^[\w.-]{1,40}$/.test(String(d.k))) { var m = appStore(); if (d.v === null) delete m[d.k]; else m[d.k] = d.v; appStore(m); if (d.k === 'auth' && d.v === null && pcv31() && window.verAskNow) setTimeout(verAskNow, 1500); }
     return;
   }
   if (d.t === 'tdy-tone') { playTone(); return; }
@@ -451,7 +465,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden &
 /* ---------- start ---------- */
 var q0 = new URLSearchParams(location.search);
 /* v6.4: a patient link (Telegram) opens straight away */
-if (mobile && !standalone && q0.get('page') !== 'qr' && q0.get('page') !== 'patient' && q0.get('page') !== 'join' && q0.get('page') !== 'pc') {   /* v8.3: a join link opens the form at once — the acceptance email installs the app */ if (location.search) { try { localStorage.setItem('tdy.pending', JSON.stringify({ q: location.search, at: Date.now() })); } catch(e){} } $('#guide').hidden = false; drawGuide(); }
+if (mobile && !standalone && q0.get('page') !== 'qr' && q0.get('page') !== 'patient' && q0.get('page') !== 'join' && q0.get('page') !== 'pc' && !q0.get('as')) {   /* v8.3: a join link opens the form at once — the acceptance email installs the app */ if (location.search) { try { localStorage.setItem('tdy.pending', JSON.stringify({ q: location.search, at: Date.now() })); } catch(e){} } $('#guide').hidden = false; drawGuide(); }
 else openApp();
 window.TDY_DEBUG = { device: device, standalone: standalone, iosSafari: iosSafari, androidChrome: androidChrome };
 })();
